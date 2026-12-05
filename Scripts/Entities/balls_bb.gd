@@ -58,10 +58,24 @@ func set_speed_multiplier(value: float) -> void:
 func _setup_multimesh() -> void:
 	var mm : MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
-	var quad : QuadMesh = QuadMesh.new()
-	quad.size = Vector2(20, 20)
-	quad.surface_set_material(0, null)
-	mm.mesh = quad
+	var mesh : ArrayMesh = ArrayMesh.new()
+	var arrays : Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector2Array([
+		Vector2(-10.0, -10.0),
+		Vector2(10.0, -10.0),
+		Vector2(10.0, 10.0),
+		Vector2(-10.0, 10.0),
+	])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([
+		Vector2(0.0, 0.0),
+		Vector2(1.0, 0.0),
+		Vector2(1.0, 1.0),
+		Vector2(0.0, 1.0),
+	])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mm.mesh = mesh
 	mm.instance_count = INITIAL_POOL
 	mm.visible_instance_count = 0
 	_ball_multi_mesh_node.multimesh = mm
