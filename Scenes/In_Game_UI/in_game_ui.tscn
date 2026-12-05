@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/in_game_ui.gd" id="1_tp3oi"]
 [ext_resource type="PackedScene" uid="uid://cpfwqb027evqr" path="res://Scenes/Pause_Menu/pause_menu.tscn" id="2_6mm8y"]
-[ext_resource type="Texture2D" path="res://Assets/Button/pause_teal.png" id="2_gadqh"]
+[ext_resource type="Texture2D" path="res://Assets/Button/pause.png" id="2_gadqh"]
 [ext_resource type="PackedScene" path="res://Scenes/End_Screen/end_screen.tscn" id="3_27irb"]
 [ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="3_q73nh"]
 [ext_resource type="StyleBox" uid="uid://gi8ckvqjko1c" path="res://Themes/InGameUiPanel.tres" id="4_sel0c"]
@@ -76,6 +76,4 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_pause_normal")
 icon = ExtResource("2_gadqh")
 expand_icon = true
 
-[connection signal="button_down" from="MarginContainer/VBox/Pause" to="." method="_on_pause_button_down"]
-[connection signal="button_up" from="MarginContainer/VBox/Pause" to="." method="_on_pause_button_up"]
 [connection signal="pressed" from="MarginContainer/VBox/Pause" to="." method="_on_pause_pressed"]

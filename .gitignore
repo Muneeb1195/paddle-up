@@ -10,3 +10,6 @@ keystore_password.txt
 # Editor/IDE
 .opencode/
 addons/
+
+# Local builds & custom templates
+builds/

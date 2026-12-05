@@ -13,11 +13,11 @@ enum BB_STATES {Move,Stop}
 
 const MIN_BOUNDS : Vector2 = Vector2(0,150)
 const MAX_BOUNDS : Vector2 = Vector2(1000,1950)
+const INITIAL_POOL : int = 256
 const MAX_POOL : int = 10000
 
 var _base_speed : int = 900
 var speed_multiplier : float = 1.0
-
 
 var ball_positions : Array[Vector2] = []
 var ball_velocities : Array[Vector2] = []
@@ -33,16 +33,6 @@ var _spawn_pos : Vector2 = Vector2.ZERO
 var _spawn_dir : Vector2 = Vector2.ZERO
 var _spawn_index : int = 0
 
-func _current_speed() -> int:
-	return int(_base_speed * speed_multiplier)
-
-func set_speed_multiplier(value: float) -> void:
-	var ratio : float = value / speed_multiplier if speed_multiplier != 0.0 else 1.0
-	speed_multiplier = value
-	for i : int in _active_count:
-		if ball_states[i] == BB_STATES.Move:
-			ball_velocities[i] *= ratio
-
 var new_pad_x_pos : int
 var get_pad_pos : bool = false
 var got_pad_pos : bool = false
@@ -55,6 +45,16 @@ func _ready() -> void:
 	_setup_multimesh()
 	timer.timeout.connect(_on_spawn_timer_timeout)
 
+func _current_speed() -> int:
+	return int(_base_speed * speed_multiplier)
+
+func set_speed_multiplier(value: float) -> void:
+	var ratio : float = value / speed_multiplier if speed_multiplier != 0.0 else 1.0
+	speed_multiplier = value
+	for i : int in _active_count:
+		if ball_states[i] == BB_STATES.Move:
+			ball_velocities[i] *= ratio
+
 func _setup_multimesh() -> void:
 	var mm : MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
@@ -62,78 +62,70 @@ func _setup_multimesh() -> void:
 	quad.size = Vector2(20, 20)
 	quad.surface_set_material(0, null)
 	mm.mesh = quad
-	mm.instance_count = MAX_POOL
+	mm.instance_count = INITIAL_POOL
 	mm.visible_instance_count = 0
 	_ball_multi_mesh_node.multimesh = mm
 	_ball_multi_mesh_node.texture = preload("res://Assets/Ball/ball.png")
 	_multimesh = mm
 
 func _physics_process(delta: float) -> void:
+	if _active_count == 0:
+		return
 	var i : int = _active_count - 1
 	while i >= 0:
 		if ball_states[i] == BB_STATES.Move:
-			_probe.global_position = ball_positions[i]
-			_probe.collision_mask = ball_masks[i]
-			var remaining : Vector2 = ball_velocities[i] * delta
-			var hits : int = 0
-			while hits < 3:
-				var collision : KinematicCollision2D = _probe.move_and_collide(remaining)
-				if not collision:
-					break
-				hits += 1
-				Input.vibrate_handheld(5, 0.1)
-				var body : Node2D = collision.get_collider()
-				if body is BbModPlayer:
-					ball_states[i] = BB_STATES.Stop
-					ball_masks[i] = 0
-					break
-				if body.is_in_group(GameConfig.GROUP_BRICK):
-					level._reduce_block_hp(body)
-				ball_velocities[i] = ball_velocities[i].bounce(collision.get_normal())
-				var traveled : float = collision.get_travel().length()
-				if traveled <= 0.0:
-					break
-				remaining = remaining.bounce(collision.get_normal())
-				remaining = remaining.normalized() * maxf(remaining.length() - traveled, 0.0)
-				if remaining.length() < 1.0:
-					break
-			ball_positions[i] = _probe.global_position
-			_clamp_bounds(i)
+			_step_moving_ball(i, delta)
 		elif ball_states[i] == BB_STATES.Stop:
-			var dir : Vector2 = ball_positions[i].direction_to(bb_mod_player.trajectory.global_position)
-			ball_velocities[i] = lerp(ball_velocities[i], dir * _current_speed(), clampf(5.0 * delta, 0.0, 1.0))
-			_probe.global_position = ball_positions[i]
-			_probe.collision_mask = ball_masks[i]
-			var remaining : Vector2 = ball_velocities[i] * delta
-			var hits : int = 0
-			while hits < 3:
-				var stop_col : KinematicCollision2D = _probe.move_and_collide(remaining)
-				if not stop_col:
-					break
-				hits += 1
-				ball_velocities[i] = ball_velocities[i].bounce(stop_col.get_normal())
-				var traveled : float = stop_col.get_travel().length()
-				if traveled <= 0.0:
-					break
-				remaining = remaining.bounce(stop_col.get_normal())
-				remaining = remaining.normalized() * maxf(remaining.length() - traveled, 0.0)
-				if remaining.length() < 1.0:
-					break
-			ball_positions[i] = _probe.global_position
-			if get_pad_pos:
-				new_pad_x_pos = int(ball_positions[i].x)
-				get_pad_pos = false
-				got_pad_pos = true
-			if ball_positions[i].distance_to(bb_mod_player.trajectory.global_position) < 20:
-				_return_to_pool(i)
-			else:
-				_clamp_bounds(i)
+			_step_returning_ball(i, delta)
 		i -= 1
 	_update_multimesh()
 	if move_paddle and got_pad_pos:
 		bb_mod_player._move_paddle(new_pad_x_pos)
 		move_paddle = false
 		got_pad_pos = false
+
+func _step_moving_ball(i : int, delta : float) -> void:
+	_probe.global_position = ball_positions[i]
+	_probe.collision_mask = ball_masks[i]
+	var remaining : Vector2 = ball_velocities[i] * delta
+	var hits : int = 0
+	while hits < 3:
+		var collision : KinematicCollision2D = _probe.move_and_collide(remaining)
+		if not collision:
+			break
+		hits += 1
+		global.vibrate(5, 0.1)
+		var body : Node2D = collision.get_collider()
+		if body is BbModPlayer:
+			ball_states[i] = BB_STATES.Stop
+			ball_masks[i] = 0
+			break
+		if body.is_in_group(GameConfig.GROUP_BRICK):
+			level._reduce_block_hp(body)
+		ball_velocities[i] = ball_velocities[i].bounce(collision.get_normal())
+		var traveled : float = collision.get_travel().length()
+		if traveled <= 0.0:
+			break
+		remaining = remaining.bounce(collision.get_normal())
+		remaining = remaining.normalized() * maxf(remaining.length() - traveled, 0.0)
+		if remaining.length() < 1.0:
+			break
+	ball_positions[i] = _probe.global_position
+	_clamp_bounds(i)
+
+func _step_returning_ball(i : int, delta : float) -> void:
+	var target : Vector2 = bb_mod_player.trajectory.global_position
+	var dir : Vector2 = ball_positions[i].direction_to(target)
+	ball_velocities[i] = lerp(ball_velocities[i], dir * _current_speed(), clampf(5.0 * delta, 0.0, 1.0))
+	ball_positions[i] += ball_velocities[i] * delta
+	if get_pad_pos:
+		new_pad_x_pos = int(ball_positions[i].x)
+		get_pad_pos = false
+		got_pad_pos = true
+	if ball_positions[i].distance_to(target) < 20.0:
+		_return_to_pool(i)
+	else:
+		_clamp_bounds(i)
 
 func _clamp_bounds(idx: int) -> void:
 	if ball_positions[idx].x < MIN_BOUNDS.x:
@@ -150,9 +142,10 @@ func _clamp_bounds(idx: int) -> void:
 		ball_velocities[idx].y = -abs(ball_velocities[idx].y)
 
 func _update_multimesh() -> void:
+	if _active_count > _multimesh.instance_count:
+		_multimesh.instance_count = mini(MAX_POOL, maxi(_active_count, _multimesh.instance_count * 2))
 	for i : int in _active_count:
-		var xf : Transform2D = Transform2D(0, ball_positions[i])
-		_multimesh.set_instance_transform_2d(i, xf)
+		_multimesh.set_instance_transform_2d(i, Transform2D(0, ball_positions[i]))
 	_multimesh.visible_instance_count = _active_count
 
 func _make_balls(num_of_balls: int, pos : Vector2, dir : Vector2) -> void:
@@ -209,9 +202,11 @@ func _return_to_pool(idx: int) -> void:
 		ball_velocities[idx] = ball_velocities[_active_count]
 		ball_masks[idx] = ball_masks[_active_count]
 		ball_states[idx] = ball_states[_active_count]
+	if _active_count == 0:
+		_multimesh.visible_instance_count = 0
 
 func is_empty() -> bool:
-	return _active_count == 0
+	return _active_count == 0 and _spawn_index >= _balls_to_spawn
 
 func cancel_spawning() -> void:
 	_balls_to_spawn = 0

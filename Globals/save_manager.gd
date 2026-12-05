@@ -8,7 +8,6 @@ const SAVE_VERSION : int = 1
 const MAX_HIGH_SCORES : int = 5
 
 const SAVE_PATHS : Dictionary = {
-	GameKind.PONG : "/PaddleUp/Pong/pong_hs.save",
 	GameKind.BB_CLASSIC : "/PaddleUp/BB Classic/bb_clas.save",
 	GameKind.BB_MODERN : "/PaddleUp/BB Modern/bb_mod.save",
 }
@@ -17,6 +16,7 @@ const HIGH_SCORE_PATHS : Dictionary = {
 	GameKind.BB_CLASSIC : "/PaddleUp/BB Classic/bb_clas_hs.save",
 	GameKind.BB_MODERN : "/PaddleUp/BB Modern/bb_mod_hs.save",
 }
+const SETTINGS_PATH : String = "/PaddleUp/settings.save"
 
 var _root_dir : String = ProjectSettings.globalize_path("user://") if OS.get_name() == "Android" else OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 
@@ -25,6 +25,10 @@ var bb_clas_dict : Dictionary = {}
 var bb_mod_hs : Array = []
 var bb_clas_hs : Array = []
 var pong_hs : Array = []
+
+var sfx_enabled : bool = true
+var haptics_enabled : bool = true
+var color_index : int = 0
 
 func _ready() -> void:
 	_make_directories()
@@ -44,8 +48,32 @@ func load_all() -> void:
 	bb_mod_hs = load_high_scores(GameKind.BB_MODERN)
 	bb_clas_hs = load_high_scores(GameKind.BB_CLASSIC)
 	pong_hs = load_high_scores(GameKind.PONG)
+	load_settings()
+
+func load_settings() -> void:
+	var raw : Variant = _read_file(SETTINGS_PATH)
+	if raw is Dictionary:
+		var dict : Dictionary = raw as Dictionary
+		var data : Variant = dict.get("data", dict) if dict.has("version") else dict
+		if data is Dictionary:
+			var settings : Dictionary = data as Dictionary
+			sfx_enabled = bool(settings.get("sfx_enabled", true))
+			haptics_enabled = bool(settings.get("haptics_enabled", true))
+			color_index = clampi(int(settings.get("color_index", 0)), 0, 4)
+
+func save_settings() -> void:
+	_write_file(SETTINGS_PATH, {
+		"version" : SAVE_VERSION,
+		"data" : {
+			"sfx_enabled" : sfx_enabled,
+			"haptics_enabled" : haptics_enabled,
+			"color_index" : color_index,
+		}
+	})
 
 func load_game_dict(kind : GameKind) -> Dictionary:
+	if not SAVE_PATHS.has(kind):
+		return {}
 	var raw : Variant = _read_file(SAVE_PATHS[kind])
 	var dict : Dictionary = raw as Dictionary if raw is Dictionary else {}
 	if dict.has("version"):
@@ -69,6 +97,8 @@ func load_high_scores(kind : GameKind) -> Array:
 	return valid
 
 func save_dict(kind : GameKind, dict : Dictionary) -> void:
+	if not SAVE_PATHS.has(kind):
+		return
 	_write_file(SAVE_PATHS[kind], {"version" : SAVE_VERSION, "data" : dict})
 
 func save_high_scores(kind : GameKind) -> void:
@@ -76,6 +106,15 @@ func save_high_scores(kind : GameKind) -> void:
 
 func get_high_scores(kind : GameKind) -> Array:
 	return _hs_array(kind)
+
+func is_high_score(kind : GameKind, score : int) -> bool:
+	if score <= 0:
+		return false
+	var arr : Array = _hs_array(kind)
+	if arr.size() < MAX_HIGH_SCORES:
+		return true
+	var lowest : Array = arr.back() as Array
+	return lowest.size() >= 2 and score > int(lowest[1])
 
 func add_high_score(kind : GameKind, player_name : String, score : int) -> void:
 	var arr : Array = _hs_array(kind)

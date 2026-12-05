@@ -6,6 +6,6 @@
 script = ExtResource("1_bcj3i")
 color_a = Color(0.380392, 0.898039, 0.784314, 1)
 color_b = Color(0, 0.898, 1, 1)
-color_c = Color(0.380392, 0.898039, 0.784314, 1)
-color_d = Color(0.051, 0.051, 0.051, 1)
+color_c = Color(0.22, 0.78, 0.55, 1)
+color_d = Color(0.227451, 0.227451, 0.227451, 1)
 color_e = Color(1, 0.09, 0.267, 1)

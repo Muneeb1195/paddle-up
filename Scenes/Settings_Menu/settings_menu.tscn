@@ -1,0 +1,88 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_base"]
+[ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://Scripts/UI/settings_menu.gd" id="3_script"]
+[ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="4_heading"]
+[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="5_focus"]
+[ext_resource type="StyleBox" uid="uid://bbxpk3ml1lhkj" path="res://Themes/disabled_button.tres" id="6_disabled"]
+[ext_resource type="StyleBox" uid="uid://cq6uwucrpshjw" path="res://Themes/hover_button.tres" id="7_hover"]
+[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="8_pressed"]
+[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="9_normal"]
+
+[node name="SettingsMenu" instance=ExtResource("1_base")]
+theme = ExtResource("2_theme")
+script = ExtResource("3_script")
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(780, 920)
+offset_left = -390.0
+offset_top = -460.0
+offset_right = 390.0
+offset_bottom = 460.0
+
+[node name="Title" type="Label" parent="Panel/MarginContainer" index="0"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+text = "Settings"
+label_settings = ExtResource("4_heading")
+horizontal_alignment = 1
+
+[node name="Options" type="VBoxContainer" parent="Panel/MarginContainer" index="1"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 28
+
+[node name="SfxButton" type="Button" parent="Panel/MarginContainer/Options" index="0"]
+custom_minimum_size = Vector2(520, 92)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_focus")
+theme_override_styles/disabled = ExtResource("6_disabled")
+theme_override_styles/hover = ExtResource("7_hover")
+theme_override_styles/pressed = ExtResource("8_pressed")
+theme_override_styles/normal = ExtResource("9_normal")
+theme_override_font_sizes/font_size = 36
+text = "Sound Effects: On"
+
+[node name="HapticsButton" type="Button" parent="Panel/MarginContainer/Options" index="1"]
+custom_minimum_size = Vector2(520, 92)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_focus")
+theme_override_styles/disabled = ExtResource("6_disabled")
+theme_override_styles/hover = ExtResource("7_hover")
+theme_override_styles/pressed = ExtResource("8_pressed")
+theme_override_styles/normal = ExtResource("9_normal")
+theme_override_font_sizes/font_size = 36
+text = "Haptics: On"
+
+[node name="ColorButton" type="Button" parent="Panel/MarginContainer/Options" index="2"]
+custom_minimum_size = Vector2(520, 92)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_focus")
+theme_override_styles/disabled = ExtResource("6_disabled")
+theme_override_styles/hover = ExtResource("7_hover")
+theme_override_styles/pressed = ExtResource("8_pressed")
+theme_override_styles/normal = ExtResource("9_normal")
+theme_override_font_sizes/font_size = 36
+text = "Accent Color: Teal"
+
+[node name="PrivacyButton" type="Button" parent="Panel/MarginContainer/Options" index="3"]
+custom_minimum_size = Vector2(520, 92)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_focus")
+theme_override_styles/disabled = ExtResource("6_disabled")
+theme_override_styles/hover = ExtResource("7_hover")
+theme_override_styles/pressed = ExtResource("8_pressed")
+theme_override_styles/normal = ExtResource("9_normal")
+theme_override_font_sizes/font_size = 36
+text = "Privacy Policy"
+
+[node name="BackButton" parent="Panel/MarginContainer/HBoxContainer" index="0"]
+size_flags_horizontal = 6
+
+[connection signal="pressed" from="Panel/MarginContainer/Options/SfxButton" to="." method="_on_sfx_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/Options/HapticsButton" to="." method="_on_haptics_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/Options/ColorButton" to="." method="_on_color_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/Options/PrivacyButton" to="." method="_on_privacy_button_pressed"]

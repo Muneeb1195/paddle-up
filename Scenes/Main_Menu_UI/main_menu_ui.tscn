@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c1ijswxhol7ff" path="res://Scenes/Main_Menu/main_menu.tscn" id="5_hfn1t"]
 [ext_resource type="PackedScene" uid="uid://b7s6ylqt5qfre" path="res://Scenes/Games_Menu/games.tscn" id="6_x60uq"]
 [ext_resource type="PackedScene" uid="uid://dbbso5uwwuxgj" path="res://Scenes/High_Scores/high_score.tscn" id="7_s0mgg"]
+[ext_resource type="PackedScene" path="res://Scenes/Settings_Menu/settings_menu.tscn" id="8_settings"]
 
 [node name="MainMenuUI" type="CanvasLayer" unique_id=480161871 groups=["MainMenuUi"]]
 process_mode = 3
@@ -42,5 +43,9 @@ visible = false
 layout_mode = 2
 
 [node name="HighScore" parent="Control/MarginContainer" unique_id=463368249 instance=ExtResource("7_s0mgg")]
+visible = false
+layout_mode = 2
+
+[node name="SettingsMenu" parent="Control/MarginContainer" instance=ExtResource("8_settings")]
 visible = false
 layout_mode = 2

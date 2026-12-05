@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://duergr0m6f85v" path="res://Scenes/Brick/square_brick.tscn" id="3_dmiqi"]
 [ext_resource type="PackedScene" uid="uid://biv6c3x52rsy8" path="res://Scenes/Brick/triangle_brick.tscn" id="4_g7wfx"]
 [ext_resource type="PackedScene" uid="uid://d16rwi72f2uay" path="res://Scenes/Brick/circle_brick.tscn" id="5_34vl2"]
+[ext_resource type="Script" path="res://Scripts/Core/brick_field.gd" id="6_bf"]
 
 [node name="LevelBB" type="Node2D"]
 script = ExtResource("1_56a36")
@@ -16,3 +17,4 @@ circle_brick = ExtResource("5_34vl2")
 position = Vector2(500, 1850)
 
 [node name="Blocks" type="Node2D" parent="."]
+script = ExtResource("6_bf")

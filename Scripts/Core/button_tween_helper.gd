@@ -1,5 +1,22 @@
 class_name ButtonTweenHelper
 
+static func bind_subtree(root : Node, disable_focus : bool = true) -> void:
+	if root is BaseButton:
+		bind_button(root as BaseButton, disable_focus)
+	for child : Node in root.get_children():
+		bind_subtree(child, disable_focus)
+
+static func bind_button(btn : BaseButton, disable_focus : bool = true) -> void:
+	if btn.has_meta("_tween_bound"):
+		return
+	btn.set_meta("_tween_bound", true)
+	if disable_focus:
+		btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_entered.connect(hover_enter.bind(btn))
+	btn.mouse_exited.connect(hover_exit.bind(btn))
+	btn.button_down.connect(press.bind(btn))
+	btn.button_up.connect(release.bind(btn))
+
 static func press(node : Control) -> void:
 	_kill_tween(node)
 	_center_pivot(node)

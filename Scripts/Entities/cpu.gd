@@ -5,7 +5,8 @@ class_name CPU
 var acceleration : float
 @export_range(1,20,1) var deceleration : float
 
-@onready var ball : BallPong = get_tree().get_first_node_in_group(GameConfig.GROUP_BALL)
+var ball : BallPong = null
+var _target_x : float = GameConfig.PADDLE_HOME.x
 
 var min_speed : float = 0.0
 var y_dist : float
@@ -21,6 +22,8 @@ var _jitter_timer : float = 0.0
 
 
 func _process(delta: float) -> void:
+	if ball == null:
+		return
 	_jitter_timer += delta
 	_jitter_offset = sin(_jitter_timer * 3.0) * jitter_amplitude
 
@@ -45,12 +48,16 @@ func _physics_process(delta: float) -> void:
 
 func _get_predicted_ball_pos(delta : float) -> void:
 	var error_x : float = randf_range(-prediction_error, prediction_error)
-	var predicted_ball_position : Vector2 = Vector2(ball.predicted_x_position + error_x + _jitter_offset, position.y)
+	var predicted_ball_position : Vector2 = Vector2(_target_x + error_x + _jitter_offset, position.y)
 	if position.distance_to(predicted_ball_position) > 10:
 		direction = position.direction_to(predicted_ball_position)
 		_move(delta)
 	else:
 		_stop(delta)
+
+func set_target_x(x : float) -> void:
+	_target_x = x
+	trigger_reaction_delay()
 
 func trigger_reaction_delay() -> void:
 	_has_pending_target = true

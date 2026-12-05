@@ -1,8 +1,9 @@
-[gd_scene load_steps=12 format=3 uid="uid://b7s6ylqt5qfre"]
+[gd_scene load_steps=13 format=3 uid="uid://b7s6ylqt5qfre"]
 
 [ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="1_1n5tv"]
 [ext_resource type="Script" path="res://Scripts/UI/games.gd" id="1_6hn7j"]
 [ext_resource type="StyleBox" uid="uid://dt1n3kmbenfy0" path="res://Themes/Panel.tres" id="2_4uq4l"]
+[ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_heading"]
 [ext_resource type="Texture2D" uid="uid://dpeengpkfyh8i" path="res://Assets/Pong.svg" id="4_5eg3w"]
 [ext_resource type="Texture2D" uid="uid://b1w385e6kht6k" path="res://Assets/BrickBreaker.svg" id="5_2i1rm"]
 [ext_resource type="Texture2D" uid="uid://biym36mo7lro5" path="res://Assets/BallBreaker.svg" id="6_le8ig"]
@@ -23,74 +24,129 @@ theme = ExtResource("1_1n5tv")
 script = ExtResource("1_6hn7j")
 
 [node name="Panel" type="Panel" parent="."]
-custom_minimum_size = Vector2(750, 750)
+custom_minimum_size = Vector2(800, 1080)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -400.0
+offset_top = -540.0
+offset_right = 400.0
+offset_bottom = 540.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("2_4uq4l")
 
-[node name="GridContainer" type="GridContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-columns = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 48
 
-[node name="Pong" type="Button" parent="Panel/GridContainer"]
-custom_minimum_size = Vector2(200, 200)
+[node name="VBox" type="VBoxContainer" parent="Panel/MarginContainer"]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
+theme_override_constants/separation = 32
+
+[node name="Title" type="Label" parent="Panel/MarginContainer/VBox"]
+layout_mode = 2
+text = "Select Mode"
+label_settings = ExtResource("3_heading")
+horizontal_alignment = 1
+
+[node name="Pong" type="Button" parent="Panel/MarginContainer/VBox"]
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 38
+theme_override_styles/focus = ExtResource("7_3b6ad")
+theme_override_styles/disabled = ExtResource("8_2e8ca")
+theme_override_styles/hover = ExtResource("9_7d41b")
+theme_override_styles/pressed = ExtResource("10_9b2fe")
+theme_override_styles/normal = ExtResource("11_4e4ca")
+text = "Pong
+First to 11 vs CPU"
 icon = ExtResource("4_5eg3w")
+alignment = 0
 expand_icon = true
+
+[node name="BBClassicRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="BBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow"]
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
 theme_override_styles/focus = ExtResource("7_3b6ad")
 theme_override_styles/disabled = ExtResource("8_2e8ca")
 theme_override_styles/hover = ExtResource("9_7d41b")
 theme_override_styles/pressed = ExtResource("10_9b2fe")
 theme_override_styles/normal = ExtResource("11_4e4ca")
-
-[node name="BBClassic" type="Button" parent="Panel/GridContainer"]
-custom_minimum_size = Vector2(200, 200)
-layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
+text = "Brick Breaker
+Classic paddle & bricks"
 icon = ExtResource("5_2i1rm")
+alignment = 0
 expand_icon = true
+
+[node name="NewBBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow"]
+visible = false
+custom_minimum_size = Vector2(130, 175)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
 theme_override_styles/focus = ExtResource("7_3b6ad")
 theme_override_styles/disabled = ExtResource("8_2e8ca")
 theme_override_styles/hover = ExtResource("9_7d41b")
 theme_override_styles/pressed = ExtResource("10_9b2fe")
 theme_override_styles/normal = ExtResource("11_4e4ca")
+text = "New"
 
-[node name="BBModern" type="Button" parent="Panel/GridContainer"]
-custom_minimum_size = Vector2(200, 200)
+[node name="BBModernRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="BBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow"]
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+theme_override_styles/focus = ExtResource("7_3b6ad")
+theme_override_styles/disabled = ExtResource("8_2e8ca")
+theme_override_styles/hover = ExtResource("9_7d41b")
+theme_override_styles/pressed = ExtResource("10_9b2fe")
+theme_override_styles/normal = ExtResource("11_4e4ca")
+text = "Ball Breaker
+Endless multi-ball volley"
 icon = ExtResource("6_le8ig")
+alignment = 0
 expand_icon = true
+
+[node name="NewBBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow"]
+visible = false
+custom_minimum_size = Vector2(130, 175)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
 theme_override_styles/focus = ExtResource("7_3b6ad")
 theme_override_styles/disabled = ExtResource("8_2e8ca")
 theme_override_styles/hover = ExtResource("9_7d41b")
 theme_override_styles/pressed = ExtResource("10_9b2fe")
 theme_override_styles/normal = ExtResource("11_4e4ca")
+text = "New"
 
-[node name="Back" type="Button" parent="Panel/GridContainer"]
-custom_minimum_size = Vector2(200, 200)
+[node name="Back" type="Button" parent="Panel/MarginContainer/VBox"]
+custom_minimum_size = Vector2(240, 96)
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
+size_flags_horizontal = 4
 theme_override_styles/focus = ExtResource("7_3b6ad")
 theme_override_styles/disabled = ExtResource("8_2e8ca")
 theme_override_styles/hover = ExtResource("9_7d41b")
@@ -99,11 +155,5 @@ theme_override_styles/normal = ExtResource("11_4e4ca")
 theme_override_font_sizes/font_size = 36
 text = "Back"
 
-[connection signal="button_down" from="Panel/GridContainer/Pong" to="." method="_on_pong_button_down"]
-[connection signal="button_up" from="Panel/GridContainer/Pong" to="." method="_on_pong_button_up"]
-[connection signal="button_down" from="Panel/GridContainer/BBClassic" to="." method="_on_bb_classic_button_down"]
-[connection signal="button_up" from="Panel/GridContainer/BBClassic" to="." method="_on_bb_classic_button_up"]
-[connection signal="button_down" from="Panel/GridContainer/BBModern" to="." method="_on_bb_modern_button_down"]
-[connection signal="button_up" from="Panel/GridContainer/BBModern" to="." method="_on_bb_modern_button_up"]
-[connection signal="button_down" from="Panel/GridContainer/Back" to="." method="_on_back_button_down"]
-[connection signal="button_up" from="Panel/GridContainer/Back" to="." method="_on_back_button_up"]
+[connection signal="pressed" from="Panel/MarginContainer/VBox/BBClassicRow/NewBBClassic" to="." method="_on_new_bb_classic_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/VBox/BBModernRow/NewBBModern" to="." method="_on_new_bb_modern_pressed"]

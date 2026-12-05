@@ -5,15 +5,27 @@ class_name PauseMenu
 @onready var home: Button = $Panel/MarginContainer/HBoxContainer/Home
 @onready var restart: Button = $Panel/MarginContainer/HBoxContainer/Restart
 @onready var resume: Button = $Panel/MarginContainer/HBoxContainer/BackButton
+@onready var sfx_toggle: Button = $Panel/MarginContainer/QuickToggles/SfxToggle
+@onready var haptics_toggle: Button = $Panel/MarginContainer/QuickToggles/HapticsToggle
 @onready var fade : Fader = Fade
+@onready var global : Globals = Global
+@onready var save_manager : SaveManagerApi = SaveManager
 
 func _ready() -> void:
-	home.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(home))
-	home.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(home))
-	restart.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(restart))
-	restart.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(restart))
-	resume.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(resume))
-	resume.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(resume))
+	ButtonTweenHelper.bind_subtree(self)
+	_update_toggles()
+
+func _update_toggles() -> void:
+	sfx_toggle.text = "SFX: %s" % ("On" if save_manager.sfx_enabled else "Off")
+	haptics_toggle.text = "Haptics: %s" % ("On" if save_manager.haptics_enabled else "Off")
+
+func _on_sfx_toggle_pressed() -> void:
+	global.set_sfx_enabled(not save_manager.sfx_enabled)
+	_update_toggles()
+
+func _on_haptics_toggle_pressed() -> void:
+	global.set_haptics_enabled(not save_manager.haptics_enabled)
+	_update_toggles()
 
 func _on_restart_pressed() -> void:
 	get_tree().reload_current_scene()
@@ -21,21 +33,3 @@ func _on_restart_pressed() -> void:
 
 func _on_home_pressed() -> void:
 	fade._change_scene.call_deferred(fade.main_menu)
-
-func _on_home_button_down() -> void:
-	ButtonTweenHelper.press(home)
-
-func _on_home_button_up() -> void:
-	ButtonTweenHelper.release(home)
-
-func _on_restart_button_down() -> void:
-	ButtonTweenHelper.press(restart)
-
-func _on_restart_button_up() -> void:
-	ButtonTweenHelper.release(restart)
-
-func _on_back_button_button_down() -> void:
-	ButtonTweenHelper.press(resume)
-
-func _on_back_button_button_up() -> void:
-	ButtonTweenHelper.release(resume)

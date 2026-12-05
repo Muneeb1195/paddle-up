@@ -66,5 +66,3 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[connection signal="mouse_entered" from="MarginContainer/VBox/Pause" to="." method="_on_pause_mouse_entered"]
-[connection signal="mouse_exited" from="MarginContainer/VBox/Pause" to="." method="_on_pause_mouse_exited"]

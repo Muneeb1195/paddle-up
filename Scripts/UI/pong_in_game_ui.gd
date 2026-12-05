@@ -14,15 +14,17 @@ class_name PongUI
 var _score_flash_tween : Tween
 
 func _ready() -> void:
-	_tween_menu(difficulty_menu,margin_container)
-	fade._pause_game()
+	super._ready()
+	gameplay_input_locked.connect(_on_gameplay_input_locked)
+	_tween_menu(difficulty_menu, margin_container)
+	_set_paused(true)
 	difficulty_menu.easy.pressed.connect(_start_game)
 	difficulty_menu.medium.pressed.connect(_start_game)
 	difficulty_menu.hard.pressed.connect(_start_game)
 
 func _start_game() -> void:
-	_tween_menu(margin_container,difficulty_menu)
-	fade._unpause_game()
+	_tween_menu(margin_container, difficulty_menu)
+	_set_paused(false)
 
 func show_countdown(text : String) -> void:
 	countdown_label.text = text
@@ -76,30 +78,28 @@ func update_speed_indicator(current_speed : int, base_speed : int) -> void:
 func flash_score(cpu_scored : bool) -> void:
 	if _score_flash_tween and _score_flash_tween.is_valid():
 		_score_flash_tween.kill()
-	var flash_color : Color = Color(1, 0.09, 0.267) if cpu_scored else Color(0.38, 0.90, 0.78)
+	var flash_color : Color = Color(1, 0.09, 0.267) if cpu_scored else global._choose_color()
 	margin_container.modulate = flash_color
 	_score_flash_tween = create_tween()
 	_score_flash_tween.tween_property(margin_container, "modulate", Color.WHITE, 0.4).set_ease(Tween.EASE_OUT)
 
 func _display_win_screen() -> void:
-	var end_screen : EndScreen = end_screen_scene.instantiate()
-	end_screen.is_win = true
-	end_screen.game_kind = SaveManager.GameKind.PONG
-	end_screen.score = level_pong.player_points - level_pong.cpu_points
-	end_screen.name_suffix = " Won By"
-	end_screen.hide()
-	add_child(end_screen)
-	_tween_menu(end_screen,margin_container)
-	fade._pause_game()
+	show_end_screen({
+		"is_win" : true,
+		"allow_name_entry" : true,
+		"game_kind" : SaveManager.GameKind.PONG,
+		"score" : level_pong.player_points - level_pong.cpu_points,
+		"name_suffix" : " Won By",
+		"score_label_text" : "Won %d - %d" % [level_pong.player_points, level_pong.cpu_points],
+	})
 
 func _display_lose_screen() -> void:
 	save_manager.add_high_score(SaveManager.GameKind.PONG, "CPU Won By", level_pong.cpu_points - level_pong.player_points)
-	super._display_lose_screen()
+	show_end_screen({
+		"is_win" : false,
+		"score_label_text" : "Lost %d - %d" % [level_pong.player_points, level_pong.cpu_points],
+	})
 
-func _on_pause_mouse_entered() -> void:
-	player.set_process_input(false)
-	player.set_physics_process(false)
-
-func _on_pause_mouse_exited() -> void:
-	player.set_process_input(true)
-	player.set_physics_process(true)
+func _on_gameplay_input_locked(locked : bool) -> void:
+	player.set_process_input(not locked)
+	player.set_process(not locked)

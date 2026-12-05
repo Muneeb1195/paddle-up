@@ -34,10 +34,11 @@ var time : float = 0.0
 var _last_displayed_second : int = -1
 
 func _ready() -> void:
+	super._ready()
 	if save_manager.bb_mod_dict.has("bb_mod_stats") and save_manager.bb_mod_dict.has("bb_mod_bricks"):
 		_load()
 	else:
-		super._ready()
+		brick_field.setup_initial_field()
 		_save()
 
 func _input(event: InputEvent) -> void:
@@ -85,43 +86,44 @@ func _next_level() -> void:
 			bb_modern_in_game_ui.retrieve_balls.scale = Vector2.ONE
 	if level_timer.time_left:
 		level_timer.stop()
-	if not block_y_pos_array.is_empty() and block_y_pos_array.back() >= GameConfig.LOSE_ROW_Y - GameConfig.GRID_SIZE:
-		bb_modern_in_game_ui._on_lose()
+	set_process_input(false)
+	trajectory_line.hide()
+	var tween : Tween = brick_field.advance_row()
+	await tween.finished
+	if brick_field.has_reached_lose_row():
 		save_manager.bb_mod_dict.clear()
 		save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
+		await brick_field.explode_all_bricks()
+		bb_modern_in_game_ui._on_lose()
 		_level_transitioning = false
 		return
-	var tween : Tween = _move_old_blocks()
-	level += GameConfig.SCORE_INCREMENT
 	num_of_balls += GameConfig.SCORE_INCREMENT
+	level += GameConfig.SCORE_INCREMENT
 	if level % 10 == 0:
-		await tween.finished
 		_save()
+	set_process_input(true)
 	_level_transitioning = false
 
 func _save() -> void:
-	save_manager.bb_mod_dict = {"bb_mod_stats": _save_stats(), "bb_mod_bricks" : _save_bricks()}
+	save_manager.bb_mod_dict = {"bb_mod_stats": _save_stats(), "bb_mod_bricks" : brick_field.serialize()}
 	save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
 
 func _load() -> void:
-	_load_bricks(save_manager.bb_mod_dict["bb_mod_bricks"])
-	_load_stats()
+	var stats_dict : Dictionary = save_manager.bb_mod_dict["bb_mod_stats"]
+	brick_field.deserialize(save_manager.bb_mod_dict["bb_mod_bricks"], int(stats_dict["brick_hp"]))
+	_load_stats(stats_dict)
 
 func _save_stats() -> Dictionary:
-	var stats_dict : Dictionary
-	stats_dict = {
+	return {
 		"level" : level,
 		"num_of_balls" : num_of_balls,
-		"brick_hp": block_hp,
+		"brick_hp": brick_field.block_hp,
 		"paddle_pos_x" : bb_mod_player.paddle.global_position.x
 	}
-	return stats_dict
 
-func _load_stats() -> void:
-	var stats_dict : Dictionary = save_manager.bb_mod_dict["bb_mod_stats"]
-	level = stats_dict["level"]
+func _load_stats(stats_dict : Dictionary) -> void:
 	num_of_balls = stats_dict["num_of_balls"]
-	block_hp = stats_dict["brick_hp"]
+	level = stats_dict["level"]
 	bb_mod_player._move_paddle(stats_dict["paddle_pos_x"])
 
 

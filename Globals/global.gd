@@ -2,6 +2,18 @@ extends Node
 
 class_name Globals
 
+signal accent_color_changed(new_color : Color)
+
+const COLOR_NAMES : Array[String] = ["Teal", "Cyan", "Emerald", "Charcoal", "Crimson"]
+
+var _panel_style : StyleBoxFlat = preload("res://Themes/Panel.tres")
+var _hud_panel_style : StyleBoxFlat = preload("res://Themes/InGameUiPanel.tres")
+var _btn_normal_style : StyleBoxFlat = preload("res://Themes/normal_button.tres")
+var _btn_hover_style : StyleBoxFlat = preload("res://Themes/hover_button.tres")
+var _btn_pressed_style : StyleBoxFlat = preload("res://Themes/pressed_button.tres")
+var _input_normal_style : StyleBoxFlat = preload("res://Themes/line_edit_normal.tres")
+var _input_focus_style : StyleBoxFlat = preload("res://Themes/line_edit_focus.tres")
+
 @export var color_a : Color
 @export var color_b : Color
 @export var color_c : Color
@@ -41,8 +53,63 @@ const SCENE_COLLISIONS : Dictionary = {
 }
 
 func _ready() -> void:
-	OS.request_permissions()
+	chosen_color = clampi(SaveManager.color_index, 0, colors.size() - 1) as colors
+	AudioServer.set_bus_mute(0, not SaveManager.sfx_enabled)
+	_apply_theme_accent(_choose_color())
 	call_deferred("_check_scene_groups")
+
+func set_color_index(idx : int) -> void:
+	chosen_color = clampi(idx, 0, colors.size() - 1) as colors
+	SaveManager.color_index = int(chosen_color)
+	SaveManager.save_settings()
+	var accent : Color = _choose_color()
+	_apply_theme_accent(accent)
+	accent_color_changed.emit(accent)
+
+func get_color_name() -> String:
+	var idx : int = clampi(int(chosen_color), 0, COLOR_NAMES.size() - 1)
+	return COLOR_NAMES[idx]
+
+func _apply_theme_accent(accent : Color) -> void:
+	_panel_style.border_color = accent
+	_hud_panel_style.border_color = accent
+
+	_btn_normal_style.border_color = accent
+	_btn_normal_style.shadow_color = Color(accent, 0.25)
+
+	_btn_hover_style.border_color = accent
+	_btn_hover_style.shadow_color = Color(accent, 0.4)
+
+	_btn_pressed_style.bg_color = accent
+	_btn_pressed_style.border_color = accent.darkened(0.22)
+	_btn_pressed_style.shadow_color = Color(accent, 0.15)
+
+	_input_normal_style.border_color = accent
+	_input_normal_style.shadow_color = Color(accent, 0.2)
+
+	_input_focus_style.border_color = accent
+	_input_focus_style.shadow_color = Color(accent, 0.35)
+
+func set_sfx_enabled(enabled : bool) -> void:
+	SaveManager.sfx_enabled = enabled
+	AudioServer.set_bus_mute(0, not enabled)
+	SaveManager.save_settings()
+
+func set_haptics_enabled(enabled : bool) -> void:
+	SaveManager.haptics_enabled = enabled
+	SaveManager.save_settings()
+
+var _last_vibrate_ms : int = 0
+const _VIBRATE_COOLDOWN_MS : int = 35
+
+func vibrate(duration_ms : int, amplitude : float = -1.0) -> void:
+	if not SaveManager.haptics_enabled:
+		return
+	var now : int = Time.get_ticks_msec()
+	if now - _last_vibrate_ms < _VIBRATE_COOLDOWN_MS:
+		return
+	_last_vibrate_ms = now
+	Input.vibrate_handheld(duration_ms, amplitude)
 
 func _check_scene_groups() -> void:
 	var scene_root : Node = get_tree().current_scene

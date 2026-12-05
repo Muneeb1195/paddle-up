@@ -1,6 +1,6 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=14 format=3]
 
-[ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_l85ex"]
+[ext_resource type="StyleBox" uid="uid://dt1n3kmbenfy0" path="res://Themes/Panel.tres" id="1_panel"]
 [ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="2_dnf84"]
 [ext_resource type="Script" path="res://Scripts/UI/end_screen.gd" id="3_6ooe2"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_nscil"]
@@ -13,51 +13,115 @@
 [ext_resource type="StyleBox" uid="uid://c2sc7hkqv3p4v" path="res://Themes/line_edit_focus.tres" id="12_1c3b4"]
 [ext_resource type="StyleBox" uid="uid://d11lwbf0d6g1c" path="res://Themes/line_edit_read_only.tres" id="13_6d7ee"]
 
-[node name="EndScreen" instance=ExtResource("1_l85ex")]
+[node name="EndScreen" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("2_dnf84")
 script = ExtResource("3_6ooe2")
 
-[node name="GameOver" type="Label" parent="Panel/MarginContainer" index="0"]
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(780, 920)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -390.0
+offset_top = -460.0
+offset_right = 390.0
+offset_bottom = 460.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("1_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 48
+
+[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="GameOver" type="Label" parent="Panel/MarginContainer/MainVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
 text = "Game Over"
 label_settings = ExtResource("3_nscil")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LoseText" type="Label" parent="Panel/MarginContainer" index="1"]
-custom_minimum_size = Vector2(500, 100)
+[node name="LoseText" type="Label" parent="Panel/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(560, 100)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
+theme_override_font_sizes/font_size = 44
 text = "You Lost, Better Luck Next Time."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="Panel/MarginContainer" index="2"]
+[node name="ScoreInputBox" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox"]
 visible = false
-custom_minimum_size = Vector2(500, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
+size_flags_vertical = 6
+theme_override_constants/separation = 24
+
+[node name="LineEdit" type="LineEdit" parent="Panel/MarginContainer/MainVBox/ScoreInputBox"]
+custom_minimum_size = Vector2(520, 90)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_override_styles/focus = ExtResource("12_1c3b4")
 theme_override_styles/read_only = ExtResource("13_6d7ee")
 theme_override_styles/normal = ExtResource("11_e8f9a")
 theme_override_colors/placeholder_color = Color(0.6, 0.65, 0.7, 1)
-placeholder_text = "Enter Name to Submit Score!"
+placeholder_text = "Enter Name to Save Score"
 alignment = 1
-expand_to_text_length = true
+max_length = 16
+clear_button_enabled = true
 
-[node name="HBoxContainer" parent="Panel/MarginContainer" index="3"]
-size_flags_horizontal = 4
-theme_override_constants/separation = 180
-
-[node name="HomeButton" type="Button" parent="Panel/MarginContainer/HBoxContainer" index="0"]
-custom_minimum_size = Vector2(200, 100)
+[node name="SaveButton" type="Button" parent="Panel/MarginContainer/MainVBox/ScoreInputBox"]
+custom_minimum_size = Vector2(240, 80)
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_styles/focus = ExtResource("6_wo6nr")
+theme_override_styles/disabled = ExtResource("9_9f2cf")
+theme_override_styles/hover = ExtResource("10_a0b5d")
+theme_override_styles/pressed = ExtResource("7_vkoiw")
+theme_override_styles/normal = ExtResource("8_mxxx7")
+theme_override_font_sizes/font_size = 32
+text = "Save Score"
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="HomeButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer"]
+custom_minimum_size = Vector2(240, 100)
+layout_mode = 2
+focus_mode = 0
 theme_override_styles/focus = ExtResource("6_wo6nr")
 theme_override_styles/disabled = ExtResource("9_9f2cf")
 theme_override_styles/hover = ExtResource("10_a0b5d")
@@ -66,11 +130,10 @@ theme_override_styles/normal = ExtResource("8_mxxx7")
 theme_override_font_sizes/font_size = 36
 text = "Home"
 
-[node name="BackButton" type="Button" parent="Panel/MarginContainer/HBoxContainer" index="1"]
-custom_minimum_size = Vector2(200, 100)
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer"]
+custom_minimum_size = Vector2(240, 100)
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 4
+focus_mode = 0
 theme_override_styles/focus = ExtResource("6_wo6nr")
 theme_override_styles/disabled = ExtResource("9_9f2cf")
 theme_override_styles/hover = ExtResource("10_a0b5d")
@@ -79,8 +142,5 @@ theme_override_styles/normal = ExtResource("8_mxxx7")
 theme_override_font_sizes/font_size = 36
 text = "Restart"
 
-[connection signal="text_submitted" from="Panel/MarginContainer/LineEdit" to="." method="_on_line_edit_text_submitted"]
-[connection signal="button_down" from="Panel/MarginContainer/HBoxContainer/HomeButton" to="." method="_on_home_button_button_down"]
-[connection signal="button_up" from="Panel/MarginContainer/HBoxContainer/HomeButton" to="." method="_on_home_button_button_up"]
-[connection signal="button_down" from="Panel/MarginContainer/HBoxContainer/BackButton" to="." method="_on_back_button_button_down"]
-[connection signal="button_up" from="Panel/MarginContainer/HBoxContainer/BackButton" to="." method="_on_back_button_button_up"]
+[connection signal="text_submitted" from="Panel/MarginContainer/MainVBox/ScoreInputBox/LineEdit" to="." method="_on_line_edit_text_submitted"]
+[connection signal="pressed" from="Panel/MarginContainer/MainVBox/ScoreInputBox/SaveButton" to="." method="_on_save_button_pressed"]

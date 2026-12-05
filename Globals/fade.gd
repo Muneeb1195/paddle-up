@@ -9,6 +9,8 @@ class_name Fader
 
 @onready var color_rect: ColorRect = $ColorRect
 
+var _changing_scene : bool = false
+
 func _ready() -> void:
 	color_rect.modulate.a = 0.0
 
@@ -24,15 +26,14 @@ func _fade_to_normal() -> void:
 	var tween : Tween = create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(color_rect,"modulate:a",0.0,0.5).from_current()
 
-func _pause_game() -> void:
-	get_tree().paused = true
-	_fade_half()
-
 func _unpause_game() -> void:
 	get_tree().paused = false
 	_fade_to_normal()
 
 func _change_scene(scene : PackedScene) -> void:
+	if _changing_scene or scene == null:
+		return
+	_changing_scene = true
 	if get_tree().paused:
 		get_tree().paused = false
 	_fade_to_black()
@@ -40,3 +41,4 @@ func _change_scene(scene : PackedScene) -> void:
 	get_tree().change_scene_to_packed(scene)
 	await get_tree().process_frame
 	_fade_to_normal()
+	_changing_scene = false

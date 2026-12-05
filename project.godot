@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Paddle Up"
-config/version="1.7.1"
+config/version="1.8.0"
 run/main_scene="res://Scenes/Main_Menu_UI/main_menu_ui.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -31,7 +31,7 @@ Fade="*res://Globals/fade.tscn"
 Global="*res://Globals/Global.tscn"
 AudioManager="*res://Globals/AudioManager.tscn"
 SaveManager="*res://Globals/save_manager.gd"
-McpRuntimeAutoload="*res://addons/godot_mcp/mcp_runtime_autoload.gd"
+McpRuntimeAutoload=""
 
 [debug]
 
@@ -54,6 +54,8 @@ enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 [gui]
 
 theme/custom="res://Themes/FontTheme.tres"
+window/stretch/mode="viewport"
+window/handheld/orientation=1
 
 [input]
 
@@ -89,6 +91,5 @@ common/physics_ticks_per_second=120
 renderer/rendering_method="mobile"
 driver/threads/thread_model=0
 textures/vram_compression/import_etc2_astc=true
-textures/default_filters/anisotropic_filtering_level=8
+textures/default_filters/anisotropic_filtering_level=0
 environment/defaults/default_clear_color=Color(0.996078, 0.996078, 0.996078, 1)
-anti_aliasing/quality/screen_space_aa=1

@@ -4,32 +4,57 @@ class_name Trajectory
 
 @export var FORCE : float = 900
 const TRAJECTORY_MASK : int = GameConfig.MASK_ALL
+const BALL_RADIUS : float = GameConfig.BALL_DIAMETER * 0.5
+const STEP_SPACING : float = 56.0
+const MAX_BOUNCES : int = 3
+const MAX_SEGMENT_LEN : float = 1800.0
+const REFINE_LEN : float = 28.0
+const SAFE_MARGIN : float = 0.08
 
 var img : CompressedTexture2D = preload("res://Assets/Ball/ball_outline.png")
 
-const AIM_SMOOTHING : float = 0.35
-
+var _ball_shape : CircleShape2D = CircleShape2D.new()
+var _probe : CharacterBody2D
 var _cached_points : PackedVector2Array = PackedVector2Array()
 var _needs_update : bool = false
-var _smoothed_dir : Vector2 = Vector2.ZERO
 
 func _ready() -> void:
+	_ball_shape.radius = BALL_RADIUS
+	_setup_probe()
 	hide()
 
+func _setup_probe() -> void:
+	_probe = CharacterBody2D.new()
+	_probe.collision_layer = 0
+	_probe.collision_mask = TRAJECTORY_MASK
+	_probe.safe_margin = SAFE_MARGIN
+	var col_shape : CollisionShape2D = CollisionShape2D.new()
+	col_shape.shape = _ball_shape
+	_probe.add_child(col_shape)
+	add_child(_probe)
+
+	var parent : Node = get_parent()
+	while parent:
+		if parent is PhysicsBody2D:
+			_probe.add_collision_exception_with(parent as PhysicsBody2D)
+		parent = parent.get_parent()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		_needs_update = true
+
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag and visible:
+	if (event is InputEventScreenDrag or event is InputEventMouseMotion) and visible:
 		_needs_update = true
 
 func _process(_delta: float) -> void:
-	if not visible:
-		_smoothed_dir = Vector2.ZERO
 	if _needs_update:
 		_needs_update = false
 		_calculate_trajectory()
 		queue_redraw()
 
 func _draw() -> void:
-	var ball_half : Vector2 = Vector2(10, 10)
+	var ball_half : Vector2 = Vector2(BALL_RADIUS, BALL_RADIUS)
 	for point : Vector2 in _cached_points:
 		draw_texture(img, (point - ball_half).round())
 
@@ -43,23 +68,12 @@ func get_forward_direction() -> Vector2:
 func is_aim_valid() -> bool:
 	return get_global_mouse_position().y < global_position.y
 
-func _get_smoothed_direction() -> Vector2:
-	var clamped_dir : Vector2 = get_forward_direction()
-	if _smoothed_dir == Vector2.ZERO:
-		_smoothed_dir = clamped_dir
-	else:
-		_smoothed_dir = _smoothed_dir.lerp(clamped_dir, AIM_SMOOTHING)
-	return _smoothed_dir
-
-func _calculate_trajectory() -> void:
+func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 	_cached_points.clear()
-	var velocity : Vector2 = FORCE * _get_smoothed_direction()
+	var dir : Vector2 = override_dir.normalized() if override_dir != Vector2.ZERO else get_forward_direction()
 	var pos : Vector2 = global_position
-	var timestep : float = 0.064
-	var bounce_count : int = 0
 	var space_state : PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var exclude_rids : Array[RID] = []
-	var ball_radius : float = 10.0
+	var exclude_rids : Array[RID] = [_probe.get_rid()]
 
 	var parent : Node = get_parent()
 	while parent:
@@ -67,22 +81,49 @@ func _calculate_trajectory() -> void:
 			exclude_rids.append((parent as CollisionObject2D).get_rid())
 		parent = parent.get_parent()
 
-	for i : int in 50:
-		var next_pos : Vector2 = pos + (velocity * timestep)
-		var query : PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(pos, next_pos, TRAJECTORY_MASK)
-		query.exclude = exclude_rids
-		var result : Dictionary = space_state.intersect_ray(query)
+	var query : PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = _ball_shape
+	query.collision_mask = TRAJECTORY_MASK
+	query.margin = SAFE_MARGIN
+	query.exclude = exclude_rids
 
-		if result:
-			var hit_pos : Vector2 = result["position"]
-			var hit_normal : Vector2 = result["normal"]
-			_cached_points.append(hit_pos - global_position + Vector2(2, 2))
-			velocity = velocity.bounce(hit_normal)
-			pos = hit_pos + hit_normal * ball_radius
-			bounce_count += 1
-			if bounce_count >= 3:
-				break
-		else:
-			_cached_points.append(pos - global_position + Vector2(2, 2))
-			_cached_points.append(next_pos - global_position + Vector2(2, 2))
-			pos = next_pos
+	_cached_points.append(Vector2.ZERO)
+
+	for _bounce : int in MAX_BOUNCES:
+		var motion : Vector2 = dir * MAX_SEGMENT_LEN
+		query.transform = Transform2D(0.0, pos)
+		query.motion = motion
+		var cast_res : PackedFloat32Array = space_state.cast_motion(query)
+		var safe_frac : float = cast_res[0]
+
+		if safe_frac >= 1.0:
+			_append_interpolated_segment(pos, pos + motion)
+			break
+
+		var coarse_dist : float = maxf(0.0, MAX_SEGMENT_LEN * safe_frac - 2.0)
+		var coarse_pos : Vector2 = pos + dir * coarse_dist
+		_probe.global_position = coarse_pos
+		var col : KinematicCollision2D = _probe.move_and_collide(dir * REFINE_LEN, true)
+		if col == null:
+			_append_interpolated_segment(pos, coarse_pos + dir * REFINE_LEN)
+			break
+
+		var hit_center : Vector2 = coarse_pos + col.get_travel()
+		var hit_normal : Vector2 = col.get_normal()
+		_append_interpolated_segment(pos, hit_center)
+
+		if hit_normal == Vector2.ZERO:
+			break
+		dir = dir.bounce(hit_normal).normalized()
+		pos = hit_center + hit_normal * 0.1
+
+	_probe.global_position = global_position
+
+func _append_interpolated_segment(from_world : Vector2, to_world : Vector2) -> void:
+	var length : float = from_world.distance_to(to_world)
+	if length < 1.0:
+		return
+	var count : int = maxi(1, int(round(length / STEP_SPACING)))
+	for i : int in range(1, count + 1):
+		var t : float = float(i) / float(count)
+		_cached_points.append(from_world.lerp(to_world, t) - global_position)

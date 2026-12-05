@@ -2,41 +2,45 @@ extends Control
 
 class_name Games
 
-@onready var pong: Button = $Panel/GridContainer/Pong
-@onready var bb_classic: Button = $Panel/GridContainer/BBClassic
-@onready var bb_modern: Button = $Panel/GridContainer/BBModern
-@onready var back: Button = $Panel/GridContainer/Back
+@onready var pong: Button = $Panel/MarginContainer/VBox/Pong
+@onready var bb_classic: Button = $Panel/MarginContainer/VBox/BBClassicRow/BBClassic
+@onready var new_bb_classic: Button = $Panel/MarginContainer/VBox/BBClassicRow/NewBBClassic
+@onready var bb_modern: Button = $Panel/MarginContainer/VBox/BBModernRow/BBModern
+@onready var new_bb_modern: Button = $Panel/MarginContainer/VBox/BBModernRow/NewBBModern
+@onready var back: Button = $Panel/MarginContainer/VBox/Back
+@onready var save_manager : SaveManagerApi = SaveManager
+@onready var fade : Fader = Fade
 
 func _ready() -> void:
-	pong.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(pong))
-	pong.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(pong))
-	bb_classic.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(bb_classic))
-	bb_classic.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(bb_classic))
-	bb_modern.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(bb_modern))
-	bb_modern.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(bb_modern))
-	back.mouse_entered.connect(ButtonTweenHelper.hover_enter.bind(back))
-	back.mouse_exited.connect(ButtonTweenHelper.hover_exit.bind(back))
+	ButtonTweenHelper.bind_subtree(self)
+	visibility_changed.connect(_refresh_save_badges)
+	_refresh_save_badges()
 
-func _on_pong_button_down() -> void:
-	ButtonTweenHelper.press(pong)
+func _refresh_save_badges() -> void:
+	if not visible:
+		return
+	if save_manager.bb_clas_dict.has("bb_clas_stats"):
+		var stats : Dictionary = save_manager.bb_clas_dict["bb_clas_stats"]
+		bb_classic.text = "Brick Breaker\nResume Lv. %d" % int(stats.get("level", 1))
+		new_bb_classic.show()
+	else:
+		bb_classic.text = "Brick Breaker\nClassic paddle & bricks"
+		new_bb_classic.hide()
 
-func _on_pong_button_up() -> void:
-	ButtonTweenHelper.release(pong)
+	if save_manager.bb_mod_dict.has("bb_mod_stats"):
+		var stats : Dictionary = save_manager.bb_mod_dict["bb_mod_stats"]
+		bb_modern.text = "Ball Breaker\nResume Lv. %d" % int(stats.get("level", 1))
+		new_bb_modern.show()
+	else:
+		bb_modern.text = "Ball Breaker\nEndless multi-ball volley"
+		new_bb_modern.hide()
 
-func _on_bb_classic_button_down() -> void:
-	ButtonTweenHelper.press(bb_classic)
+func _on_new_bb_classic_pressed() -> void:
+	save_manager.bb_clas_dict.clear()
+	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
+	fade._change_scene(fade.bb_classic)
 
-func _on_bb_classic_button_up() -> void:
-	ButtonTweenHelper.release(bb_classic)
-
-func _on_bb_modern_button_down() -> void:
-	ButtonTweenHelper.press(bb_modern)
-
-func _on_bb_modern_button_up() -> void:
-	ButtonTweenHelper.release(bb_modern)
-
-func _on_back_button_down() -> void:
-	ButtonTweenHelper.press(back)
-
-func _on_back_button_up() -> void:
-	ButtonTweenHelper.release(back)
+func _on_new_bb_modern_pressed() -> void:
+	save_manager.bb_mod_dict.clear()
+	save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
+	fade._change_scene(fade.bb_modern)

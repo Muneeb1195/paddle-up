@@ -21,6 +21,8 @@ var ball_launched : bool :
 	set(value):
 		_ball_launched = value
 		set_process(not value)
+var _is_losing : bool = false
+
 var _lives : int = 3
 var lives : int :
 	get :
@@ -29,14 +31,14 @@ var lives : int :
 		_lives = value
 		bb_classic_in_game_ui.lives.text = "%2d" % [_lives]
 		if _lives <= 0:
-			bb_classic_in_game_ui._on_lose()
-			ball.queue_free()
+			_trigger_lose()
 
 func _ready() -> void:
+	super._ready()
 	if save_manager.bb_clas_dict:
 		_load()
 	else:
-		super._ready()
+		brick_field.setup_initial_field()
 		_save()
 	trajectory_line.modulate = global._choose_color()
 
@@ -45,8 +47,13 @@ func _process(_delta: float) -> void:
 		ball.position.x = player.position.x
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouse:
-		if event.is_action_released(&"HoldnShoot") and trajectory_line.visible:
+	if event is InputEventScreenTouch:
+		if event.is_released() and trajectory_line.visible and not ball_launched:
+			_shoot()
+	elif event is InputEventScreenDrag and not ball_launched:
+		_limit_shooting_angle()
+	elif event is InputEventMouse:
+		if event.is_action_released(&"HoldnShoot") and trajectory_line.visible and not ball_launched:
 			_shoot()
 		elif event is InputEventMouseMotion and not ball_launched:
 			_limit_shooting_angle()
@@ -77,40 +84,52 @@ func _reset() -> void:
 		ball.show()
 
 func _save() -> void:
-	save_manager.bb_clas_dict = {"bb_clas_stats" : _save_stats(), "bb_clas_bricks" : _save_bricks()}
+	save_manager.bb_clas_dict = {"bb_clas_stats" : _save_stats(), "bb_clas_bricks" : brick_field.serialize()}
 	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
 
 func _load() -> void:
-	_load_bricks(save_manager.bb_clas_dict["bb_clas_bricks"])
-	_load_stats()
+	var stats_dict : Dictionary = save_manager.bb_clas_dict["bb_clas_stats"]
+	brick_field.deserialize(save_manager.bb_clas_dict["bb_clas_bricks"], int(stats_dict["brick_hp"]))
+	_load_stats(stats_dict)
 
 func _save_stats() -> Dictionary:
-	var stats_dict : Dictionary
-	stats_dict = {
+	return {
 		"level" : level,
 		"lives" : lives,
-		"brick_hp" : block_hp,
+		"brick_hp" : brick_field.block_hp,
 		"paddle_pos_x" : player.position.x
 	}
-	return stats_dict
 
-func _load_stats() -> void:
-	var stats_dict : Dictionary = save_manager.bb_clas_dict["bb_clas_stats"]
+func _load_stats(stats_dict : Dictionary) -> void:
 	level = stats_dict["level"]
 	lives = stats_dict["lives"]
-	block_hp = stats_dict["brick_hp"]
 	player.position.x = stats_dict["paddle_pos_x"]
 
 func _on_ball_bb_classic_next_level() -> void:
-	level += GameConfig.SCORE_INCREMENT
-	if not block_y_pos_array.is_empty() and block_y_pos_array.back() >= GameConfig.LOSE_ROW_Y - GameConfig.GRID_SIZE:
-		bb_classic_in_game_ui._on_lose()
+	if _is_losing:
 		return
-	var tween : Tween = _move_old_blocks()
+	var tween : Tween = brick_field.advance_row()
+	await tween.finished
+	if brick_field.has_reached_lose_row():
+		await _trigger_lose()
+		return
+	level += GameConfig.SCORE_INCREMENT
 	if level % 10 == 0:
-			lives += 1
-			await tween.finished
-			_save()
+		lives += 1
+		_save()
+
+func _trigger_lose() -> void:
+	if _is_losing:
+		return
+	_is_losing = true
+	set_process_input(false)
+	trajectory_line.hide()
+	if is_instance_valid(ball):
+		ball.queue_free()
+	save_manager.bb_clas_dict.clear()
+	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
+	await brick_field.explode_all_bricks()
+	bb_classic_in_game_ui._on_lose()
 
 func _on_floor_body_entered(body: Node2D) -> void:
 	if body is Ball:

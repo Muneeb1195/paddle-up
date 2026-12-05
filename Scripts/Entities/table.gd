@@ -2,13 +2,13 @@ extends Node2D
 
 class_name PongTable
 
-@onready var wall: TileMapLayer = $Wall
-@onready var level_pong : LevelPong = get_tree().get_first_node_in_group(GameConfig.GROUP_LEVEL_PONG)
+signal player_scored
+signal cpu_scored
 
+@onready var wall: TileMapLayer = $Wall
 
 func _on_player_point_body_entered(_body: Ball) -> void:
-	level_pong._increase_player_point()
-
+	player_scored.emit()
 
 func _on_enemy_point_body_entered(_body: Ball) -> void:
-	level_pong._increase_cpu_point()
+	cpu_scored.emit()

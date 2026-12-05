@@ -31,6 +31,34 @@ label_settings = ExtResource("4_ojx6p")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="QuickToggles" type="HBoxContainer" parent="Panel/MarginContainer" index="1"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 32
+
+[node name="SfxToggle" type="Button" parent="Panel/MarginContainer/QuickToggles" index="0"]
+custom_minimum_size = Vector2(260, 84)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_7c8de")
+theme_override_styles/disabled = ExtResource("6_b2e3d")
+theme_override_styles/hover = ExtResource("7_1f9c6")
+theme_override_styles/pressed = ExtResource("8_4d0ba")
+theme_override_styles/normal = ExtResource("9_6e5ea")
+theme_override_font_sizes/font_size = 32
+text = "SFX: On"
+
+[node name="HapticsToggle" type="Button" parent="Panel/MarginContainer/QuickToggles" index="1"]
+custom_minimum_size = Vector2(260, 84)
+layout_mode = 2
+theme_override_styles/focus = ExtResource("5_7c8de")
+theme_override_styles/disabled = ExtResource("6_b2e3d")
+theme_override_styles/hover = ExtResource("7_1f9c6")
+theme_override_styles/pressed = ExtResource("8_4d0ba")
+theme_override_styles/normal = ExtResource("9_6e5ea")
+theme_override_font_sizes/font_size = 32
+text = "Haptics: On"
+
 [node name="Home" type="Button" parent="Panel/MarginContainer/HBoxContainer" index="0"]
 process_mode = 3
 custom_minimum_size = Vector2(200, 100)
@@ -63,11 +91,7 @@ text = "Restart"
 theme_override_font_sizes/font_size = 36
 text = "Resume"
 
-[connection signal="button_down" from="Panel/MarginContainer/HBoxContainer/Home" to="." method="_on_home_button_down"]
-[connection signal="button_up" from="Panel/MarginContainer/HBoxContainer/Home" to="." method="_on_home_button_up"]
+[connection signal="pressed" from="Panel/MarginContainer/QuickToggles/SfxToggle" to="." method="_on_sfx_toggle_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/QuickToggles/HapticsToggle" to="." method="_on_haptics_toggle_pressed"]
 [connection signal="pressed" from="Panel/MarginContainer/HBoxContainer/Home" to="." method="_on_home_pressed"]
-[connection signal="button_down" from="Panel/MarginContainer/HBoxContainer/Restart" to="." method="_on_restart_button_down"]
-[connection signal="button_up" from="Panel/MarginContainer/HBoxContainer/Restart" to="." method="_on_restart_button_up"]
 [connection signal="pressed" from="Panel/MarginContainer/HBoxContainer/Restart" to="." method="_on_restart_pressed"]
-[connection signal="button_down" from="Panel/MarginContainer/HBoxContainer/BackButton" to="." method="_on_back_button_button_down"]
-[connection signal="button_up" from="Panel/MarginContainer/HBoxContainer/BackButton" to="." method="_on_back_button_button_up"]

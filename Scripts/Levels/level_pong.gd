@@ -33,6 +33,7 @@ var player_points : int :
 		if _player_points >= GameConfig.MAX_POINTS:
 			pong_in_game_ui._display_win_screen()
 
+var _base_starting_speed : int
 var ball_starting_speed : int
 var _rally_count : int = 0
 var _base_speed_mod : int = 0
@@ -40,10 +41,14 @@ var _countdown_active : bool = false
 
 func _ready() -> void:
 	pong_table.wall.modulate = global._choose_color()
+	pong_table.player_scored.connect(_increase_player_point)
+	pong_table.cpu_scored.connect(_increase_cpu_point)
+	enemy.ball = ball
 	pong_in_game_ui.difficulty_menu.easy.pressed.connect(_on_easy_pressed)
 	pong_in_game_ui.difficulty_menu.medium.pressed.connect(_on_medium_pressed)
 	pong_in_game_ui.difficulty_menu.hard.pressed.connect(_on_hard_pressed)
 	ball.pong_rally_hit.connect(_on_rally_hit)
+	ball.player_paddle_hit.connect(enemy.set_target_x)
 
 func _on_easy_pressed() -> void:
 	difficulty = DIFFICULTY.Easy
@@ -62,18 +67,18 @@ func _set_difficulty_state() -> void:
 		return
 	match difficulty:
 		DIFFICULTY.Easy:
-			ball_starting_speed = GameConfig.STARTING_SPEEDS[0]
+			_base_starting_speed = GameConfig.STARTING_SPEEDS[0]
 			_base_speed_mod = GameConfig.BASE_SPEED_MODS[0]
 		DIFFICULTY.Medium:
-			ball_starting_speed = GameConfig.STARTING_SPEEDS[1]
+			_base_starting_speed = GameConfig.STARTING_SPEEDS[1]
 			_base_speed_mod = GameConfig.BASE_SPEED_MODS[1]
 		DIFFICULTY.Hard:
-			ball_starting_speed = GameConfig.STARTING_SPEEDS[2]
+			_base_starting_speed = GameConfig.STARTING_SPEEDS[2]
 			_base_speed_mod = GameConfig.BASE_SPEED_MODS[2]
-	_apply_score_adjustments()
 	_start_countdown()
 
 func _apply_score_adjustments() -> void:
+	ball_starting_speed = _base_starting_speed
 	var diff : int = _player_points - _cpu_points
 	if diff <= -5:
 		ball_starting_speed -= 50
@@ -82,6 +87,7 @@ func _apply_score_adjustments() -> void:
 
 func _start_countdown() -> void:
 	_countdown_active = true
+	_apply_score_adjustments()
 	ball.hide()
 	ball.set_process(false)
 	ball.velocity = Vector2.ZERO
@@ -126,12 +132,14 @@ func _move_ball_back() -> void:
 func _increase_player_point() -> void:
 	_on_goal_scored(false)
 	player_points += GameConfig.SCORE_INCREMENT
-	_move_ball_back()
+	if _player_points < GameConfig.MAX_POINTS:
+		_move_ball_back()
 
 func _increase_cpu_point() -> void:
 	_on_goal_scored(true)
 	cpu_points += GameConfig.SCORE_INCREMENT
-	_move_ball_back()
+	if _cpu_points < GameConfig.MAX_POINTS:
+		_move_ball_back()
 
 func _flash_score(cpu_scored : bool) -> void:
 	pong_in_game_ui.flash_score(cpu_scored)

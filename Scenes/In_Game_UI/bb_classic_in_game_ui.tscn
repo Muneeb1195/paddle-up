@@ -42,29 +42,3 @@ size_flags_horizontal = 10
 theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 text = "3"
 
-[node name="LineEdit" type="LineEdit" parent="." index="2"]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -332.0
-offset_top = -37.5
-offset_right = 332.0
-offset_bottom = 37.5
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("3_o5vma")
-theme_override_styles/focus = ExtResource("4_bcb2j")
-theme_override_styles/read_only = ExtResource("5_pjn5o")
-theme_override_styles/normal = ExtResource("6_8uhfi")
-placeholder_text = "Enter Name To Submit Score!"
-alignment = 1
-expand_to_text_length = true
-clear_button_enabled = true
-caret_blink = true
-
-[connection signal="mouse_entered" from="MarginContainer/VBox/Pause" to="." method="_on_pause_mouse_entered"]
-[connection signal="mouse_exited" from="MarginContainer/VBox/Pause" to="." method="_on_pause_mouse_exited"]
-[connection signal="text_submitted" from="LineEdit" to="." method="_on_line_edit_text_submitted"]
