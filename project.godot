@@ -26,11 +26,12 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+SaveManager="*res://Globals/save_manager.gd"
 Background="*res://Globals/background.tscn"
 Fade="*res://Globals/fade.tscn"
 Global="*res://Globals/Global.tscn"
 AudioManager="*res://Globals/AudioManager.tscn"
-SaveManager="*res://Globals/save_manager.gd"
+McpRuntimeAutoload="*res://addons/godot_mcp/mcp_runtime_autoload.gd"
 
 [debug]
 

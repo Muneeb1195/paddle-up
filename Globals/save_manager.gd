@@ -18,7 +18,7 @@ const HIGH_SCORE_PATHS : Dictionary = {
 }
 const SETTINGS_PATH : String = "/PaddleUp/settings.save"
 
-var _root_dir : String = ProjectSettings.globalize_path("user://") if OS.get_name() == "Android" else OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+var _root_dir : String = (ProjectSettings.globalize_path("user://") if OS.get_name() == "Android" else OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)).trim_suffix("/")
 
 var bb_mod_dict : Dictionary = {}
 var bb_clas_dict : Dictionary = {}
@@ -36,6 +36,12 @@ func _ready() -> void:
 
 func _make_directories() -> void:
 	var make_dir : DirAccess = DirAccess.open(_root_dir)
+	if make_dir == null:
+		DirAccess.make_dir_recursive_absolute(_root_dir)
+		make_dir = DirAccess.open(_root_dir)
+	if make_dir == null:
+		push_error("Failed to open save root directory: " + _root_dir)
+		return
 	if not make_dir.dir_exists("PaddleUp"):
 		make_dir.make_dir("PaddleUp")
 	for sub : String in ["BB Modern", "BB Classic", "Pong"]:

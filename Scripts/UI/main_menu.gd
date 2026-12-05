@@ -6,11 +6,9 @@ class_name MainMenu
 @onready var play: TextureButton = $VBoxContainer/Play
 @onready var high_scores: TextureButton = $VBoxContainer/HighScores
 @onready var settings: Button = $VBoxContainer/Settings
-@onready var version_label: Label = $VersionLabel
 @onready var global : Globals = Global
 
 func _ready() -> void:
-	version_label.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
 	ButtonTweenHelper.bind_subtree(self)
 	global.accent_color_changed.connect(_apply_accent_color)
 	_apply_accent_color(global._choose_color())

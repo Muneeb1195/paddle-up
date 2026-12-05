@@ -23,7 +23,11 @@ func _pong_start(serve_up : bool = false) -> void:
 		direction.x = sign(direction.x) * sqrt(maxf(0.0, 1.0 - direction.y * direction.y))
 		direction = direction.normalized()
 	velocity = direction * speed
-	predicted_x_position = global_position.x
+	if serve_up:
+		_predict_ball_pos()
+		player_paddle_hit.emit(predicted_x_position)
+	else:
+		predicted_x_position = global_position.x
 
 func _on_collided(collider : Node2D) -> void:
 	if collider is Player:

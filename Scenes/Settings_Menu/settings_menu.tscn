@@ -15,11 +15,11 @@ theme = ExtResource("2_theme")
 script = ExtResource("3_script")
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(780, 920)
+custom_minimum_size = Vector2(780, 960)
 offset_left = -390.0
-offset_top = -460.0
+offset_top = -480.0
 offset_right = 390.0
-offset_bottom = 460.0
+offset_bottom = 480.0
 
 [node name="Title" type="Label" parent="Panel/MarginContainer" index="0"]
 layout_mode = 2
@@ -78,6 +78,13 @@ theme_override_styles/pressed = ExtResource("8_pressed")
 theme_override_styles/normal = ExtResource("9_normal")
 theme_override_font_sizes/font_size = 36
 text = "Privacy Policy"
+
+[node name="VersionLabel" type="Label" parent="Panel/MarginContainer/Options" index="4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 0.65)
+theme_override_font_sizes/font_size = 30
+text = "v1.0.0"
+horizontal_alignment = 1
 
 [node name="BackButton" parent="Panel/MarginContainer/HBoxContainer" index="0"]
 size_flags_horizontal = 6

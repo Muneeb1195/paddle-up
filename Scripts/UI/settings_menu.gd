@@ -8,11 +8,13 @@ const PRIVACY_POLICY_URL : String = "https://muneeb1195.github.io/paddle-up/priv
 @onready var haptics_button: Button = $Panel/MarginContainer/Options/HapticsButton
 @onready var color_button: Button = $Panel/MarginContainer/Options/ColorButton
 @onready var privacy_button: Button = $Panel/MarginContainer/Options/PrivacyButton
+@onready var version_label: Label = $Panel/MarginContainer/Options/VersionLabel
 @onready var back_button: Button = $Panel/MarginContainer/HBoxContainer/BackButton
 @onready var global : Globals = Global
 @onready var save_manager : SaveManagerApi = SaveManager
 
 func _ready() -> void:
+	version_label.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
 	ButtonTweenHelper.bind_subtree(self)
 	_refresh_labels()
 
