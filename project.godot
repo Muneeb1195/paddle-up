@@ -31,7 +31,6 @@ Fade="*res://Globals/fade.tscn"
 Global="*res://Globals/Global.tscn"
 AudioManager="*res://Globals/AudioManager.tscn"
 SaveManager="*res://Globals/save_manager.gd"
-McpRuntimeAutoload=""
 
 [debug]
 

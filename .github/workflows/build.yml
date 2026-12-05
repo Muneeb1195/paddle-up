@@ -167,6 +167,7 @@ jobs:
         run: |
           Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64 \
             --headless --path . --import
+          sed -i '/^McpRuntimeAutoload=/d' project.godot
 
       - name: Boot gate (zero errors/warnings)
         run: |
