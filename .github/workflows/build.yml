@@ -4,13 +4,10 @@ name: Build & Release
 # - On push to main: bumps patch version (+0.0.1) & versionCode (+1), updates
 #   project.godot + export_presets.cfg, commits [skip ci], and tags vX.Y.Z.
 # - Validates the project headless (import + boot gate, zero ERROR lines).
+# - Builds & caches custom slim 2D-only Android templates (custom.py:
+#   disable_3d, vulkan=no, text_server_fb, optimize=size, use_lto).
 # - Exports arm64-v8a & armeabi-v7a APKs + Play Store AAB, signed with secrets.
 # - Creates a GitHub Release with the APKs and AAB attached.
-#
-# Required repository secrets (Settings > Secrets and variables > Actions):
-#   KEYSTORE_BASE64   - base64 of the release .keystore file
-#   KEYSTORE_ALIAS    - key alias (keystore/release_user)
-#   KEYSTORE_PASSWORD - keystore + key password (release_password)
 
 on:
   workflow_dispatch:
@@ -27,6 +24,7 @@ env:
   GODOT_STATUS: "stable"
   ANDROID_PLATFORM: "android-34"
   ANDROID_BUILD_TOOLS: "34.0.0"
+  ANDROID_NDK_VER: "28.2.13676358"
   JAVA_VERSION: "17"
 
 permissions:
@@ -107,7 +105,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1 \
-            libasound2t64 libfontconfig1 unzip
+            libasound2t64 libfontconfig1 unzip python3-pip
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -133,30 +131,58 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('export_presets.cfg') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Cache Godot + export templates
+      - name: Cache Godot editor binary
         id: godot-cache
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.local/bin/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64
-            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}
-          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
+          path: ~/.local/bin/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64
+          key: godot-bin-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
 
-      - name: Install Godot + export templates
+      - name: Install Godot editor binary
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           GODOT_TAG="${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}"
-          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}"
+          mkdir -p "$HOME/.local/bin"
           curl -fL -o godot.zip \
             "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip"
           unzip -q godot.zip -d "$HOME/.local/bin"
           rm -f godot.zip
-          curl -fL -o templates.tpz \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz"
-          unzip -q templates.tpz -d /tmp/godot_templates
-          mv /tmp/godot_templates/templates/* \
-            "$HOME/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_STATUS }}/"
-          rm -rf /tmp/godot_templates templates.tpz
+
+      - name: Cache custom 2D-only Android templates
+        id: custom-tpl-cache
+        uses: actions/cache@v4
+        with:
+          path: builds/custom_templates
+          key: custom-tpl-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('custom.py') }}
+
+      - name: Build custom 2D-only Android templates
+        if: steps.custom-tpl-cache.outputs.cache-hit != 'true'
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager --install "ndk;${{ env.ANDROID_NDK_VER }}"
+          yes | sdkmanager --licenses > /dev/null
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VER }}"
+
+          python3 -m pip install --user scons
+          export PATH="$HOME/.local/bin:$PATH"
+
+          GODOT_TAG="${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}"
+          mkdir -p /tmp/godot-src
+          curl -fL -o /tmp/godot-src.tar.gz \
+            "https://github.com/godotengine/godot/archive/refs/tags/${GODOT_TAG}.tar.gz"
+          tar -xzf /tmp/godot-src.tar.gz -C /tmp/godot-src --strip-components=1
+          cp custom.py /tmp/godot-src/custom.py
+
+          cd /tmp/godot-src
+          scons platform=android target=template_release arch=arm64 -j$(nproc)
+          scons platform=android target=template_release arch=arm32 generate_apk=yes -j$(nproc)
+
+          mkdir -p "$GITHUB_WORKSPACE/builds/custom_templates"
+          cp bin/android_release.apk bin/android_source.zip "$GITHUB_WORKSPACE/builds/custom_templates/"
+          rm -rf /tmp/godot-src /tmp/godot-src.tar.gz
 
       - name: Add Godot to PATH
         run: |
@@ -189,6 +215,14 @@ jobs:
           mkdir -p android
           echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
 
+      - name: Install custom Gradle build template
+        run: |
+          mkdir -p android/build
+          unzip -q -o builds/custom_templates/android_source.zip -d android/build
+          touch android/build/.gdignore
+          MD5=$(md5sum builds/custom_templates/android_source.zip | awk '{print $1}')
+          echo "res://builds/custom_templates/android_source.zip [${MD5}]" > android/.build_version
+
       - name: Configure export presets
         env:
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
@@ -197,10 +231,6 @@ jobs:
           if [ -z "$KEYSTORE_ALIAS" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
             echo "Missing KEYSTORE_ALIAS / KEYSTORE_PASSWORD secrets"
             exit 1
-          fi
-          if [ ! -f builds/custom_templates/android_release.apk ]; then
-            sed -i 's|^custom_template/release=.*|custom_template/release=""|' export_presets.cfg
-            sed -i 's|^gradle_build/android_source_template=.*|gradle_build/android_source_template=""|' export_presets.cfg
           fi
           sed -i 's|^keystore/release=""|keystore/release="android/release.keystore"|' export_presets.cfg
           sed -i "s|^keystore/release_user=\"\"|keystore/release_user=\"$KEYSTORE_ALIAS\"|" export_presets.cfg
@@ -213,8 +243,7 @@ jobs:
         run: |
           BIN="Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64"
           VER="${{ steps.meta.outputs.VERSION }}"
-          mkdir -p builds
-          $BIN --headless --path . --install-android-build-template --export-release "Android-arm64-v8a" "builds/PaddleUp-${VER}-arm64-v8a.apk"
+          $BIN --headless --path . --export-release "Android-arm64-v8a" "builds/PaddleUp-${VER}-arm64-v8a.apk"
           $BIN --headless --path . --export-release "Android-armeabi-v7a" "builds/PaddleUp-${VER}-armeabi-v7a.apk"
           $BIN --headless --path . --export-release "Android Play Store (AAB)" "builds/PaddleUp-${VER}.aab"
           ls -lh builds/
@@ -227,7 +256,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: paddle-up-${{ steps.meta.outputs.VERSION }}-release
-          path: builds/*
+          path: |
+            builds/*.apk
+            builds/*.aab
 
   release:
     needs: build
@@ -246,4 +277,6 @@ jobs:
           tag_name: ${{ needs.build.outputs.version }}
           name: ${{ needs.build.outputs.version }}
           generate_release_notes: true
-          files: builds/*
+          files: |
+            builds/*.apk
+            builds/*.aab
