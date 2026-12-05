@@ -35,6 +35,7 @@ var _last_displayed_second : int = -1
 
 func _ready() -> void:
 	super._ready()
+	brick_field.lose_row_y = GameConfig.LOSE_ROW_Y_MODERN
 	if save_manager.bb_mod_dict.has("bb_mod_stats") and save_manager.bb_mod_dict.has("bb_mod_bricks"):
 		_load()
 	else:

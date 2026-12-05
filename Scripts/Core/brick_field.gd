@@ -3,10 +3,13 @@ extends Node2D
 class_name BrickField
 
 const _BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
+const _VIGNETTE_SHADER : Shader = preload("res://Assets/Shaders/danger_vignette.gdshader")
 
 @onready var global : Globals = Global
 
 var block_hp : int = 1
+var lose_row_y : float = GameConfig.LOSE_ROW_Y
+var debug_always_show_danger : bool = false
 
 var _brick_scenes : Array[PackedScene] = []
 var _bricks : Array[StaticBody2D] = []
@@ -16,13 +19,14 @@ var _block_rotations : Array[int] = [0, 90, 180, 270]
 var _origin : Vector2 = Vector2.ZERO
 var _shake_tween : Tween
 var _danger_layer : CanvasLayer
-var _danger_border : Panel
+var _danger_vignette : ColorRect
+var _danger_mat : ShaderMaterial
 var _danger_tween : Tween
 
 func _ready() -> void:
 	_origin = position
 	_prewarm_break_shader()
-	_setup_danger_border()
+	_setup_danger_vignette()
 
 func configure(brick_scenes : Array[PackedScene]) -> void:
 	_brick_scenes = brick_scenes
@@ -69,7 +73,7 @@ func damage_brick(block : StaticBody2D) -> void:
 		for i : int in range(idx, _bricks.size()):
 			_index_map[_bricks[i].get_instance_id()] = i
 		_shake()
-		if _danger_border != null and _danger_border.visible and get_lowest_y() < GameConfig.LOSE_ROW_Y - GameConfig.GRID_SIZE:
+		if _danger_vignette != null and _danger_vignette.visible and get_lowest_y() < lose_row_y - GameConfig.GRID_SIZE:
 			_update_danger_warning()
 		_play_break_effect.call_deferred(block)
 	else:
@@ -87,11 +91,11 @@ func get_lowest_y() -> float:
 	return max_y
 
 func has_reached_lose_row() -> bool:
-	return get_lowest_y() >= GameConfig.LOSE_ROW_Y
+	return get_lowest_y() >= lose_row_y
 
 func explode_all_bricks() -> void:
-	if _danger_border != null:
-		_danger_border.visible = false
+	if _danger_vignette != null:
+		_danger_vignette.visible = false
 	if _danger_tween and _danger_tween.is_valid():
 		_danger_tween.kill()
 	if _bricks.is_empty():
@@ -208,44 +212,52 @@ func _prewarm_break_shader() -> void:
 	add_child(warmup)
 	warmup.queue_free()
 
-func _setup_danger_border() -> void:
+func _setup_danger_vignette() -> void:
 	_danger_layer = CanvasLayer.new()
 	_danger_layer.layer = 0
 	add_child(_danger_layer)
 
-	_danger_border = Panel.new()
-	_danger_border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_danger_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_danger_border.visible = false
-	var style : StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	style.border_width_left = 16
-	style.border_width_top = 16
-	style.border_width_right = 16
-	style.border_width_bottom = 16
-	style.border_color = Color(1.0, 0.12, 0.25, 0.7)
-	style.border_blend = true
-	style.shadow_color = Color(1.0, 0.12, 0.25, 0.45)
-	style.shadow_size = 32
-	_danger_border.add_theme_stylebox_override("panel", style)
-	_danger_layer.add_child(_danger_border)
+	_danger_mat = ShaderMaterial.new()
+	_danger_mat.shader = _VIGNETTE_SHADER
+	_danger_mat.set_shader_parameter("intensity", 0.0)
+
+	_danger_vignette = ColorRect.new()
+	_danger_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_danger_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_danger_vignette.material = _danger_mat
+	_danger_vignette.visible = false
+	_danger_layer.add_child(_danger_vignette)
+	if debug_always_show_danger:
+		_update_danger_warning()
 
 func _update_danger_warning() -> void:
-	if _danger_border == null:
+	if _danger_vignette == null or _danger_mat == null:
 		return
-	var warn_y : float = GameConfig.LOSE_ROW_Y - GameConfig.GRID_SIZE
-	var in_danger : bool = get_lowest_y() >= warn_y and not has_reached_lose_row()
-	if in_danger and not _danger_border.visible:
-		_danger_border.visible = true
+	var warn_y : float = lose_row_y - GameConfig.GRID_SIZE
+	var in_danger : bool = debug_always_show_danger or (get_lowest_y() >= warn_y and not has_reached_lose_row())
+	if in_danger and not _danger_vignette.visible:
+		_danger_vignette.visible = true
+		_danger_mat.set_shader_parameter("intensity", 0.0)
 		if _danger_tween and _danger_tween.is_valid():
 			_danger_tween.kill()
-		_danger_tween = create_tween().set_loops()
-		_danger_tween.tween_property(_danger_border, "modulate:a", 0.85, 0.55)
-		_danger_tween.tween_property(_danger_border, "modulate:a", 0.3, 0.55)
-	elif not in_danger and _danger_border.visible:
-		_danger_border.visible = false
+		var intro : Tween = create_tween()
+		intro.tween_property(_danger_mat, "shader_parameter/intensity", 1.0, 0.35).set_ease(Tween.EASE_OUT)
+		intro.tween_callback(_start_vignette_pulse)
+	elif not in_danger and _danger_vignette.visible:
 		if _danger_tween and _danger_tween.is_valid():
 			_danger_tween.kill()
+		var outro : Tween = create_tween()
+		outro.tween_property(_danger_mat, "shader_parameter/intensity", 0.0, 0.25)
+		outro.tween_callback(_danger_vignette.hide)
+
+func _start_vignette_pulse() -> void:
+	if not _danger_vignette.visible:
+		return
+	if _danger_tween and _danger_tween.is_valid():
+		_danger_tween.kill()
+	_danger_tween = create_tween().set_loops()
+	_danger_tween.tween_property(_danger_mat, "shader_parameter/intensity", 0.55, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_danger_tween.tween_property(_danger_mat, "shader_parameter/intensity", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _play_break_effect(block : StaticBody2D, delay : float = 0.0) -> void:
 	block.collision_layer = 0

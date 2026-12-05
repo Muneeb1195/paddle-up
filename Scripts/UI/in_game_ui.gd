@@ -21,10 +21,13 @@ var _active_pause_menu : PauseMenu = null
 func _ready() -> void:
 	_apply_accent_color(global._choose_color())
 	global.accent_color_changed.connect(_apply_accent_color)
-	_tween_menu(margin_container, null)
+	_show_initial_overlay()
 	ButtonTweenHelper.bind_subtree(self)
 	pause.mouse_entered.connect(_on_pause_hover_changed.bind(true))
 	pause.mouse_exited.connect(_on_pause_hover_changed.bind(false))
+
+func _show_initial_overlay() -> void:
+	_tween_menu(margin_container, null)
 
 func _apply_accent_color(accent : Color) -> void:
 	pause.modulate = accent
@@ -107,4 +110,5 @@ func _tween_menu(s_node : Control, h_node : Control) -> Tween:
 	tween.tween_property(s_node, "modulate:a", 1.0, 0.22).from(0.0)
 	if h_node != null:
 		tween.tween_property(h_node, "modulate:a", 0.0, 0.22).from(1.0)
+		tween.chain().tween_callback(h_node.hide)
 	return tween

@@ -16,11 +16,14 @@ var _score_flash_tween : Tween
 func _ready() -> void:
 	super._ready()
 	gameplay_input_locked.connect(_on_gameplay_input_locked)
-	_tween_menu(difficulty_menu, margin_container)
 	_set_paused(true)
 	difficulty_menu.easy.pressed.connect(_start_game)
 	difficulty_menu.medium.pressed.connect(_start_game)
 	difficulty_menu.hard.pressed.connect(_start_game)
+
+func _show_initial_overlay() -> void:
+	margin_container.hide()
+	_tween_menu(difficulty_menu, null)
 
 func _start_game() -> void:
 	_tween_menu(margin_container, difficulty_menu)

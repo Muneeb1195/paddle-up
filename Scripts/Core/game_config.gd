@@ -6,6 +6,7 @@ const CPU_PADDLE_Y : int = 260
 const PADDLE_HOME : Vector2 = Vector2(500, 250)
 const PADDLE_MIN_X : int = 80
 const LOSE_ROW_Y : int = 1800
+const LOSE_ROW_Y_MODERN : int = 1900
 const GRID_SIZE : int = 100
 const BLOCK_START_POS : Vector2 = Vector2(50, 200)
 const MAX_COLUMNS : int = 10
