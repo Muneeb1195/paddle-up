@@ -105,7 +105,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1 \
-            libasound2t64 libfontconfig1 unzip python3-pip
+            libasound2t64 libfontconfig1 unzip scons
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -157,17 +157,12 @@ jobs:
 
       - name: Build custom 2D-only Android templates
         if: steps.custom-tpl-cache.outputs.cache-hit != 'true'
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager --install "ndk;${{ env.ANDROID_NDK_VER }}"
           yes | sdkmanager --licenses > /dev/null
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VER }}"
-
-          python3 -m pip install --user scons
-          export PATH="$HOME/.local/bin:$PATH"
 
           GODOT_TAG="${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}"
           mkdir -p /tmp/godot-src
@@ -237,10 +232,8 @@ jobs:
           sed -i "s|^keystore/release_password=\"\"|keystore/release_password=\"$KEYSTORE_PASSWORD\"|" export_presets.cfg
 
       - name: Export Android APKs + Play Store AAB
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           BIN="Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64"
           VER="${{ steps.meta.outputs.VERSION }}"
           $BIN --headless --path . --export-release "Android-arm64-v8a" "builds/PaddleUp-${VER}-arm64-v8a.apk"
