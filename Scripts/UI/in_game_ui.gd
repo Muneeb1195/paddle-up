@@ -10,6 +10,7 @@ signal gameplay_input_locked(locked : bool)
 @export var end_screen_scene : PackedScene
 
 @onready var margin_container: MarginContainer = $MarginContainer
+@onready var hud_panel: Panel = $Panel
 @onready var global : Globals = Global
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var fade : Fader = Fade
@@ -19,6 +20,7 @@ var overlay_state : OverlayState = OverlayState.PLAYING
 var _active_pause_menu : PauseMenu = null
 
 func _ready() -> void:
+	_apply_safe_area()
 	_apply_accent_color(global._choose_color())
 	global.accent_color_changed.connect(_apply_accent_color)
 	_show_initial_overlay()
@@ -33,8 +35,27 @@ func _apply_accent_color(accent : Color) -> void:
 	pause.modulate = accent
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		toggle_pause()
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			toggle_pause()
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if overlay_state == OverlayState.PLAYING:
+				open_pause()
+
+func _apply_safe_area() -> void:
+	var screen_size : Vector2i = DisplayServer.window_get_size()
+	var safe : Rect2i = DisplayServer.get_display_safe_area()
+	if screen_size.x <= 0 or screen_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
+		return
+	var vp_size : Vector2 = get_viewport().get_visible_rect().size
+	var scale_y : float = vp_size.y / float(screen_size.y)
+	var top_inset : int = int(ceil(float(safe.position.y) * scale_y))
+	var bottom_inset : int = int(ceil(float(screen_size.y - (safe.position.y + safe.size.y)) * scale_y))
+	if top_inset > 0:
+		margin_container.add_theme_constant_override("margin_top", 20 + top_inset)
+		hud_panel.offset_bottom = 140.0 + float(top_inset)
+	if bottom_inset > 0:
+		margin_container.add_theme_constant_override("margin_bottom", 20 + bottom_inset)
 
 func toggle_pause() -> void:
 	if overlay_state == OverlayState.PAUSED:

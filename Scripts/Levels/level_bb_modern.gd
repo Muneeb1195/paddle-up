@@ -42,6 +42,10 @@ func _ready() -> void:
 		brick_field.setup_initial_field()
 		_save()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and not _level_transitioning and not brick_field.has_reached_lose_row():
+		_save()
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.is_released() and trajectory_line.visible and not level_started:

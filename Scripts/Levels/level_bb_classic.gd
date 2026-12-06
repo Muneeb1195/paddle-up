@@ -42,6 +42,10 @@ func _ready() -> void:
 		_save()
 	trajectory_line.modulate = global._choose_color()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and not _is_losing and lives > 0:
+		_save()
+
 func _physics_process(_delta: float) -> void:
 	if not ball_launched and is_instance_valid(ball):
 		ball.position.x = player.position.x
