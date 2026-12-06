@@ -36,7 +36,7 @@ func _setup_probe() -> void:
 
 	var parent : Node = get_parent()
 	while parent:
-		if parent is PhysicsBody2D:
+		if parent is Player:
 			_probe.add_collision_exception_with(parent as PhysicsBody2D)
 		parent = parent.get_parent()
 
@@ -78,7 +78,7 @@ func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 
 	var parent : Node = get_parent()
 	while parent:
-		if parent is CollisionObject2D:
+		if parent is Player:
 			exclude_rids.append((parent as CollisionObject2D).get_rid())
 		parent = parent.get_parent()
 
@@ -98,7 +98,10 @@ func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 		var safe_frac : float = cast_res[0]
 
 		if safe_frac >= 1.0:
-			_append_interpolated_segment(pos, pos + motion)
+			var end_pos : Vector2 = pos + motion
+			if dir.y > 0.0 and end_pos.y > global_position.y:
+				end_pos = pos + dir * ((global_position.y - pos.y) / dir.y)
+			_append_interpolated_segment(pos, end_pos)
 			break
 
 		var coarse_dist : float = maxf(0.0, MAX_SEGMENT_LEN * safe_frac - 2.0)
@@ -106,13 +109,18 @@ func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 		_probe.global_position = coarse_pos
 		var col : KinematicCollision2D = _probe.move_and_collide(dir * REFINE_LEN, true)
 		if col == null:
-			_append_interpolated_segment(pos, coarse_pos + dir * REFINE_LEN)
+			var fallback_end : Vector2 = coarse_pos + dir * REFINE_LEN
+			if dir.y > 0.0 and fallback_end.y > global_position.y:
+				fallback_end = pos + dir * ((global_position.y - pos.y) / dir.y)
+			_append_interpolated_segment(pos, fallback_end)
 			break
 
 		var hit_center : Vector2 = coarse_pos + col.get_travel()
 		var hit_normal : Vector2 = col.get_normal()
 		_append_interpolated_segment(pos, hit_center)
 
+		if col.get_collider() is BbModPlayer:
+			break
 		if hit_normal == Vector2.ZERO:
 			break
 		dir = dir.bounce(hit_normal).normalized()
