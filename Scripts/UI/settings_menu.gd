@@ -4,12 +4,12 @@ class_name SettingsMenu
 
 const PRIVACY_POLICY_URL : String = "https://muneeb1195.github.io/paddle-up/privacy-policy.html"
 
-@onready var sfx_button: Button = $Panel/MarginContainer/Options/SfxButton
-@onready var haptics_button: Button = $Panel/MarginContainer/Options/HapticsButton
-@onready var color_button: Button = $Panel/MarginContainer/Options/ColorButton
-@onready var privacy_button: Button = $Panel/MarginContainer/Options/PrivacyButton
-@onready var version_label: Label = $Panel/MarginContainer/Options/VersionLabel
-@onready var back_button: Button = $Panel/MarginContainer/HBoxContainer/BackButton
+@onready var sfx_button: Button = $Panel/MarginContainer/MainVBox/Options/SfxButton
+@onready var haptics_button: Button = $Panel/MarginContainer/MainVBox/Options/HapticsButton
+@onready var color_button: Button = $Panel/MarginContainer/MainVBox/Options/ColorButton
+@onready var privacy_button: Button = $Panel/MarginContainer/MainVBox/Options/PrivacyButton
+@onready var version_label: Label = $Panel/MarginContainer/MainVBox/Options/VersionLabel
+@onready var back_button: Button = $Panel/MarginContainer/MainVBox/BackButton
 @onready var global : Globals = Global
 @onready var save_manager : SaveManagerApi = SaveManager
 

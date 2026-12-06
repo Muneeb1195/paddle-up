@@ -1,6 +1,15 @@
-[gd_resource type="Theme" load_steps=2 format=3 uid="uid://cf6v2c67q6y5n"]
+[gd_resource type="Theme" load_steps=11 format=3 uid="uid://cf6v2c67q6y5n"]
 
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="1_4ckvl"]
+[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="2_btn_norm"]
+[ext_resource type="StyleBox" uid="uid://cq6uwucrpshjw" path="res://Themes/hover_button.tres" id="3_btn_hov"]
+[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="4_btn_pres"]
+[ext_resource type="StyleBox" uid="uid://bbxpk3ml1lhkj" path="res://Themes/disabled_button.tres" id="5_btn_dis"]
+[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="6_btn_foc"]
+[ext_resource type="StyleBox" uid="uid://cxd5jknhs01r4" path="res://Themes/line_edit_normal.tres" id="7_le_norm"]
+[ext_resource type="StyleBox" uid="uid://c2sc7hkqv3p4v" path="res://Themes/line_edit_focus.tres" id="8_le_foc"]
+[ext_resource type="StyleBox" uid="uid://d11lwbf0d6g1c" path="res://Themes/line_edit_read_only.tres" id="9_le_ro"]
+[ext_resource type="StyleBox" uid="uid://dt1n3kmbenfy0" path="res://Themes/Panel.tres" id="10_panel"]
 
 [resource]
 resource_local_to_scene = false
@@ -12,6 +21,15 @@ Button/colors/font_hover_color = Color(0.227451, 0.227451, 0.227451, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+Button/styles/disabled = ExtResource("5_btn_dis")
+Button/styles/focus = ExtResource("6_btn_foc")
+Button/styles/hover = ExtResource("3_btn_hov")
+Button/styles/normal = ExtResource("2_btn_norm")
+Button/styles/pressed = ExtResource("4_btn_pres")
 Label/colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 LineEdit/colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 LineEdit/colors/font_placeholder_color = Color(0.227451, 0.227451, 0.227451, 0.6)
+LineEdit/styles/focus = ExtResource("8_le_foc")
+LineEdit/styles/normal = ExtResource("7_le_norm")
+LineEdit/styles/read_only = ExtResource("9_le_ro")
+Panel/styles/panel = ExtResource("10_panel")

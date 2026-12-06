@@ -32,6 +32,7 @@ func _start_game() -> void:
 func show_countdown(text : String) -> void:
 	countdown_label.text = text
 	countdown_label.visible = true
+	countdown_label.pivot_offset = countdown_label.size * 0.5
 	countdown_label.scale = Vector2(2.0, 2.0)
 	countdown_label.modulate = Color(1, 0.09, 0.267)
 	countdown_label.modulate.a = 0.0
@@ -55,7 +56,7 @@ func update_rally(count : int) -> void:
 		elif count >= 5:
 			rally_label.modulate = Color(0.8, 0.4, 0.0)
 		else:
-			rally_label.modulate = Color(0.85, 0.85, 0.85)
+			rally_label.modulate = Color(0.227451, 0.227451, 0.227451)
 	else:
 		rally_label.visible = false
 
@@ -76,7 +77,7 @@ func update_speed_indicator(current_speed : int, base_speed : int) -> void:
 		speed_label.modulate = Color(0.8, 0.4, 0.0)
 	else:
 		speed_label.text = "Speeding Up..."
-		speed_label.modulate = Color(0.85, 0.85, 0.85)
+		speed_label.modulate = Color(0.227451, 0.227451, 0.227451)
 
 func flash_score(cpu_scored : bool) -> void:
 	if _score_flash_tween and _score_flash_tween.is_valid():

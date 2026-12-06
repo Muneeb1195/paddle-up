@@ -1,95 +1,100 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_base"]
-[ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://Scripts/UI/settings_menu.gd" id="3_script"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="4_heading"]
-[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="5_focus"]
-[ext_resource type="StyleBox" uid="uid://bbxpk3ml1lhkj" path="res://Themes/disabled_button.tres" id="6_disabled"]
-[ext_resource type="StyleBox" uid="uid://cq6uwucrpshjw" path="res://Themes/hover_button.tres" id="7_hover"]
-[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="8_pressed"]
-[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="9_normal"]
 
-[node name="SettingsMenu" instance=ExtResource("1_base")]
-theme = ExtResource("2_theme")
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("3_script")
 
-[node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(780, 960)
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(780, 980)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
 offset_left = -390.0
-offset_top = -480.0
+offset_top = -490.0
 offset_right = 390.0
-offset_bottom = 480.0
+offset_bottom = 490.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Title" type="Label" parent="Panel/MarginContainer" index="0"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 48
+
+[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Title" type="Label" parent="Panel/MarginContainer/MainVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
 text = "Settings"
 label_settings = ExtResource("4_heading")
 horizontal_alignment = 1
 
-[node name="Options" type="VBoxContainer" parent="Panel/MarginContainer" index="1"]
+[node name="Options" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 28
+size_flags_vertical = 6
+theme_override_constants/separation = 24
 
-[node name="SfxButton" type="Button" parent="Panel/MarginContainer/Options" index="0"]
-custom_minimum_size = Vector2(520, 92)
+[node name="SfxButton" type="Button" parent="Panel/MarginContainer/MainVBox/Options"]
+custom_minimum_size = Vector2(520, 88)
 layout_mode = 2
-theme_override_styles/focus = ExtResource("5_focus")
-theme_override_styles/disabled = ExtResource("6_disabled")
-theme_override_styles/hover = ExtResource("7_hover")
-theme_override_styles/pressed = ExtResource("8_pressed")
-theme_override_styles/normal = ExtResource("9_normal")
 theme_override_font_sizes/font_size = 36
 text = "Sound Effects: On"
 
-[node name="HapticsButton" type="Button" parent="Panel/MarginContainer/Options" index="1"]
-custom_minimum_size = Vector2(520, 92)
+[node name="HapticsButton" type="Button" parent="Panel/MarginContainer/MainVBox/Options"]
+custom_minimum_size = Vector2(520, 88)
 layout_mode = 2
-theme_override_styles/focus = ExtResource("5_focus")
-theme_override_styles/disabled = ExtResource("6_disabled")
-theme_override_styles/hover = ExtResource("7_hover")
-theme_override_styles/pressed = ExtResource("8_pressed")
-theme_override_styles/normal = ExtResource("9_normal")
 theme_override_font_sizes/font_size = 36
 text = "Haptics: On"
 
-[node name="ColorButton" type="Button" parent="Panel/MarginContainer/Options" index="2"]
-custom_minimum_size = Vector2(520, 92)
+[node name="ColorButton" type="Button" parent="Panel/MarginContainer/MainVBox/Options"]
+custom_minimum_size = Vector2(520, 88)
 layout_mode = 2
-theme_override_styles/focus = ExtResource("5_focus")
-theme_override_styles/disabled = ExtResource("6_disabled")
-theme_override_styles/hover = ExtResource("7_hover")
-theme_override_styles/pressed = ExtResource("8_pressed")
-theme_override_styles/normal = ExtResource("9_normal")
 theme_override_font_sizes/font_size = 36
 text = "Accent Color: Teal"
 
-[node name="PrivacyButton" type="Button" parent="Panel/MarginContainer/Options" index="3"]
-custom_minimum_size = Vector2(520, 92)
+[node name="PrivacyButton" type="Button" parent="Panel/MarginContainer/MainVBox/Options"]
+custom_minimum_size = Vector2(520, 88)
 layout_mode = 2
-theme_override_styles/focus = ExtResource("5_focus")
-theme_override_styles/disabled = ExtResource("6_disabled")
-theme_override_styles/hover = ExtResource("7_hover")
-theme_override_styles/pressed = ExtResource("8_pressed")
-theme_override_styles/normal = ExtResource("9_normal")
 theme_override_font_sizes/font_size = 36
 text = "Privacy Policy"
 
-[node name="VersionLabel" type="Label" parent="Panel/MarginContainer/Options" index="4"]
+[node name="VersionLabel" type="Label" parent="Panel/MarginContainer/MainVBox/Options"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 0.65)
 theme_override_font_sizes/font_size = 30
 text = "v1.0.0"
 horizontal_alignment = 1
 
-[node name="BackButton" parent="Panel/MarginContainer/HBoxContainer" index="0"]
-size_flags_horizontal = 6
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 36
+text = "Back"
 
-[connection signal="pressed" from="Panel/MarginContainer/Options/SfxButton" to="." method="_on_sfx_button_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/Options/HapticsButton" to="." method="_on_haptics_button_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/Options/ColorButton" to="." method="_on_color_button_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/Options/PrivacyButton" to="." method="_on_privacy_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/MainVBox/Options/SfxButton" to="." method="_on_sfx_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/MainVBox/Options/HapticsButton" to="." method="_on_haptics_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/MainVBox/Options/ColorButton" to="." method="_on_color_button_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/MainVBox/Options/PrivacyButton" to="." method="_on_privacy_button_pressed"]

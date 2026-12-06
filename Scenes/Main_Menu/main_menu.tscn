@@ -1,14 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://c1ijswxhol7ff"]
+[gd_scene load_steps=6 format=3 uid="uid://c1ijswxhol7ff"]
 
 [ext_resource type="Script" path="res://Scripts/UI/main_menu.gd" id="1_ljqv0"]
 [ext_resource type="Texture2D" uid="uid://qe0p2hetwppn" path="res://Assets/Button/play.png" id="2_mcu0r"]
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="2_q2ml1"]
 [ext_resource type="Texture2D" uid="uid://s3u2yeejxxpa" path="res://Assets/Button/highscore.png" id="3_7ol4b"]
-[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="4_focus"]
-[ext_resource type="StyleBox" uid="uid://bbxpk3ml1lhkj" path="res://Themes/disabled_button.tres" id="5_disabled"]
-[ext_resource type="StyleBox" uid="uid://cq6uwucrpshjw" path="res://Themes/hover_button.tres" id="6_hover"]
-[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="7_pressed"]
-[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="8_normal"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_x0o0u"]
 font = ExtResource("2_q2ml1")
@@ -83,11 +78,5 @@ custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_styles/focus = ExtResource("4_focus")
-theme_override_styles/disabled = ExtResource("5_disabled")
-theme_override_styles/hover = ExtResource("6_hover")
-theme_override_styles/pressed = ExtResource("7_pressed")
-theme_override_styles/normal = ExtResource("8_normal")
 theme_override_font_sizes/font_size = 36
 text = "Settings"
-

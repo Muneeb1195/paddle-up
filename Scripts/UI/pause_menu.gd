@@ -2,11 +2,11 @@ extends Control
 
 class_name PauseMenu
 
-@onready var home: Button = $Panel/MarginContainer/HBoxContainer/Home
-@onready var restart: Button = $Panel/MarginContainer/HBoxContainer/Restart
-@onready var resume: Button = $Panel/MarginContainer/HBoxContainer/BackButton
-@onready var sfx_toggle: Button = $Panel/MarginContainer/QuickToggles/SfxToggle
-@onready var haptics_toggle: Button = $Panel/MarginContainer/QuickToggles/HapticsToggle
+@onready var home: Button = $Panel/MarginContainer/MainVBox/HBoxContainer/Home
+@onready var restart: Button = $Panel/MarginContainer/MainVBox/HBoxContainer/Restart
+@onready var resume: Button = $Panel/MarginContainer/MainVBox/HBoxContainer/BackButton
+@onready var sfx_toggle: Button = $Panel/MarginContainer/MainVBox/QuickToggles/SfxToggle
+@onready var haptics_toggle: Button = $Panel/MarginContainer/MainVBox/QuickToggles/HapticsToggle
 @onready var fade : Fader = Fade
 @onready var global : Globals = Global
 @onready var save_manager : SaveManagerApi = SaveManager

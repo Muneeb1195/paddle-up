@@ -2,13 +2,13 @@ extends Control
 
 class_name HighScores
 
-@onready var v_box: VBoxContainer = $Panel/MarginContainer/VBoxContainer
-@onready var back_button: Button = $Panel/MarginContainer/HBoxContainer/BackButton
+@onready var v_box: VBoxContainer = $Panel/MarginContainer/MainVBox/VBoxContainer
+@onready var back_button: Button = $Panel/MarginContainer/MainVBox/BackButton
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var global : Globals = Global
-@onready var pong: Button = $HBoxContainer/Pong
-@onready var brick_breaker: Button = $HBoxContainer/BrickBreaker
-@onready var ball_breaker: Button = $HBoxContainer/BallBreaker
+@onready var pong: Button = $Panel/MarginContainer/MainVBox/TabRow/Pong
+@onready var brick_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BrickBreaker
+@onready var ball_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BallBreaker
 
 var _shared_settings : LabelSettings = LabelSettings.new()
 var _muted_settings : LabelSettings = LabelSettings.new()

@@ -1,17 +1,7 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="StyleBox" uid="uid://dt1n3kmbenfy0" path="res://Themes/Panel.tres" id="1_panel"]
-[ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="2_dnf84"]
 [ext_resource type="Script" path="res://Scripts/UI/end_screen.gd" id="3_6ooe2"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_nscil"]
-[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="6_wo6nr"]
-[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="7_vkoiw"]
-[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="8_mxxx7"]
-[ext_resource type="StyleBox" uid="uid://bbxpk3ml1lhkj" path="res://Themes/disabled_button.tres" id="9_9f2cf"]
-[ext_resource type="StyleBox" uid="uid://cq6uwucrpshjw" path="res://Themes/hover_button.tres" id="10_a0b5d"]
-[ext_resource type="StyleBox" uid="uid://cxd5jknhs01r4" path="res://Themes/line_edit_normal.tres" id="11_e8f9a"]
-[ext_resource type="StyleBox" uid="uid://c2sc7hkqv3p4v" path="res://Themes/line_edit_focus.tres" id="12_1c3b4"]
-[ext_resource type="StyleBox" uid="uid://d11lwbf0d6g1c" path="res://Themes/line_edit_read_only.tres" id="13_6d7ee"]
 
 [node name="EndScreen" type="Control"]
 process_mode = 3
@@ -21,7 +11,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2_dnf84")
 script = ExtResource("3_6ooe2")
 
 [node name="Panel" type="Panel" parent="."]
@@ -38,7 +27,6 @@ offset_right = 390.0
 offset_bottom = 460.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("1_panel")
 
 [node name="MarginContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 1
@@ -68,7 +56,6 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(560, 100)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 theme_override_font_sizes/font_size = 44
 text = "You Lost, Better Luck Next Time."
 horizontal_alignment = 1
@@ -85,9 +72,6 @@ theme_override_constants/separation = 24
 custom_minimum_size = Vector2(520, 90)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/focus = ExtResource("12_1c3b4")
-theme_override_styles/read_only = ExtResource("13_6d7ee")
-theme_override_styles/normal = ExtResource("11_e8f9a")
 theme_override_colors/placeholder_color = Color(0.6, 0.65, 0.7, 1)
 placeholder_text = "Enter Name to Save Score"
 alignment = 1
@@ -99,11 +83,6 @@ custom_minimum_size = Vector2(240, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
-theme_override_styles/focus = ExtResource("6_wo6nr")
-theme_override_styles/disabled = ExtResource("9_9f2cf")
-theme_override_styles/hover = ExtResource("10_a0b5d")
-theme_override_styles/pressed = ExtResource("7_vkoiw")
-theme_override_styles/normal = ExtResource("8_mxxx7")
 theme_override_font_sizes/font_size = 32
 text = "Save Score"
 
@@ -122,11 +101,6 @@ alignment = 1
 custom_minimum_size = Vector2(240, 100)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/focus = ExtResource("6_wo6nr")
-theme_override_styles/disabled = ExtResource("9_9f2cf")
-theme_override_styles/hover = ExtResource("10_a0b5d")
-theme_override_styles/pressed = ExtResource("7_vkoiw")
-theme_override_styles/normal = ExtResource("8_mxxx7")
 theme_override_font_sizes/font_size = 36
 text = "Home"
 
@@ -134,11 +108,6 @@ text = "Home"
 custom_minimum_size = Vector2(240, 100)
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/focus = ExtResource("6_wo6nr")
-theme_override_styles/disabled = ExtResource("9_9f2cf")
-theme_override_styles/hover = ExtResource("10_a0b5d")
-theme_override_styles/pressed = ExtResource("7_vkoiw")
-theme_override_styles/normal = ExtResource("8_mxxx7")
 theme_override_font_sizes/font_size = 36
 text = "Restart"
 

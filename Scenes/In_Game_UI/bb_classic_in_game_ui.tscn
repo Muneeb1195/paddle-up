@@ -1,17 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://bpdg61wh3o2j5"]
+[gd_scene load_steps=4 format=3 uid="uid://bpdg61wh3o2j5"]
 
 [ext_resource type="PackedScene" uid="uid://h4lhs12hvb3t" path="res://Scenes/In_Game_UI/in_game_ui.tscn" id="1_ah5wy"]
 [ext_resource type="Script" path="res://Scripts/UI/bb_classic_in_game_ui.gd" id="2_0phlu"]
-[ext_resource type="Theme" uid="uid://cf6v2c67q6y5n" path="res://Themes/FontTheme.tres" id="3_o5vma"]
-[ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="4_bcb2j"]
 [ext_resource type="Texture2D" uid="uid://bjlutv6ocnr74" path="res://Assets/Ball/ball.png" id="4_tl6qs"]
-[ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="5_pjn5o"]
-[ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="6_8uhfi"]
 
 [node name="BBClassicInGameUI" instance=ExtResource("1_ah5wy")]
 script = ExtResource("2_0phlu")
-
-[node name="MarginContainer" parent="." index="1"]
 
 [node name="Pause" parent="MarginContainer/VBox" index="0"]
 size_flags_horizontal = 2
@@ -19,7 +13,6 @@ size_flags_horizontal = 2
 [node name="Score" type="Label" parent="MarginContainer/VBox" index="1"]
 layout_mode = 2
 size_flags_horizontal = 6
-theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 theme_override_font_sizes/font_size = 56
 text = "1"
 
@@ -39,6 +32,4 @@ stretch_mode = 2
 [node name="Lives" type="Label" parent="MarginContainer/VBox/HBoxContainer" index="1"]
 layout_mode = 2
 size_flags_horizontal = 10
-theme_override_colors/font_color = Color(0.227451, 0.227451, 0.227451, 1)
 text = "3"
-
