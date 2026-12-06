@@ -39,7 +39,7 @@ func setup_initial_field() -> void:
 	_update_danger_warning()
 
 func advance_row() -> Tween:
-	var tween : Tween = create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_parallel(true)
+	var tween : Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_parallel(true)
 	for brick : StaticBody2D in _bricks:
 		if is_instance_valid(brick):
 			tween.tween_property(brick, "position:y", brick.position.y + GameConfig.GRID_SIZE, 0.15)
@@ -50,8 +50,9 @@ func advance_row() -> Tween:
 		var brick : StaticBody2D = _bricks[i]
 		var target_y : float = brick.position.y
 		brick.position.y -= GameConfig.GRID_SIZE
+		brick.reset_physics_interpolation()
 		brick.modulate.a = 0.0
-		var spawn_tween : Tween = create_tween().set_parallel(true)
+		var spawn_tween : Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel(true)
 		spawn_tween.tween_property(brick, "position:y", target_y, 0.15)
 		spawn_tween.tween_property(brick, "modulate:a", 1.0, 0.15)
 	tween.finished.connect(_update_danger_warning)
@@ -79,9 +80,9 @@ func damage_brick(block : StaticBody2D) -> void:
 	else:
 		var sprite : Sprite2D = block.get_child(0)
 		_apply_brick_color(sprite, hp_left)
-		sprite.scale = Vector2(1.12, 1.12)
+		sprite.scale = Vector2(1.08, 1.08)
 		var hit_tween : Tween = create_tween()
-		hit_tween.tween_property(sprite, "scale", Vector2.ONE, 0.1).set_ease(Tween.EASE_OUT)
+		hit_tween.tween_property(sprite, "scale", Vector2(0.96, 0.96), 0.1).set_ease(Tween.EASE_OUT)
 
 func get_lowest_y() -> float:
 	var max_y : float = -INF
@@ -150,6 +151,7 @@ func deserialize(data : Variant, starting_hp : int = 1) -> void:
 		var sprite : Sprite2D = block.get_child(0)
 		var label : Label = block.get_child(1)
 		block.position = Vector2(brick_data["pos_x"], brick_data["pos_y"])
+		block.reset_physics_interpolation()
 		label.text = "%2d" % [hp_val]
 		if brick_data["rotation"] != 0:
 			var rot : float = float(brick_data["rotation"])
@@ -279,7 +281,7 @@ func _play_break_effect(block : StaticBody2D, delay : float = 0.0) -> void:
 func _shake() -> void:
 	if _shake_tween and _shake_tween.is_valid():
 		_shake_tween.kill()
-	_shake_tween = create_tween()
+	_shake_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_shake_tween.tween_property(self, "position", _origin + Vector2(randf_range(-4, 4), randf_range(-4, 4)), 0.04)
 	_shake_tween.tween_property(self, "position", _origin + Vector2(randf_range(-3, 3), randf_range(-3, 3)), 0.04)
 	_shake_tween.tween_property(self, "position", _origin, 0.04)

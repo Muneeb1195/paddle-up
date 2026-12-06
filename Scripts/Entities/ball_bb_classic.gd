@@ -21,7 +21,8 @@ func _ready() -> void:
 	original_position.y = global_position.y
 	collided.connect(_on_collided)
 
-func _process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
 	if is_instance_valid(player):
 		original_position.x = player.position.x
 

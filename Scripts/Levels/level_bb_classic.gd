@@ -20,7 +20,7 @@ var ball_launched : bool :
 		return _ball_launched
 	set(value):
 		_ball_launched = value
-		set_process(not value)
+		set_physics_process(not value)
 var _is_losing : bool = false
 
 var _lives : int = 3
@@ -42,7 +42,7 @@ func _ready() -> void:
 		_save()
 	trajectory_line.modulate = global._choose_color()
 
-func _process(_delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not ball_launched and is_instance_valid(ball):
 		ball.position.x = player.position.x
 
@@ -64,22 +64,22 @@ func _shoot() -> void:
 	ball._set_direction_move(trajectory_line.get_forward_direction())
 	ball_launched = true
 	trajectory_line.hide()
-	player.set_process(true)
+	player.set_physics_process(true)
 
 func _limit_shooting_angle() -> void:
 	if trajectory_line.is_aim_valid() and not trajectory_line.visible:
 		trajectory_line.show()
-		player.set_process(false)
+		player.set_physics_process(false)
 	elif not trajectory_line.is_aim_valid() and trajectory_line.visible:
 		trajectory_line.hide()
-		player.set_process(true)
+		player.set_physics_process(true)
 
 func _reset() -> void:
 	if lives > 0:
 		await get_tree().create_timer(1.0).timeout
 		if not is_instance_valid(ball):
 			return
-		ball.set_process(true)
+		ball.set_physics_process(true)
 		ball_launched = false
 		ball.show()
 
@@ -137,7 +137,8 @@ func _on_floor_body_entered(body: Node2D) -> void:
 		if not is_instance_valid(ball):
 			return
 		ball.hide()
-		ball.set_process(false)
+		ball.set_physics_process(false)
 		ball.velocity = Vector2.ZERO
 		ball.global_position = ball.original_position
+		ball.reset_physics_interpolation()
 		_reset()

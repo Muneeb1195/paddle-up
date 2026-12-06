@@ -41,6 +41,7 @@ var move_paddle : bool = false
 func _ready() -> void:
 	modulate = global._choose_color()
 	_probe = $Probe
+	_probe.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_ball_multi_mesh_node = $BallMultiMesh
 	_setup_multimesh()
 	timer.timeout.connect(_on_spawn_timer_timeout)

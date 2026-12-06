@@ -28,6 +28,7 @@ func _setup_probe() -> void:
 	_probe.collision_layer = 0
 	_probe.collision_mask = TRAJECTORY_MASK
 	_probe.safe_margin = SAFE_MARGIN
+	_probe.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var col_shape : CollisionShape2D = CollisionShape2D.new()
 	col_shape.shape = _ball_shape
 	_probe.add_child(col_shape)
@@ -47,7 +48,7 @@ func _input(event: InputEvent) -> void:
 	if (event is InputEventScreenDrag or event is InputEventMouseMotion) and visible:
 		_needs_update = true
 
-func _process(_delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if _needs_update:
 		_needs_update = false
 		_calculate_trajectory()

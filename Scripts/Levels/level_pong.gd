@@ -89,9 +89,10 @@ func _start_countdown() -> void:
 	_countdown_active = true
 	_apply_score_adjustments()
 	ball.hide()
-	ball.set_process(false)
+	ball.set_physics_process(false)
 	ball.velocity = Vector2.ZERO
 	ball.global_position = ball.original_position
+	ball.reset_physics_interpolation()
 	enemy.configure(int(difficulty), _rally_count)
 
 	pong_in_game_ui.show_countdown("3")
@@ -104,7 +105,7 @@ func _start_countdown() -> void:
 	_countdown_active = false
 
 	ball.show()
-	ball.set_process(true)
+	ball.set_physics_process(true)
 	ball.speed = ball_starting_speed
 	await get_tree().create_timer(GameConfig.SERVE_DELAY, false).timeout
 	ball._pong_start(randf() < 0.5)
@@ -124,9 +125,10 @@ func _on_goal_scored(_is_cpu : bool) -> void:
 
 func _move_ball_back() -> void:
 	ball.hide()
-	ball.set_process(false)
+	ball.set_physics_process(false)
 	ball.velocity = Vector2.ZERO
 	ball.global_position = ball.original_position
+	ball.reset_physics_interpolation()
 	_start_countdown()
 
 func _increase_player_point() -> void:

@@ -23,4 +23,4 @@ horizontal_alignment = 0
 vertical_alignment = 2
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="2"]
-polygon = PackedVector2Array(-46.875, 46.875, -41.6667, 48.9583, 48.9583, 48.9583, 48.9583, 43.75, -43.75, -48.9583, -48.9583, -48.9583, -48.9583, 41.6667)
+polygon = PackedVector2Array(-45, 45, -40, 47, 47, 47, 47, 42, -42, -47, -47, -47, -47, 40)

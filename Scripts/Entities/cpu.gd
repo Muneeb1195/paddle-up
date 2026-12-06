@@ -21,29 +21,26 @@ var _jitter_offset : float = 0.0
 var _jitter_timer : float = 0.0
 
 
-func _process(delta: float) -> void:
-	if ball == null:
-		return
-	_jitter_timer += delta
-	_jitter_offset = sin(_jitter_timer * 3.0) * jitter_amplitude
-
-	if _has_pending_target:
-		_delay_timer += delta
-		if _delay_timer >= reaction_delay:
-			_has_pending_target = false
-			_delay_timer = 0.0
-
-	var previous_y_dist : float = y_dist
-	y_dist = abs(ball.position.y - position.y)
-	if y_dist < minimum_detect_dist and previous_y_dist - y_dist > 0:
-		if _has_pending_target:
-			_move_back(delta)
-		else:
-			_get_predicted_ball_pos(delta)
-	else:
-		_move_back(delta)
-
 func _physics_process(delta: float) -> void:
+	if ball != null:
+		_jitter_timer += delta
+		_jitter_offset = sin(_jitter_timer * 3.0) * jitter_amplitude
+
+		if _has_pending_target:
+			_delay_timer += delta
+			if _delay_timer >= reaction_delay:
+				_has_pending_target = false
+				_delay_timer = 0.0
+
+		var previous_y_dist : float = y_dist
+		y_dist = abs(ball.position.y - position.y)
+		if y_dist < minimum_detect_dist and previous_y_dist - y_dist > 0:
+			if _has_pending_target:
+				_move_back(delta)
+			else:
+				_get_predicted_ball_pos(delta)
+		else:
+			_move_back(delta)
 	move_and_collide(velocity * delta)
 
 func _get_predicted_ball_pos(delta : float) -> void:

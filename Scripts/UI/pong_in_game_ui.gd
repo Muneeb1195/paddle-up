@@ -106,4 +106,4 @@ func _display_lose_screen() -> void:
 
 func _on_gameplay_input_locked(locked : bool) -> void:
 	player.set_process_input(not locked)
-	player.set_process(not locked)
+	player.set_physics_process(not locked)
