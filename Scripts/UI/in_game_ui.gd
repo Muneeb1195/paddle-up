@@ -10,6 +10,7 @@ signal gameplay_input_locked(locked : bool)
 @export var end_screen_scene : PackedScene
 
 @onready var margin_container: MarginContainer = $MarginContainer
+@onready var panel : Panel = $Panel
 @onready var global : Globals = Global
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var fade : Fader = Fade
@@ -19,12 +20,25 @@ var overlay_state : OverlayState = OverlayState.PLAYING
 var _active_pause_menu : PauseMenu = null
 
 func _ready() -> void:
+	_update_playfield_frame()
+	get_viewport().size_changed.connect(_update_playfield_frame)
 	_apply_accent_color(global._choose_color())
 	global.accent_color_changed.connect(_apply_accent_color)
 	_show_initial_overlay()
 	ButtonTweenHelper.bind_subtree(self)
 	pause.mouse_entered.connect(_on_pause_hover_changed.bind(true))
 	pause.mouse_exited.connect(_on_pause_hover_changed.bind(false))
+
+func _update_playfield_frame() -> void:
+	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
+	panel.offset_left = pad.x + 10.0
+	panel.offset_right = -(pad.x + 10.0)
+	panel.offset_top = pad.y
+	panel.offset_bottom = pad.y + 140.0
+	margin_container.offset_left = pad.x
+	margin_container.offset_right = -pad.x
+	margin_container.offset_top = pad.y
+	margin_container.offset_bottom = -pad.y
 
 func _show_initial_overlay() -> void:
 	_tween_menu(margin_container, null)

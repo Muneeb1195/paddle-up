@@ -5,6 +5,7 @@ class_name Globals
 signal accent_color_changed(new_color : Color)
 
 const COLOR_NAMES : Array[String] = ["Teal", "Cyan", "Emerald", "Charcoal", "Crimson"]
+const BASE_VIEWPORT_SIZE : Vector2 = Vector2(1000.0, 2100.0)
 
 var _panel_style : StyleBoxFlat = preload("res://Themes/Panel.tres")
 var _hud_panel_style : StyleBoxFlat = preload("res://Themes/InGameUiPanel.tres")
@@ -56,7 +57,20 @@ func _ready() -> void:
 	chosen_color = clampi(SaveManager.color_index, 0, colors.size() - 1) as colors
 	AudioServer.set_bus_mute(0, not SaveManager.sfx_enabled)
 	_apply_theme_accent(_choose_color())
+	var camera : Camera2D = Camera2D.new()
+	camera.name = "PlayfieldCamera"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.position = BASE_VIEWPORT_SIZE * 0.5
+	add_child(camera)
+	camera.make_current()
+	camera.reset_physics_interpolation()
 	call_deferred("_check_scene_groups")
+
+static func get_playfield_padding(viewport : Viewport) -> Vector2:
+	if viewport == null:
+		return Vector2.ZERO
+	var extra : Vector2 = (viewport.get_visible_rect().size - BASE_VIEWPORT_SIZE).max(Vector2.ZERO)
+	return extra * 0.5
 
 func set_color_index(idx : int) -> void:
 	chosen_color = clampi(idx, 0, colors.size() - 1) as colors

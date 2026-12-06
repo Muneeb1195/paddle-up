@@ -36,13 +36,13 @@ func _on_retrieve_balls_pressed() -> void:
 	_show_toast("Balls retrieved!")
 
 func _show_toast(text: String) -> void:
-	var viewport_size : Vector2 = get_viewport().get_visible_rect().size
+	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
 	var toast : Label = Label.new()
 	toast.text = text
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	toast.position = Vector2(viewport_size.x * 0.3, viewport_size.y * 0.857)
-	toast.size = Vector2(viewport_size.x * 0.4, 60)
+	toast.position = pad + Vector2(300.0, 1800.0)
+	toast.size = Vector2(400.0, 60.0)
 	toast.modulate = Color(0.25, 0.25, 0.25)
 	toast.modulate.a = 0.0
 	toast.add_theme_font_size_override("font_size", 36)

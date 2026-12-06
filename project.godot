@@ -44,6 +44,7 @@ gdscript/warnings/unsafe_method_access=1
 window/size/viewport_width=1000
 window/size/viewport_height=2100
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [editor_plugins]
@@ -86,10 +87,10 @@ common/physics_interpolation=true
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=2
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 driver/threads/thread_model=0
 textures/vram_compression/import_etc2_astc=true
-textures/canvas_textures/default_texture_filter=2
 textures/default_filters/anisotropic_filtering_level=0
 environment/defaults/default_clear_color=Color(0.996078, 0.996078, 0.996078, 1)

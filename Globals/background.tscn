@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://fd5av72y5x1v"]
+[gd_scene load_steps=5 format=3 uid="uid://fd5av72y5x1v"]
 
 [ext_resource type="Texture2D" uid="uid://bldm1h8jg0tvl" path="res://Assets/Background/Pattern@2x.png" id="1_h10ux"]
+[ext_resource type="Script" path="res://Globals/background.gd" id="2_bg_script"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
 offsets = PackedFloat32Array(0, 1)
@@ -15,6 +16,7 @@ fill_to = Vector2(0.5, 1)
 
 [node name="Background" type="CanvasLayer"]
 layer = -1
+script = ExtResource("2_bg_script")
 
 [node name="GradientBg" type="TextureRect" parent="."]
 anchors_preset = 15

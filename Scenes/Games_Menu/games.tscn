@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://b7s6ylqt5qfre"]
+[gd_scene load_steps=8 format=3 uid="uid://b7s6ylqt5qfre"]
 
 [ext_resource type="Script" path="res://Scripts/UI/games.gd" id="1_6hn7j"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_heading"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://b1w385e6kht6k" path="res://Assets/BrickBreaker.svg" id="5_2i1rm"]
 [ext_resource type="Texture2D" uid="uid://biym36mo7lro5" path="res://Assets/BallBreaker.svg" id="6_le8ig"]
 [ext_resource type="Texture2D" path="res://Assets/Ricochet.svg" id="7_rico_icon"]
+[ext_resource type="Texture2D" path="res://Assets/TwinPaddles.svg" id="8_twin_icon"]
 
 [node name="Games" type="Control"]
 layout_mode = 3
@@ -71,7 +72,7 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 34
 text = "Twin Paddles
 Mirrored keep-up"
-icon = ExtResource("4_5eg3w")
+icon = ExtResource("8_twin_icon")
 alignment = 0
 expand_icon = true
 
