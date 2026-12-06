@@ -216,7 +216,7 @@ func _prewarm_break_shader() -> void:
 
 func _setup_danger_vignette() -> void:
 	_danger_layer = CanvasLayer.new()
-	_danger_layer.layer = 0
+	_danger_layer.layer = 1
 	add_child(_danger_layer)
 
 	_danger_mat = ShaderMaterial.new()

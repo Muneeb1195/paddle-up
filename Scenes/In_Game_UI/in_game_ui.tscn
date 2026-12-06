@@ -30,6 +30,7 @@ corner_radius_bottom_left = 20
 
 [node name="InGameUI" type="CanvasLayer"]
 process_mode = 3
+layer = 2
 script = ExtResource("1_tp3oi")
 pause_menu_scene = ExtResource("2_6mm8y")
 end_screen_scene = ExtResource("3_27irb")

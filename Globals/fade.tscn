@@ -8,7 +8,7 @@
 
 [node name="Fade" type="CanvasLayer"]
 process_mode = 3
-layer = 2
+layer = 1
 script = ExtResource("1_85nay")
 pong = ExtResource("2_kwdt0")
 bb_classic = ExtResource("3_t7jb6")
@@ -16,7 +16,6 @@ bb_modern = ExtResource("4_tjruq")
 main_menu = ExtResource("5_yfyq4")
 
 [node name="ColorRect" type="ColorRect" parent="."]
-z_index = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

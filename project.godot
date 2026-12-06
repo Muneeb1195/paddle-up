@@ -31,7 +31,6 @@ Fade="*res://Globals/fade.tscn"
 Global="*res://Globals/Global.tscn"
 AudioManager="*res://Globals/AudioManager.tscn"
 SaveManager="*res://Globals/save_manager.gd"
-McpRuntimeAutoload="*res://addons/godot_mcp/mcp_runtime_autoload.gd"
 
 [debug]
 
@@ -84,8 +83,8 @@ pointing/emulate_touch_from_mouse=true
 [physics]
 
 common/physics_ticks_per_second=120
-common/physics_interpolation=true
 2d/physics_engine="GodotPhysics2D"
+common/physics_interpolation=true
 
 [rendering]
 
