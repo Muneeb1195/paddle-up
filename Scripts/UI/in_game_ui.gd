@@ -39,8 +39,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			toggle_pause()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
-			if overlay_state == OverlayState.PLAYING:
-				open_pause()
+			if is_node_ready() and overlay_state == OverlayState.PLAYING:
+				open_pause.call_deferred()
 
 func _apply_safe_area() -> void:
 	var screen_size : Vector2i = DisplayServer.window_get_size()
