@@ -48,7 +48,9 @@ func _notification(what: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.is_released() and trajectory_line.visible and not level_started:
+		if event.is_pressed() and not level_started:
+			_limit_shooting_angle()
+		elif event.is_released() and trajectory_line.visible and not level_started:
 			level_started = true
 	if event is InputEventScreenDrag and not level_started:
 		_limit_shooting_angle()

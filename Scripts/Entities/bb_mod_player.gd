@@ -11,7 +11,7 @@ class_name BbModPlayer
 @onready var global : Globals = Global
 
 func _ready() -> void:
-	paddle_visual.modulate = global._choose_color()
+	paddle.modulate = global._choose_color()
 
 func _get_max_pos() -> float:
 	return rail_width - half_paddle_width - 5
