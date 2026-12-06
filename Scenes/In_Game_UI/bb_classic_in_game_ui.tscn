@@ -16,7 +16,13 @@ size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 56
 text = "1"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBox" index="2"]
+[node name="NextRow" type="Label" parent="MarginContainer/VBox" index="2"]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_font_sizes/font_size = 34
+text = "Next: 6"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBox" index="3"]
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 4

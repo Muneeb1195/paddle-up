@@ -36,12 +36,21 @@ var lives : int :
 
 func _ready() -> void:
 	super._ready()
+	brick_field.hp_variance = 1
 	if save_manager.bb_clas_dict:
 		_load()
 	else:
 		brick_field.setup_initial_field()
 		_save()
 	trajectory_line.modulate = global._choose_color()
+	ball.paddle_hit_progress.connect(bb_classic_in_game_ui.update_hits_left)
+	ball.reset_hit_counter(_hits_for_level(level))
+
+func _hits_for_level(lvl : int) -> int:
+	return clampi(6 + int(lvl / 3), 6, 18)
+
+func _hp_for_level(lvl : int) -> int:
+	return 1 + int(lvl / 3)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and not _is_losing and lives > 0:
@@ -115,21 +124,22 @@ func _load_stats(stats_dict : Dictionary) -> void:
 func _reduce_block_hp(block : StaticBody2D) -> void:
 	super._reduce_block_hp(block)
 	if not _is_losing and not _advancing_row and brick_field.get_brick_count() == 0:
-		if is_instance_valid(ball):
-			ball._num_of_coll_player = 0
 		_on_ball_bb_classic_next_level()
 
 func _on_ball_bb_classic_next_level() -> void:
 	if _is_losing or _advancing_row:
 		return
 	_advancing_row = true
-	var tween : Tween = brick_field.advance_row()
+	var next_level : int = level + GameConfig.SCORE_INCREMENT
+	var tween : Tween = brick_field.advance_row(_hp_for_level(next_level))
 	await tween.finished
 	if brick_field.has_reached_lose_row():
 		_advancing_row = false
 		await _trigger_lose()
 		return
-	level += GameConfig.SCORE_INCREMENT
+	level = next_level
+	if is_instance_valid(ball):
+		ball.reset_hit_counter(_hits_for_level(level))
 	if level % 10 == 0:
 		lives += 1
 		_save()

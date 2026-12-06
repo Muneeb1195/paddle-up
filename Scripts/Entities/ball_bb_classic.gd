@@ -3,16 +3,28 @@ extends Ball
 class_name BallBbClassic
 
 signal bb_classic_next_level
+signal paddle_hit_progress(hits_left : int)
 
 var level : LevelBbClassic
+var hits_per_row : int = 6
 
-# Increments on every paddle hit; triggers level-up every 10 hits.
+# Increments on every paddle hit; triggers level-up every hits_per_row hits.
 var _num_of_coll_player : int = 0
 var num_of_coll_player : int :
+	get:
+		return _num_of_coll_player
 	set(value):
 		_num_of_coll_player = value
-		if _num_of_coll_player % 10 == 0:
+		if _num_of_coll_player >= hits_per_row:
+			_num_of_coll_player = 0
 			bb_classic_next_level.emit()
+		else:
+			paddle_hit_progress.emit(hits_per_row - _num_of_coll_player)
+
+func reset_hit_counter(new_hits_per_row : int) -> void:
+	hits_per_row = maxi(1, new_hits_per_row)
+	_num_of_coll_player = 0
+	paddle_hit_progress.emit(hits_per_row)
 
 func _ready() -> void:
 	super._ready()

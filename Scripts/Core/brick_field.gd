@@ -8,6 +8,7 @@ const _VIGNETTE_SHADER : Shader = preload("res://Assets/Shaders/danger_vignette.
 @onready var global : Globals = Global
 
 var block_hp : int = 1
+var hp_variance : int = 0
 var lose_row_y : float = GameConfig.LOSE_ROW_Y
 var debug_always_show_danger : bool = false
 
@@ -38,13 +39,16 @@ func setup_initial_field() -> void:
 		spawn_pos.y += GameConfig.GRID_SIZE
 	_update_danger_warning()
 
-func advance_row() -> Tween:
+func advance_row(next_hp : int = -1) -> Tween:
 	var tween : Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_parallel(true)
 	for brick : StaticBody2D in _bricks:
 		if is_instance_valid(brick):
 			tween.tween_property(brick, "position:y", brick.position.y + GameConfig.GRID_SIZE, 0.15)
 	var count_before : int = _bricks.size()
-	block_hp += 1
+	if next_hp > 0:
+		block_hp = next_hp
+	else:
+		block_hp += 1
 	_spawn_row_at(GameConfig.BLOCK_START_POS)
 	for i : int in range(count_before, _bricks.size()):
 		var brick : StaticBody2D = _bricks[i]
@@ -170,15 +174,16 @@ func _spawn_row_at(start_pos : Vector2) -> void:
 		var type : int = randi() % (_brick_scenes.size() + 1)
 		if type < _brick_scenes.size():
 			var new_block : StaticBody2D = _brick_scenes[type].instantiate()
+			var hp : int = block_hp + (randi() % (hp_variance + 1) if hp_variance > 0 else 0)
 			new_block.position = pos
 			_bricks.push_back(new_block)
-			_hps.push_back(block_hp)
+			_hps.push_back(hp)
 			_index_map[new_block.get_instance_id()] = _bricks.size() - 1
 			add_child(new_block)
 			var sprite : Sprite2D = new_block.get_child(0)
 			var label : Label = new_block.get_child(1)
-			_apply_brick_color(sprite, block_hp)
-			label.text = "%2d" % [block_hp]
+			_apply_brick_color(sprite, hp)
+			label.text = "%2d" % [hp]
 			if type == 1:
 				var rot : float = float(_block_rotations.pick_random())
 				var coll_shape : CollisionPolygon2D = new_block.get_child(2)
