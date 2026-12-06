@@ -92,8 +92,7 @@ func _next_level() -> void:
 	var tween : Tween = brick_field.advance_row()
 	await tween.finished
 	if brick_field.has_reached_lose_row():
-		save_manager.bb_mod_dict.clear()
-		save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
+		save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
 		await brick_field.explode_all_bricks()
 		bb_modern_in_game_ui._on_lose()
 		_level_transitioning = false

@@ -126,8 +126,7 @@ func _trigger_lose() -> void:
 	trajectory_line.hide()
 	if is_instance_valid(ball):
 		ball.queue_free()
-	save_manager.bb_clas_dict.clear()
-	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
+	save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
 	await brick_field.explode_all_bricks()
 	bb_classic_in_game_ui._on_lose()
 

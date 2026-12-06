@@ -36,11 +36,9 @@ func _refresh_save_badges() -> void:
 		new_bb_modern.hide()
 
 func _on_new_bb_classic_pressed() -> void:
-	save_manager.bb_clas_dict.clear()
-	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
+	save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
 	fade._change_scene(fade.bb_classic)
 
 func _on_new_bb_modern_pressed() -> void:
-	save_manager.bb_mod_dict.clear()
-	save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
+	save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
 	fade._change_scene(fade.bb_modern)

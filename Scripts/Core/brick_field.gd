@@ -52,9 +52,8 @@ func advance_row() -> Tween:
 		brick.position.y -= GameConfig.GRID_SIZE
 		brick.reset_physics_interpolation()
 		brick.modulate.a = 0.0
-		var spawn_tween : Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel(true)
-		spawn_tween.tween_property(brick, "position:y", target_y, 0.15)
-		spawn_tween.tween_property(brick, "modulate:a", 1.0, 0.15)
+		tween.tween_property(brick, "position:y", target_y, 0.15)
+		tween.tween_property(brick, "modulate:a", 1.0, 0.15)
 	tween.finished.connect(_update_danger_warning)
 	return tween
 
@@ -126,8 +125,8 @@ func serialize() -> Array[Dictionary]:
 		saved.append({
 			"filename" : brick.get_scene_file_path(),
 			"parent" : brick.get_parent().get_path(),
-			"pos_x" : brick.position.x,
-			"pos_y" : brick.position.y,
+			"pos_x" : snappedf(brick.position.x - GameConfig.BLOCK_START_POS.x, GameConfig.GRID_SIZE) + GameConfig.BLOCK_START_POS.x,
+			"pos_y" : snappedf(brick.position.y, GameConfig.GRID_SIZE),
 			"hp" : _hps[i],
 			"rotation" : int(rad_to_deg(sprite.rotation))
 		})
