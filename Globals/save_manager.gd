@@ -2,7 +2,7 @@ extends Node
 
 class_name SaveManagerApi
 
-enum GameKind { PONG, BB_CLASSIC, BB_MODERN }
+enum GameKind { PONG, BB_CLASSIC, BB_MODERN, TWIN_PADDLES, RICOCHET }
 
 const SAVE_VERSION : int = 1
 const MAX_HIGH_SCORES : int = 5
@@ -15,6 +15,8 @@ const HIGH_SCORE_PATHS : Dictionary = {
 	GameKind.PONG : "/PaddleUp/Pong/pong_hs.save",
 	GameKind.BB_CLASSIC : "/PaddleUp/BB Classic/bb_clas_hs.save",
 	GameKind.BB_MODERN : "/PaddleUp/BB Modern/bb_mod_hs.save",
+	GameKind.TWIN_PADDLES : "/PaddleUp/TwinPaddles/twin_hs.save",
+	GameKind.RICOCHET : "/PaddleUp/Ricochet/ricochet_hs.save",
 }
 const LEGACY_SETTINGS_PATH : String = "/PaddleUp/settings.save"
 const SETTINGS_CFG_PATH : String = "/PaddleUp/settings.cfg"
@@ -26,6 +28,8 @@ var bb_clas_dict : Dictionary = {}
 var bb_mod_hs : Array = []
 var bb_clas_hs : Array = []
 var pong_hs : Array = []
+var twin_paddles_hs : Array = []
+var ricochet_hs : Array = []
 
 var sfx_enabled : bool = true
 var haptics_enabled : bool = true
@@ -36,7 +40,7 @@ func _ready() -> void:
 	load_all()
 
 func _make_directories() -> void:
-	for sub : String in ["", "/BB Modern", "/BB Classic", "/Pong"]:
+	for sub : String in ["", "/BB Modern", "/BB Classic", "/Pong", "/TwinPaddles", "/Ricochet"]:
 		var dir_path : String = _root_dir + "/PaddleUp" + sub
 		var err : Error = DirAccess.make_dir_recursive_absolute(dir_path)
 		if err != OK:
@@ -48,6 +52,8 @@ func load_all() -> void:
 	bb_mod_hs = load_high_scores(GameKind.BB_MODERN)
 	bb_clas_hs = load_high_scores(GameKind.BB_CLASSIC)
 	pong_hs = load_high_scores(GameKind.PONG)
+	twin_paddles_hs = load_high_scores(GameKind.TWIN_PADDLES)
+	ricochet_hs = load_high_scores(GameKind.RICOCHET)
 	load_settings()
 
 func load_settings() -> void:
@@ -181,6 +187,10 @@ func _hs_array(kind : GameKind) -> Array:
 			return bb_clas_hs
 		GameKind.BB_MODERN:
 			return bb_mod_hs
+		GameKind.TWIN_PADDLES:
+			return twin_paddles_hs
+		GameKind.RICOCHET:
+			return ricochet_hs
 	return []
 
 func _read_file(path : String) -> Variant:

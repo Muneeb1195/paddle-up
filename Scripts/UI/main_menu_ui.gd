@@ -25,6 +25,8 @@ func _ready() -> void:
 	games.pong.pressed.connect(fade._change_scene.bind(fade.pong))
 	games.bb_classic.pressed.connect(fade._change_scene.bind(fade.bb_classic))
 	games.bb_modern.pressed.connect(fade._change_scene.bind(fade.bb_modern))
+	games.twin_paddles.pressed.connect(fade._change_scene.bind(fade.twin_paddles))
+	games.ricochet.pressed.connect(fade._change_scene.bind(fade.ricochet))
 	games.back.pressed.connect(_display_main_menu)
 
 func _notification(what: int) -> void:

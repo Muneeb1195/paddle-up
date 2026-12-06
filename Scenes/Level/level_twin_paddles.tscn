@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Levels/level_twin_paddles.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dm4n3fsx15hu3" path="res://Scenes/Table/Pong_Table/pong_table.tscn" id="2_table"]
+[ext_resource type="Texture2D" uid="uid://be6tp6vttdtx3" path="res://Assets/Paddle/paddle.png" id="3_paddle_tex"]
+[ext_resource type="PackedScene" path="res://Scenes/In_Game_UI/twin_paddles_in_game_ui.tscn" id="4_ui"]
+
+[node name="LevelTwinPaddles" type="Node2D" groups=["LevelTwinPaddles"]]
+script = ExtResource("1_script")
+
+[node name="PongTable" parent="." instance=ExtResource("2_table")]
+position = Vector2(500, 1050)
+
+[node name="BottomPaddle" type="CharacterBody2D" parent="."]
+position = Vector2(500, 1850)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="BottomPaddle"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_paddle_tex")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BottomPaddle"]
+rotation = 3.14159
+polygon = PackedVector2Array(68, -10, 80, -4, 80, 0, 79, 4, 76, 7, 72, 9, 30, 11, -30, 11, -72, 9, -76, 7, -79, 4, -80, 0, -80, -4, -66, -10)
+
+[node name="TopPaddle" type="CharacterBody2D" parent="."]
+position = Vector2(500, 250)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="TopPaddle"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_paddle_tex")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="TopPaddle"]
+polygon = PackedVector2Array(68, -10, 80, -4, 80, 0, 79, 4, 76, 7, 72, 9, 30, 11, -30, 11, -72, 9, -76, 7, -79, 4, -80, 0, -80, -4, -66, -10)
+
+[node name="BallsContainer" type="Node2D" parent="."]
+
+[node name="TargetsContainer" type="Node2D" parent="."]
+
+[node name="TwinPaddlesInGameUI" parent="." instance=ExtResource("4_ui")]

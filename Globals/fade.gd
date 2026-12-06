@@ -5,6 +5,8 @@ class_name Fader
 @export var pong : PackedScene
 @export var bb_classic : PackedScene
 @export var bb_modern : PackedScene
+@export var twin_paddles : PackedScene
+@export var ricochet : PackedScene
 @export var main_menu : PackedScene
 
 @onready var color_rect: ColorRect = $ColorRect

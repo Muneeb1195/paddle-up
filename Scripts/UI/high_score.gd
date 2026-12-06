@@ -9,6 +9,8 @@ class_name HighScores
 @onready var pong: Button = $Panel/MarginContainer/MainVBox/TabRow/Pong
 @onready var brick_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BrickBreaker
 @onready var ball_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BallBreaker
+@onready var twin_paddles: Button = $Panel/MarginContainer/MainVBox/TabRow2/TwinPaddles
+@onready var ricochet: Button = $Panel/MarginContainer/MainVBox/TabRow2/Ricochet
 
 var _shared_settings : LabelSettings = LabelSettings.new()
 var _muted_settings : LabelSettings = LabelSettings.new()
@@ -42,6 +44,12 @@ func _on_brick_breaker_pressed() -> void:
 func _on_ball_breaker_pressed() -> void:
 	_select_tab(SaveManager.GameKind.BB_MODERN)
 
+func _on_twin_paddles_pressed() -> void:
+	_select_tab(SaveManager.GameKind.TWIN_PADDLES)
+
+func _on_ricochet_pressed() -> void:
+	_select_tab(SaveManager.GameKind.RICOCHET)
+
 func _select_tab(kind : int) -> void:
 	_active_kind = kind
 	_update_tab_highlights()
@@ -52,6 +60,8 @@ func _update_tab_highlights() -> void:
 	pong.modulate = active_tint if _active_kind == SaveManager.GameKind.PONG else Color.WHITE
 	brick_breaker.modulate = active_tint if _active_kind == SaveManager.GameKind.BB_CLASSIC else Color.WHITE
 	ball_breaker.modulate = active_tint if _active_kind == SaveManager.GameKind.BB_MODERN else Color.WHITE
+	twin_paddles.modulate = active_tint if _active_kind == SaveManager.GameKind.TWIN_PADDLES else Color.WHITE
+	ricochet.modulate = active_tint if _active_kind == SaveManager.GameKind.RICOCHET else Color.WHITE
 
 func _display_scores(score_array : Array) -> void:
 	if _active_tween and _active_tween.is_valid():

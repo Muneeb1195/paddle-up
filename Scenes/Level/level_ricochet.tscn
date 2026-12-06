@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Levels/level_ricochet.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bphhy4p6jimgk" path="res://Scenes/Table/BB_Table/stage_bb.tscn" id="2_stage"]
+[ext_resource type="PackedScene" uid="uid://bqn7ahhjvjuwt" path="res://Scenes/Entities/Player/bb_mod_player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/In_Game_UI/ricochet_in_game_ui.tscn" id="4_ui"]
+
+[node name="LevelRicochet" type="Node2D" groups=["LevelRicochet"]]
+script = ExtResource("1_script")
+
+[node name="StageBB" parent="." instance=ExtResource("2_stage")]
+position = Vector2(500, 1850)
+
+[node name="BBModPlayer" parent="." instance=ExtResource("3_player")]
+position = Vector2(500, 1950)
+
+[node name="ArenaObjects" type="Node2D" parent="."]
+
+[node name="RicochetInGameUI" parent="." instance=ExtResource("4_ui")]
