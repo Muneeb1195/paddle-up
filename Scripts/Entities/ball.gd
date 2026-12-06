@@ -6,6 +6,7 @@ signal collided(collider : Node2D)
 
 var original_position : Vector2 = Vector2.ZERO
 var player : Player
+var enforce_min_vertical : bool = true
 var _last_collider_id : int = 0
 var _last_normal : Vector2 = Vector2.ZERO
 
@@ -36,7 +37,7 @@ func _physics_process(delta: float) -> void:
 				break
 		else:
 			if collision_info.get_depth() > 0.0:
-				global_position += normal * (collision_info.get_depth() + 0.5)
+				global_position += normal * collision_info.get_depth()
 			if is_new_hit or velocity.dot(normal) < 0.0:
 				_move()
 			if is_new_hit:
@@ -51,7 +52,7 @@ func _physics_process(delta: float) -> void:
 
 func _move() -> void:
 	direction = (direction.bounce(collision_info.get_normal())).normalized()
-	if abs(direction.y) < 0.12:
+	if enforce_min_vertical and abs(direction.y) < 0.12:
 		var y_sign : float = signf(direction.y)
 		if y_sign == 0.0:
 			y_sign = 1.0

@@ -231,6 +231,7 @@ func launch_shot(aim_dir : Vector2) -> void:
 
 	var ball : Ball = BALL_SCENE.instantiate() as Ball
 	ball.collision_mask = GameConfig.MASK_BALL
+	ball.enforce_min_vertical = false
 	ball.global_position = trajectory_line.global_position
 	ball.speed = SHOT_SPEED
 	ball.direction = aim_dir.normalized()
