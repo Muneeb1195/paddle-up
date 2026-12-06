@@ -22,6 +22,7 @@ var ball_launched : bool :
 		_ball_launched = value
 		set_physics_process(not value)
 var _is_losing : bool = false
+var _advancing_row : bool = false
 
 var _lives : int = 3
 var lives : int :
@@ -95,6 +96,8 @@ func _load() -> void:
 	var stats_dict : Dictionary = save_manager.bb_clas_dict["bb_clas_stats"]
 	brick_field.deserialize(save_manager.bb_clas_dict["bb_clas_bricks"], int(stats_dict["brick_hp"]))
 	_load_stats(stats_dict)
+	if brick_field.get_brick_count() == 0:
+		brick_field.advance_row()
 
 func _save_stats() -> Dictionary:
 	return {
@@ -109,18 +112,28 @@ func _load_stats(stats_dict : Dictionary) -> void:
 	lives = stats_dict["lives"]
 	player.position.x = stats_dict["paddle_pos_x"]
 
+func _reduce_block_hp(block : StaticBody2D) -> void:
+	super._reduce_block_hp(block)
+	if not _is_losing and not _advancing_row and brick_field.get_brick_count() == 0:
+		if is_instance_valid(ball):
+			ball._num_of_coll_player = 0
+		_on_ball_bb_classic_next_level()
+
 func _on_ball_bb_classic_next_level() -> void:
-	if _is_losing:
+	if _is_losing or _advancing_row:
 		return
+	_advancing_row = true
 	var tween : Tween = brick_field.advance_row()
 	await tween.finished
 	if brick_field.has_reached_lose_row():
+		_advancing_row = false
 		await _trigger_lose()
 		return
 	level += GameConfig.SCORE_INCREMENT
 	if level % 10 == 0:
 		lives += 1
 		_save()
+	_advancing_row = false
 
 func _trigger_lose() -> void:
 	if _is_losing:

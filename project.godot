@@ -43,12 +43,13 @@ gdscript/warnings/unsafe_method_access=1
 
 window/size/viewport_width=1000
 window/size/viewport_height=2100
+window/size/mode=2
 window/stretch/mode="viewport"
 window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
+enabled=PackedStringArray()
 
 [gui]
 
