@@ -7,10 +7,10 @@ class_name HighScores
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var global : Globals = Global
 @onready var pong: Button = $Panel/MarginContainer/MainVBox/TabRow/Pong
-@onready var brick_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BrickBreaker
-@onready var ball_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow/BallBreaker
-@onready var twin_paddles: Button = $Panel/MarginContainer/MainVBox/TabRow2/TwinPaddles
-@onready var ricochet: Button = $Panel/MarginContainer/MainVBox/TabRow2/Ricochet
+@onready var twin_paddles: Button = $Panel/MarginContainer/MainVBox/TabRow/TwinPaddles
+@onready var ricochet: Button = $Panel/MarginContainer/MainVBox/TabRow/Ricochet
+@onready var brick_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow2/BrickBreaker
+@onready var ball_breaker: Button = $Panel/MarginContainer/MainVBox/TabRow2/BallBreaker
 
 var _shared_settings : LabelSettings = LabelSettings.new()
 var _muted_settings : LabelSettings = LabelSettings.new()

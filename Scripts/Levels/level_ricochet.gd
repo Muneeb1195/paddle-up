@@ -99,6 +99,7 @@ func _setup_round() -> void:
 		child.queue_free()
 
 	var num_targets : int = 1 if round_num <= 3 else (2 if round_num <= 7 else 3)
+	trajectory_line.max_bounces = 4 if num_targets >= 3 else 3
 	var occupied : Dictionary = {}
 	var reserved_lanes : Dictionary = {}
 	var target_cells : Array[Vector2i] = []

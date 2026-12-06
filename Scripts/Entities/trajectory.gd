@@ -6,10 +6,11 @@ class_name Trajectory
 const TRAJECTORY_MASK : int = GameConfig.MASK_ALL
 const BALL_RADIUS : float = GameConfig.BALL_DIAMETER * 0.5
 const STEP_SPACING : float = 56.0
-const MAX_BOUNCES : int = 3
 const MAX_SEGMENT_LEN : float = 1800.0
 const REFINE_LEN : float = 28.0
 const SAFE_MARGIN : float = 0.08
+
+var max_bounces : int = 3
 
 var img : CompressedTexture2D = preload("res://Assets/Ball/ball_outline.png")
 
@@ -90,7 +91,7 @@ func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 
 	_cached_points.append(Vector2.ZERO)
 
-	for _bounce : int in MAX_BOUNCES:
+	for _bounce : int in max_bounces:
 		var motion : Vector2 = dir * MAX_SEGMENT_LEN
 		query.transform = Transform2D(0.0, pos)
 		query.motion = motion

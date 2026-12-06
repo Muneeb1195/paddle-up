@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://b7s6ylqt5qfre"]
+[gd_scene load_steps=7 format=3 uid="uid://b7s6ylqt5qfre"]
 
 [ext_resource type="Script" path="res://Scripts/UI/games.gd" id="1_6hn7j"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_heading"]
 [ext_resource type="Texture2D" uid="uid://dpeengpkfyh8i" path="res://Assets/Pong.svg" id="4_5eg3w"]
 [ext_resource type="Texture2D" uid="uid://b1w385e6kht6k" path="res://Assets/BrickBreaker.svg" id="5_2i1rm"]
 [ext_resource type="Texture2D" uid="uid://biym36mo7lro5" path="res://Assets/BallBreaker.svg" id="6_le8ig"]
+[ext_resource type="Texture2D" path="res://Assets/Ricochet.svg" id="7_rico_icon"]
 
 [node name="Games" type="Control"]
 layout_mode = 3
@@ -63,6 +64,28 @@ icon = ExtResource("4_5eg3w")
 alignment = 0
 expand_icon = true
 
+[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/VBox"]
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 34
+text = "Twin Paddles
+Mirrored keep-up"
+icon = ExtResource("4_5eg3w")
+alignment = 0
+expand_icon = true
+
+[node name="Ricochet" type="Button" parent="Panel/MarginContainer/VBox"]
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 34
+text = "Ricochet
+One-shot bank targets"
+icon = ExtResource("7_rico_icon")
+alignment = 0
+expand_icon = true
+
 [node name="BBClassicRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -108,28 +131,6 @@ custom_minimum_size = Vector2(120, 136)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "New"
-
-[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/VBox"]
-custom_minimum_size = Vector2(0, 136)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 34
-text = "Twin Paddles
-Mirrored keep-up"
-icon = ExtResource("4_5eg3w")
-alignment = 0
-expand_icon = true
-
-[node name="Ricochet" type="Button" parent="Panel/MarginContainer/VBox"]
-custom_minimum_size = Vector2(0, 136)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 34
-text = "Ricochet
-One-shot bank targets"
-icon = ExtResource("6_le8ig")
-alignment = 0
-expand_icon = true
 
 [node name="Back" type="Button" parent="Panel/MarginContainer/VBox"]
 custom_minimum_size = Vector2(240, 88)

@@ -51,10 +51,34 @@ var _targets : Array[StaticBody2D] = []
 var _ball_timer : float = 0.0
 var _target_timer : float = 0.0
 var _ended : bool = false
+var _countdown_active : bool = false
 
 func _ready() -> void:
 	_apply_accent_color(global._choose_color())
 	global.accent_color_changed.connect(_apply_accent_color)
+	_start_countdown()
+
+func _start_countdown() -> void:
+	_countdown_active = true
+	if is_instance_valid(ui):
+		ui.balls_label.text = "Balls: 0"
+		ui.show_countdown("3")
+	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree() or _ended:
+		return
+	if is_instance_valid(ui):
+		ui.show_countdown("2")
+	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree() or _ended:
+		return
+	if is_instance_valid(ui):
+		ui.show_countdown("1")
+	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree() or _ended:
+		return
+	if is_instance_valid(ui):
+		ui.hide_countdown()
+	_countdown_active = false
 	_spawn_ball()
 	_spawn_target()
 
@@ -72,6 +96,9 @@ func _physics_process(delta: float) -> void:
 		var target_x : float = clampf(get_global_mouse_position().x, PADDLE_MIN_X, PADDLE_MAX_X)
 		bottom_paddle.global_position.x = lerpf(bottom_paddle.global_position.x, target_x, clampf(12.0 * delta, 0.0, 1.0))
 		top_paddle.global_position.x = 1000.0 - bottom_paddle.global_position.x
+
+	if _countdown_active:
+		return
 
 	_ball_timer += delta
 	if _ball_timer >= BALL_SPAWN_INTERVAL and _balls.size() < MAX_BALLS:
