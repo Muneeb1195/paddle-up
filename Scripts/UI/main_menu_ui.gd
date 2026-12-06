@@ -6,13 +6,11 @@ class_name MainMenuUi
 @onready var games : Games = $Control/MarginContainer/Games
 @onready var high_score: HighScores = $Control/MarginContainer/HighScore
 @onready var settings_menu: SettingsMenu = $Control/MarginContainer/SettingsMenu
-@onready var root_margin: MarginContainer = $Control/MarginContainer
 @onready var fade : Fader = Fade
 @onready var global : Globals = Global
 @onready var menus : Array[Control] = [main_menu, games, high_score, settings_menu]
 
 func _ready() -> void:
-	_apply_safe_area()
 	_tween_menu(main_menu)
 
 	main_menu.play.pressed.connect(_display_games)
@@ -35,20 +33,6 @@ func _notification(what: int) -> void:
 			_display_main_menu()
 		else:
 			get_tree().quit()
-
-func _apply_safe_area() -> void:
-	var screen_size : Vector2i = DisplayServer.window_get_size()
-	var safe : Rect2i = DisplayServer.get_display_safe_area()
-	if screen_size.x <= 0 or screen_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
-		return
-	var vp_size : Vector2 = get_viewport().get_visible_rect().size
-	var scale_y : float = vp_size.y / float(screen_size.y)
-	var top_inset : int = int(ceil(float(safe.position.y) * scale_y))
-	var bottom_inset : int = int(ceil(float(screen_size.y - (safe.position.y + safe.size.y)) * scale_y))
-	if top_inset > 0:
-		root_margin.add_theme_constant_override("margin_top", 20 + top_inset)
-	if bottom_inset > 0:
-		root_margin.add_theme_constant_override("margin_bottom", 20 + bottom_inset)
 
 func _display_main_menu() -> void:
 	_tween_menu(main_menu)

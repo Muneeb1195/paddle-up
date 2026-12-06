@@ -53,9 +53,15 @@ var _target_timer : float = 0.0
 var _ended : bool = false
 
 func _ready() -> void:
-	pong_table.wall.modulate = global._choose_color()
+	_apply_accent_color(global._choose_color())
+	global.accent_color_changed.connect(_apply_accent_color)
 	_spawn_ball()
 	_spawn_target()
+
+func _apply_accent_color(accent : Color) -> void:
+	pong_table.wall.modulate = accent
+	bottom_paddle.modulate = accent
+	top_paddle.modulate = accent
 
 func _physics_process(delta: float) -> void:
 	if _ended:

@@ -10,7 +10,10 @@ const BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
 
 const SHOT_SPEED : float = 1100.0
 const SHOT_TIMEOUT_SEC : float = 6.0
-const MIN_CELL_SPACING : float = 160.0
+const GRID_MIN_COL : int = 1
+const GRID_MAX_COL : int = 8
+const GRID_MIN_ROW : int = 1
+const GRID_MAX_ROW : int = 10
 
 @onready var bb_mod_player: BbModPlayer = $BBModPlayer
 @onready var trajectory_line: Trajectory = bb_mod_player.trajectory
@@ -88,20 +91,26 @@ func _physics_process(delta: float) -> void:
 	if _shot_elapsed >= SHOT_TIMEOUT_SEC:
 		_finish_shot_miss()
 
+func _grid_to_world(cell : Vector2i) -> Vector2:
+	return Vector2(50.0 + float(cell.x) * float(GameConfig.GRID_SIZE), 200.0 + float(cell.y) * float(GameConfig.GRID_SIZE))
+
 func _setup_round() -> void:
 	for child : Node in arena_objects.get_children():
 		child.queue_free()
 
 	var num_targets : int = 1 if round_num <= 3 else (2 if round_num <= 7 else 3)
-	var num_bumpers : int = mini(1 + int(round_num / 2), 6)
+	var occupied : Dictionary = {}
+	var reserved_lanes : Dictionary = {}
+	var target_cells : Array[Vector2i] = []
+	var helper_cells : Array[Vector2i] = []
 
-	var placed : Array[Vector2] = []
 	_targets_left = 0
 	for _t : int in num_targets:
-		var pos : Vector2 = _pick_free_pos(placed)
-		placed.append(pos)
+		var t_cell : Vector2i = _pick_target_cell(occupied, target_cells)
+		occupied[t_cell] = true
+		target_cells.append(t_cell)
 		var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
-		target.position = pos
+		target.position = _grid_to_world(t_cell)
 		target.add_to_group(&"RicochetTarget")
 		arena_objects.add_child(target)
 		target.reset_physics_interpolation()
@@ -111,38 +120,101 @@ func _setup_round() -> void:
 		label.hide()
 		_targets_left += 1
 
-	var rotations : Array[int] = [0, 90, 180, 270]
-	for b : int in num_bumpers:
-		var pos : Vector2 = _pick_free_pos(placed)
-		placed.append(pos)
-		var use_tri : bool = (b % 2 == 1)
-		var bumper_scene : PackedScene = TRIANGLE_BUMPER_SCENE if use_tri else SQUARE_BUMPER_SCENE
-		var bumper : StaticBody2D = bumper_scene.instantiate() as StaticBody2D
-		bumper.position = pos
-		arena_objects.add_child(bumper)
-		bumper.reset_physics_interpolation()
-		var sprite : Sprite2D = bumper.get_child(0) as Sprite2D
-		var label : Label = bumper.get_child(1) as Label
-		sprite.modulate = Color(0.28, 0.32, 0.35)
-		label.hide()
-		if use_tri:
-			var rot_rad : float = deg_to_rad(float(rotations.pick_random()))
-			sprite.rotate(rot_rad)
-			var coll : Node2D = bumper.get_child(2) as Node2D
-			if coll:
-				coll.rotate(rot_rad)
+	# Place a purposefully oriented helper TriangleBrick on the same row as each target
+	for t_cell : Vector2i in target_cells:
+		var left_space : int = t_cell.x - GRID_MIN_COL
+		var right_space : int = GRID_MAX_COL - t_cell.x
+		var go_left : bool = left_space > right_space if (left_space < 3 or right_space < 3) else (randf() < 0.5)
+		var offset : int = randi_range(3, 4)
+		var h_col : int = clampi(t_cell.x - offset if go_left else t_cell.x + offset, GRID_MIN_COL, GRID_MAX_COL)
+		var h_cell : Vector2i = Vector2i(h_col, t_cell.y)
+		if h_cell == t_cell or occupied.has(h_cell) or not _is_row_lane_free(h_cell, t_cell, occupied):
+			continue
+		occupied[h_cell] = true
+		helper_cells.append(h_cell)
+		var min_c : int = mini(h_cell.x, t_cell.x)
+		var max_c : int = maxi(h_cell.x, t_cell.x)
+		for c : int in range(min_c + 1, max_c):
+			reserved_lanes[Vector2i(c, t_cell.y)] = true
+		# 90 deg hypotenuse faces bottom-right (upward shot -> RIGHT); 180 deg faces bottom-left (upward shot -> LEFT)
+		var rot_deg : int = 90 if h_col < t_cell.x else 180
+		_spawn_bumper(TRIANGLE_BUMPER_SCENE, h_cell, Color(0.25, 0.55, 0.65), rot_deg)
 
-func _pick_free_pos(placed : Array[Vector2]) -> Vector2:
-	for _attempt : int in 30:
-		var candidate : Vector2 = Vector2(randf_range(160.0, 840.0), randf_range(350.0, 1350.0))
-		var ok : bool = true
-		for other : Vector2 in placed:
-			if candidate.distance_to(other) < MIN_CELL_SPACING:
-				ok = false
+	# Place a sightline blocker hindering direct shots at the primary target
+	if not target_cells.is_empty():
+		var t0 : Vector2i = target_cells[0]
+		var b_row : int = clampi(t0.y + randi_range(2, 3), 3, GRID_MAX_ROW)
+		var frac : float = float(b_row - t0.y) / float(17 - t0.y)
+		var b_col : int = clampi(int(round(lerpf(float(t0.x), 5.0, frac))), GRID_MIN_COL, GRID_MAX_COL)
+		var b_cell : Vector2i = Vector2i(b_col, b_row)
+		if not occupied.has(b_cell) and not reserved_lanes.has(b_cell):
+			occupied[b_cell] = true
+			_spawn_bumper(SQUARE_BUMPER_SCENE, b_cell, Color(0.28, 0.32, 0.35), 0)
+
+	# Add extra tactical obstacle bumpers on higher rounds without blocking helper lanes
+	var extra_bumpers : int = mini(maxi(0, round_num - 2), 4)
+	for _b : int in extra_bumpers:
+		var e_cell : Vector2i = _pick_bumper_cell(occupied, reserved_lanes, helper_cells)
+		if e_cell != Vector2i(-1, -1):
+			occupied[e_cell] = true
+			_spawn_bumper(SQUARE_BUMPER_SCENE, e_cell, Color(0.28, 0.32, 0.35), 0)
+
+func _spawn_bumper(scene : PackedScene, cell : Vector2i, tint : Color, rot_deg : int) -> void:
+	var bumper : StaticBody2D = scene.instantiate() as StaticBody2D
+	bumper.position = _grid_to_world(cell)
+	arena_objects.add_child(bumper)
+	bumper.reset_physics_interpolation()
+	var sprite : Sprite2D = bumper.get_child(0) as Sprite2D
+	var label : Label = bumper.get_child(1) as Label
+	sprite.modulate = tint
+	label.hide()
+	if rot_deg != 0:
+		var rot_rad : float = deg_to_rad(float(rot_deg))
+		sprite.rotate(rot_rad)
+		var coll : Node2D = bumper.get_child(2) as Node2D
+		if coll:
+			coll.rotate(rot_rad)
+
+func _is_row_lane_free(a : Vector2i, b : Vector2i, occupied : Dictionary) -> bool:
+	var min_c : int = mini(a.x, b.x)
+	var max_c : int = maxi(a.x, b.x)
+	for c : int in range(min_c + 1, max_c):
+		if occupied.has(Vector2i(c, a.y)):
+			return false
+	return true
+
+func _pick_target_cell(occupied : Dictionary, existing : Array[Vector2i]) -> Vector2i:
+	for _attempt : int in 40:
+		var candidate : Vector2i = Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(1, 6))
+		if occupied.has(candidate):
+			continue
+		var spaced : bool = true
+		for other : Vector2i in existing:
+			if maxi(absi(candidate.x - other.x), absi(candidate.y - other.y)) < 2:
+				spaced = false
 				break
-		if ok:
+		if spaced:
 			return candidate
-	return Vector2(randf_range(160.0, 840.0), randf_range(350.0, 1350.0))
+	for r : int in range(1, 7):
+		for c : int in range(GRID_MIN_COL, GRID_MAX_COL + 1):
+			var fallback : Vector2i = Vector2i(c, r)
+			if not occupied.has(fallback):
+				return fallback
+	return Vector2i(5, 3)
+
+func _pick_bumper_cell(occupied : Dictionary, reserved_lanes : Dictionary, helper_cells : Array[Vector2i]) -> Vector2i:
+	for _attempt : int in 30:
+		var candidate : Vector2i = Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(2, GRID_MAX_ROW))
+		if occupied.has(candidate) or reserved_lanes.has(candidate):
+			continue
+		var blocks_helper_entry : bool = false
+		for h : Vector2i in helper_cells:
+			if candidate.x == h.x and candidate.y > h.y:
+				blocks_helper_entry = true
+				break
+		if not blocks_helper_entry:
+			return candidate
+	return Vector2i(-1, -1)
 
 func _fire_shot() -> void:
 	var aim_dir : Vector2 = trajectory_line.get_forward_direction()
