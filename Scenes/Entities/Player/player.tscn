@@ -11,6 +11,7 @@ script = ExtResource("2_qf2ds")
 wall_position = Vector2(100, 900)
 
 [node name="Sprite2D" parent="." index="0"]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("3_ygw3s")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="1"]

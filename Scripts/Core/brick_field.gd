@@ -83,9 +83,9 @@ func damage_brick(block : StaticBody2D) -> void:
 	else:
 		var sprite : Sprite2D = block.get_child(0)
 		_apply_brick_color(sprite, hp_left)
-		sprite.scale = Vector2(1.08, 1.08)
+		sprite.scale = Vector2(0.27, 0.27)
 		var hit_tween : Tween = create_tween()
-		hit_tween.tween_property(sprite, "scale", Vector2(0.96, 0.96), 0.1).set_ease(Tween.EASE_OUT)
+		hit_tween.tween_property(sprite, "scale", Vector2(0.24, 0.24), 0.1).set_ease(Tween.EASE_OUT)
 
 func get_lowest_y() -> float:
 	var max_y : float = -INF

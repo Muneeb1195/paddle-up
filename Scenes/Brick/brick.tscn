@@ -7,7 +7,7 @@ collision_layer = 16
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.96, 0.96)
+scale = Vector2(0.24, 0.24)
 
 [node name="HitPoints" type="Label" parent="."]
 custom_minimum_size = Vector2(72, 72)

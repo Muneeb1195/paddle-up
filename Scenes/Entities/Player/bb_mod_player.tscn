@@ -17,8 +17,10 @@ script = ExtResource("1_wd2lk")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_a0rry")
 
-[node name="Paddle" type="Sprite2D" parent="."]
-skew = -1.74046e-05
+[node name="Paddle" type="Node2D" parent="."]
+
+[node name="PaddleVisual" type="Sprite2D" parent="Paddle"]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_apv6p")
 
 [node name="BallSpawner" type="Sprite2D" parent="Paddle"]
