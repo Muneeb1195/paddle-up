@@ -9,6 +9,16 @@ const STEP_SPACING : float = 56.0
 const MAX_SEGMENT_LEN : float = 1800.0
 const REFINE_LEN : float = 28.0
 const SAFE_MARGIN : float = 0.08
+const AIM_DEADZONE_RAD : float = 0.00314159 # ~0.18 deg
+const FINE_DELTA_RAD : float = 0.0349066 # 2.0 deg
+const FAST_DELTA_RAD : float = 0.244346 # 14.0 deg
+const MIN_SMOOTH_RATE : float = 7.5
+const MAX_SMOOTH_RATE : float = 26.0
+const HISTORY_WINDOW_MS : int = 200
+const LIFTOFF_LOOKBACK_MS : int = 55
+const STEADY_LOOKBACK_MS : int = 140
+const STEADY_MAX_DRIFT_RAD : float = 0.020944 # 1.2 deg
+const LIFTOFF_SPIKE_MIN_RAD : float = 0.00610865 # 0.35 deg
 
 var max_bounces : int = 3
 
@@ -18,6 +28,10 @@ var _ball_shape : CircleShape2D = CircleShape2D.new()
 var _probe : CharacterBody2D
 var _cached_points : PackedVector2Array = PackedVector2Array()
 var _needs_update : bool = false
+var _aim_angle : float = -PI * 0.5
+var _has_aim : bool = false
+var _angle_history_times : PackedInt64Array = PackedInt64Array()
+var _angle_history_angles : PackedFloat32Array = PackedFloat32Array()
 
 func _ready() -> void:
 	_ball_shape.radius = BALL_RADIUS
@@ -43,13 +57,19 @@ func _setup_probe() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		_aim_angle = _compute_raw_angle()
+		_has_aim = true
+		_angle_history_times.clear()
+		_angle_history_angles.clear()
+		_record_angle_sample(Time.get_ticks_msec(), _aim_angle)
 		_needs_update = true
 
-func _input(event: InputEvent) -> void:
-	if (event is InputEventScreenDrag or event is InputEventMouseMotion) and visible:
-		_needs_update = true
-
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if visible:
+		var raw_angle : float = _compute_raw_angle()
+		var moved : bool = _step_aim(raw_angle, delta, Time.get_ticks_msec())
+		if moved:
+			_needs_update = true
 	if _needs_update:
 		_needs_update = false
 		_calculate_trajectory()
@@ -60,19 +80,71 @@ func _draw() -> void:
 	for point : Vector2 in _cached_points:
 		draw_texture(img, (point - ball_half).round())
 
-func get_forward_direction() -> Vector2:
+func _compute_raw_angle() -> float:
 	var dir : Vector2 = global_position.direction_to(get_global_mouse_position())
 	if dir == Vector2.ZERO:
-		return Vector2.UP
-	var clamped_angle : float = clampf(dir.angle(), -deg_to_rad(GameConfig.MAX_AIM_ANGLE), -deg_to_rad(GameConfig.MIN_AIM_ANGLE))
-	return Vector2.from_angle(clamped_angle)
+		return -PI * 0.5
+	return clampf(dir.angle(), -deg_to_rad(GameConfig.MAX_AIM_ANGLE), -deg_to_rad(GameConfig.MIN_AIM_ANGLE))
+
+func _step_aim(raw_angle : float, delta : float, now_ms : int) -> bool:
+	if not _has_aim:
+		_aim_angle = raw_angle
+		_has_aim = true
+		_record_angle_sample(now_ms, _aim_angle)
+		return true
+	var diff : float = angle_difference(_aim_angle, raw_angle)
+	var abs_diff : float = absf(diff)
+	if abs_diff < AIM_DEADZONE_RAD:
+		_record_angle_sample(now_ms, _aim_angle)
+		return false
+	var speed_t : float = clampf((abs_diff - FINE_DELTA_RAD) / (FAST_DELTA_RAD - FINE_DELTA_RAD), 0.0, 1.0)
+	var smooth_rate : float = lerpf(MIN_SMOOTH_RATE, MAX_SMOOTH_RATE, speed_t)
+	var weight : float = 1.0 - exp(-smooth_rate * delta)
+	var next_angle : float = lerp_angle(_aim_angle, raw_angle, weight)
+	next_angle = clampf(next_angle, -deg_to_rad(GameConfig.MAX_AIM_ANGLE), -deg_to_rad(GameConfig.MIN_AIM_ANGLE))
+	var moved : bool = absf(angle_difference(_aim_angle, next_angle)) > 0.0001
+	_aim_angle = next_angle
+	_record_angle_sample(now_ms, _aim_angle)
+	return moved
+
+func _record_angle_sample(now_ms : int, angle : float) -> void:
+	_angle_history_times.append(now_ms)
+	_angle_history_angles.append(angle)
+	while _angle_history_times.size() > 1 and (now_ms - _angle_history_times[0]) > HISTORY_WINDOW_MS:
+		_angle_history_times.remove_at(0)
+		_angle_history_angles.remove_at(0)
+
+func _sample_angle_at(target_ms : int) -> float:
+	if _angle_history_times.is_empty():
+		return _aim_angle
+	var best_idx : int = 0
+	var best_dist : int = absi(_angle_history_times[0] - target_ms)
+	for i : int in range(1, _angle_history_times.size()):
+		var dist : int = absi(_angle_history_times[i] - target_ms)
+		if dist <= best_dist:
+			best_dist = dist
+			best_idx = i
+	return _angle_history_angles[best_idx]
+
+func get_forward_direction(now_ms : int = -1) -> Vector2:
+	if not _has_aim:
+		return Vector2.from_angle(_compute_raw_angle())
+	var t_now : int = now_ms if now_ms >= 0 else Time.get_ticks_msec()
+	if _angle_history_times.size() >= 3 and (t_now - _angle_history_times[0]) >= 120:
+		var pre_angle : float = _sample_angle_at(t_now - LIFTOFF_LOOKBACK_MS)
+		var steady_angle : float = _sample_angle_at(t_now - STEADY_LOOKBACK_MS)
+		var was_steady : bool = absf(angle_difference(steady_angle, pre_angle)) < STEADY_MAX_DRIFT_RAD
+		var liftoff_spike : bool = absf(angle_difference(pre_angle, _aim_angle)) > LIFTOFF_SPIKE_MIN_RAD
+		if was_steady and liftoff_spike:
+			return Vector2.from_angle(pre_angle)
+	return Vector2.from_angle(_aim_angle)
 
 func is_aim_valid() -> bool:
 	return get_global_mouse_position().y < global_position.y
 
 func _calculate_trajectory(override_dir : Vector2 = Vector2.ZERO) -> void:
 	_cached_points.clear()
-	var dir : Vector2 = override_dir.normalized() if override_dir != Vector2.ZERO else get_forward_direction()
+	var dir : Vector2 = override_dir.normalized() if override_dir != Vector2.ZERO else (Vector2.from_angle(_aim_angle) if _has_aim else get_forward_direction())
 	var pos : Vector2 = global_position
 	var space_state : PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	var exclude_rids : Array[RID] = [_probe.get_rid()]
