@@ -15,6 +15,7 @@ const MIN_BOUNDS : Vector2 = Vector2(0,150)
 const MAX_BOUNDS : Vector2 = Vector2(1000,1950)
 const INITIAL_POOL : int = 256
 const MAX_POOL : int = 10000
+const OFFSCREEN_TRANSFORM : Transform2D = Transform2D(0.0, Vector2(-10000.0, -10000.0))
 
 var _base_speed : int = 900
 var speed_multiplier : float = 1.0
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_probe = $Probe
 	_probe.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_ball_multi_mesh_node = $BallMultiMesh
+	_ball_multi_mesh_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_setup_multimesh()
 	timer.timeout.connect(_on_spawn_timer_timeout)
 
@@ -78,6 +80,8 @@ func _setup_multimesh() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mm.mesh = mesh
 	mm.instance_count = INITIAL_POOL
+	for i : int in INITIAL_POOL:
+		mm.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
 	mm.visible_instance_count = 0
 	_ball_multi_mesh_node.multimesh = mm
 	_ball_multi_mesh_node.texture = preload("res://Assets/Ball/ball.png")
@@ -158,7 +162,10 @@ func _clamp_bounds(idx: int) -> void:
 
 func _update_multimesh() -> void:
 	if _active_count > _multimesh.instance_count:
-		_multimesh.instance_count = mini(MAX_POOL, maxi(_active_count, _multimesh.instance_count * 2))
+		var old_count : int = _multimesh.instance_count
+		_multimesh.instance_count = mini(MAX_POOL, maxi(_active_count, old_count * 2))
+		for i : int in range(old_count, _multimesh.instance_count):
+			_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
 	for i : int in _active_count:
 		_multimesh.set_instance_transform_2d(i, Transform2D(0, ball_positions[i]))
 	_multimesh.visible_instance_count = _active_count
@@ -217,6 +224,8 @@ func _return_to_pool(idx: int) -> void:
 		ball_velocities[idx] = ball_velocities[_active_count]
 		ball_masks[idx] = ball_masks[_active_count]
 		ball_states[idx] = ball_states[_active_count]
+	if _active_count < _multimesh.instance_count:
+		_multimesh.set_instance_transform_2d(_active_count, OFFSCREEN_TRANSFORM)
 	if _active_count == 0:
 		_multimesh.visible_instance_count = 0
 

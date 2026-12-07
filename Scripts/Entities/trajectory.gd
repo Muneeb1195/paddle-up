@@ -56,13 +56,18 @@ func _setup_probe() -> void:
 		parent = parent.get_parent()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
-		_aim_angle = _compute_raw_angle()
-		_has_aim = true
-		_angle_history_times.clear()
-		_angle_history_angles.clear()
-		_record_angle_sample(Time.get_ticks_msec(), _aim_angle)
-		_needs_update = true
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if visible:
+			_aim_angle = _compute_raw_angle()
+			_has_aim = true
+			_angle_history_times.clear()
+			_angle_history_angles.clear()
+			_record_angle_sample(Time.get_ticks_msec(), _aim_angle)
+			_needs_update = true
+		else:
+			_cached_points.clear()
+			_needs_update = false
+			queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	if visible:
