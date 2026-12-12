@@ -65,6 +65,8 @@ func _ready() -> void:
 	_wav_level_up = _bake_wav([261.63, 329.63, 392.00], 0.12, 0.32)
 	_wav_buy = _bake_wav([329.63, 440.00], 0.08, 0.28)
 	_wav_deny = _bake_wav([170.0, 145.0], 0.06, 0.26)
+	ball_spawn.stream = _bake_swoosh_wav()
+	button_press.stream = _bake_tick_wav()
 
 	_setup_music()
 	set_sfx_enabled(_sfx_enabled)
@@ -84,7 +86,7 @@ func _setup_music() -> void:
 
 func set_sfx_enabled(enabled : bool) -> void:
 	_sfx_enabled = enabled
-	var db : float = 0.0 if enabled else -80.0
+	var db : float = -10.0 if enabled else -80.0
 	ball_spawn.volume_db = db
 	button_press.volume_db = db
 
@@ -161,6 +163,48 @@ func _bake_wav(freqs : Array[float], note_dur : float, amp : float = 0.30) -> Au
 			var s16 : int = clampi(int(val * 32767.0), -32767, 32767)
 			data.encode_s16(idx * 2, s16)
 			idx += 1
+	var wav : AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = int(SAMPLE_RATE)
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+func _bake_swoosh_wav() -> AudioStreamWAV:
+	var total_samples : int = int(SAMPLE_RATE * 0.14)
+	var data : PackedByteArray = PackedByteArray()
+	data.resize(total_samples * 2)
+	var lp : float = 0.0
+	var phase : float = 0.0
+	for i : int in total_samples:
+		var t : float = float(i) / float(total_samples)
+		var env : float = pow(sin(PI * t), 1.5)
+		lp = lp + 0.08 * (randf_range(-1.0, 1.0) - lp)
+		var freq : float = 140.0 + 120.0 * sin(PI * t)
+		phase = fposmod(phase + freq / SAMPLE_RATE, 1.0)
+		var val : float = (lp * 0.55 + sin(TAU * phase) * 0.45) * env * 0.28
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32767, 32767))
+	var wav : AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = int(SAMPLE_RATE)
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+func _bake_tick_wav() -> AudioStreamWAV:
+	var total_samples : int = int(SAMPLE_RATE * 0.028)
+	var data : PackedByteArray = PackedByteArray()
+	data.resize(total_samples * 2)
+	var attack_s : float = SAMPLE_RATE * 0.003
+	var release_s : float = SAMPLE_RATE * 0.004
+	for i : int in total_samples:
+		var t : float = float(i) / float(total_samples)
+		var att : float = minf(1.0, float(i) / attack_s)
+		var rel : float = minf(1.0, float(total_samples - 1 - i) / release_s)
+		var dec : float = exp(-10.0 * t)
+		var tone : float = sin(TAU * 270.0 * float(i) / SAMPLE_RATE) * 0.75 + sin(TAU * 410.0 * float(i) / SAMPLE_RATE) * 0.25
+		var val : float = tone * att * rel * dec * 0.28
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32767, 32767))
 	var wav : AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = int(SAMPLE_RATE)
