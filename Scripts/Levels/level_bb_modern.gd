@@ -35,6 +35,7 @@ var _last_displayed_second : int = -1
 
 func _ready() -> void:
 	super._ready()
+	balls.all_balls_spawned.connect(_on_all_balls_spawned)
 	brick_field.lose_row_y = GameConfig.LOSE_ROW_Y_MODERN
 	if save_manager.bb_mod_dict.has("bb_mod_stats") and save_manager.bb_mod_dict.has("bb_mod_bricks"):
 		_load()
@@ -71,8 +72,11 @@ func _time(delta : float) -> void:
 
 func _shoot() -> void:
 	trajectory_line.hide()
-	level_timer.start()
 	balls._make_balls(num_of_balls,trajectory_line.global_position,trajectory_line.get_forward_direction())
+
+func _on_all_balls_spawned() -> void:
+	if level_started:
+		level_timer.start()
 
 func _limit_shooting_angle() -> void:
 	if trajectory_line.is_aim_valid() and not trajectory_line.visible:
@@ -134,7 +138,7 @@ func _load_stats(stats_dict : Dictionary) -> void:
 
 
 func _on_level_timer_timeout() -> void:
-	balls.set_speed_multiplier(1.25)
+	balls.set_speed_multiplier(GameConfig.BB_MODERN_SPEED_UP_MULT)
 	bb_modern_in_game_ui.retrieve_balls.disabled = false
 	bb_modern_in_game_ui.retrieve_balls.show()
 	_pulse_retrieve_button()

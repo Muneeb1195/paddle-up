@@ -19,6 +19,7 @@ var _index_map : Dictionary = {}
 var _block_rotations : Array[int] = [0, 90, 180, 270]
 var _origin : Vector2 = Vector2.ZERO
 var _shake_tween : Tween
+var _hit_tweens : Dictionary = {}
 var _danger_layer : CanvasLayer
 var _danger_vignette : ColorRect
 var _danger_mat : ShaderMaterial
@@ -71,6 +72,10 @@ func damage_brick(block : StaticBody2D) -> void:
 	var label : Label = block.get_child(1)
 	label.text = "%2d" % [hp_left]
 	if hp_left < 1:
+		var prev_tween : Tween = _hit_tweens.get(id)
+		if prev_tween != null and prev_tween.is_valid():
+			prev_tween.kill()
+		_hit_tweens.erase(id)
 		_bricks.remove_at(idx)
 		_hps.remove_at(idx)
 		_index_map.erase(id)
@@ -83,9 +88,13 @@ func damage_brick(block : StaticBody2D) -> void:
 	else:
 		var sprite : Sprite2D = block.get_child(0)
 		_apply_brick_color(sprite, hp_left)
+		var prev_tween : Tween = _hit_tweens.get(id)
+		if prev_tween != null and prev_tween.is_valid():
+			prev_tween.kill()
 		sprite.scale = Vector2(0.27, 0.27)
 		var hit_tween : Tween = create_tween()
 		hit_tween.tween_property(sprite, "scale", Vector2(0.24, 0.24), 0.1).set_ease(Tween.EASE_OUT)
+		_hit_tweens[id] = hit_tween
 
 func get_lowest_y() -> float:
 	var max_y : float = -INF
@@ -108,6 +117,10 @@ func explode_all_bricks() -> void:
 	_bricks.clear()
 	_hps.clear()
 	_index_map.clear()
+	for t : Tween in _hit_tweens.values():
+		if t != null and t.is_valid():
+			t.kill()
+	_hit_tweens.clear()
 	_shake()
 	for i : int in to_explode.size():
 		var brick : StaticBody2D = to_explode[i]
