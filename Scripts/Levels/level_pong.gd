@@ -10,6 +10,7 @@ enum DIFFICULTY {Easy,Medium,Hard}
 @onready var ball: BallPong = $Ball
 @onready var enemy: CPU = $Enemy
 @onready var global : Globals = Global
+@onready var audio_manager : Audio = AudioManager
 @onready var pong_in_game_ui: PongUI = $PongInGameUI
 
 var _cpu_points : int = 0
@@ -21,6 +22,13 @@ var cpu_points : int:
 		pong_in_game_ui.cpu_points.text = "CPU: %2d" % [_cpu_points]
 		_flash_score(true)
 		if _cpu_points >= GameConfig.MAX_POINTS:
+			ProgressionManager.record_match_end(SaveManagerApi.GameKind.PONG, {
+				"won": false,
+				"pong_wins": 0,
+				"pong_points": _player_points,
+				"pong_max_rally": _max_rally,
+				"difficulty": int(difficulty),
+			})
 			pong_in_game_ui._display_lose_screen()
 var _player_points : int = 0
 var player_points : int :
@@ -31,11 +39,19 @@ var player_points : int :
 		pong_in_game_ui.player_points.text = "You: %2d" % [_player_points]
 		_flash_score(false)
 		if _player_points >= GameConfig.MAX_POINTS:
+			ProgressionManager.record_match_end(SaveManagerApi.GameKind.PONG, {
+				"won": true,
+				"pong_wins": 1,
+				"pong_points": _player_points,
+				"pong_max_rally": _max_rally,
+				"difficulty": int(difficulty),
+			})
 			pong_in_game_ui._display_win_screen()
 
 var _base_starting_speed : int
 var ball_starting_speed : int
 var _rally_count : int = 0
+var _max_rally : int = 0
 var _base_speed_mod : int = 0
 var _countdown_active : bool = false
 
@@ -112,6 +128,8 @@ func _start_countdown() -> void:
 
 func _on_rally_hit() -> void:
 	_rally_count += 1
+	_max_rally = maxi(_max_rally, _rally_count)
+	audio_manager.play_hit_pitch(_rally_count)
 	var speed_increase : int = maxi(_base_speed_mod - (_rally_count * 2), 15)
 	ball.speed += speed_increase
 	enemy.configure(int(difficulty), _rally_count)

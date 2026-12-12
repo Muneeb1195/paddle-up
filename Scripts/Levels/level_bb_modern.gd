@@ -37,14 +37,17 @@ func _ready() -> void:
 	super._ready()
 	balls.all_balls_spawned.connect(_on_all_balls_spawned)
 	brick_field.lose_row_y = GameConfig.LOSE_ROW_Y_MODERN
-	if save_manager.bb_mod_dict.has("bb_mod_stats") and save_manager.bb_mod_dict.has("bb_mod_bricks"):
+	if global.daily_seed != 0:
+		brick_field.set_seed(global.daily_seed)
+		brick_field.setup_initial_field()
+	elif save_manager.bb_mod_dict.has("bb_mod_stats") and save_manager.bb_mod_dict.has("bb_mod_bricks"):
 		_load()
 	else:
 		brick_field.setup_initial_field()
 		_save()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and not _level_transitioning and not brick_field.has_reached_lose_row():
+	if what == NOTIFICATION_APPLICATION_PAUSED and not level_started and not _level_transitioning and not brick_field.has_reached_lose_row():
 		_save()
 
 func _input(event: InputEvent) -> void:
@@ -102,19 +105,26 @@ func _next_level() -> void:
 	var tween : Tween = brick_field.advance_row()
 	await tween.finished
 	if brick_field.has_reached_lose_row():
-		save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
+		if global.daily_seed == 0:
+			save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
 		await brick_field.explode_all_bricks()
+		ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_MODERN, {
+			"bb_modern_bricks": brick_field.bricks_broken_this_run,
+			"bb_modern_level": level,
+			"bb_modern_matches": 1,
+		})
 		bb_modern_in_game_ui._on_lose()
 		_level_transitioning = false
 		return
 	num_of_balls += GameConfig.SCORE_INCREMENT
 	level += GameConfig.SCORE_INCREMENT
-	if level % 10 == 0:
-		_save()
+	_save()
 	set_process_input(true)
 	_level_transitioning = false
 
 func _save() -> void:
+	if global.daily_seed != 0:
+		return
 	save_manager.bb_mod_dict = {"bb_mod_stats": _save_stats(), "bb_mod_bricks" : brick_field.serialize()}
 	save_manager.save_dict(SaveManager.GameKind.BB_MODERN, save_manager.bb_mod_dict)
 

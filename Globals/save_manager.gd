@@ -20,6 +20,7 @@ const HIGH_SCORE_PATHS : Dictionary = {
 }
 const LEGACY_SETTINGS_PATH : String = "/PaddleUp/settings.save"
 const SETTINGS_CFG_PATH : String = "/PaddleUp/settings.cfg"
+const PROGRESSION_PATH : String = "/PaddleUp/progression.save"
 
 var _root_dir : String = ProjectSettings.globalize_path("user://").trim_suffix("/")
 
@@ -30,8 +31,10 @@ var bb_clas_hs : Array = []
 var pong_hs : Array = []
 var twin_paddles_hs : Array = []
 var ricochet_hs : Array = []
+var progression : Dictionary = {}
 
 var sfx_enabled : bool = true
+var music_enabled : bool = true
 var haptics_enabled : bool = true
 var color_index : int = 0
 
@@ -54,6 +57,7 @@ func load_all() -> void:
 	pong_hs = load_high_scores(GameKind.PONG)
 	twin_paddles_hs = load_high_scores(GameKind.TWIN_PADDLES)
 	ricochet_hs = load_high_scores(GameKind.RICOCHET)
+	progression = load_progression()
 	load_settings()
 
 func load_settings() -> void:
@@ -62,6 +66,7 @@ func load_settings() -> void:
 	var err : Error = cfg.load(cfg_path)
 	if err == OK:
 		sfx_enabled = bool(cfg.get_value("settings", "sfx_enabled", true))
+		music_enabled = bool(cfg.get_value("settings", "music_enabled", true))
 		haptics_enabled = bool(cfg.get_value("settings", "haptics_enabled", true))
 		color_index = clampi(int(cfg.get_value("settings", "color_index", 0)), 0, 4)
 		return
@@ -82,6 +87,7 @@ func load_settings() -> void:
 func save_settings() -> void:
 	var cfg : ConfigFile = ConfigFile.new()
 	cfg.set_value("settings", "sfx_enabled", sfx_enabled)
+	cfg.set_value("settings", "music_enabled", music_enabled)
 	cfg.set_value("settings", "haptics_enabled", haptics_enabled)
 	cfg.set_value("settings", "color_index", color_index)
 	var cfg_path : String = _root_dir + SETTINGS_CFG_PATH
@@ -99,6 +105,15 @@ func load_game_dict(kind : GameKind) -> Dictionary:
 	var raw : Variant = _read_file(SAVE_PATHS[kind])
 	var data : Variant = _migrate(raw, {})
 	return data as Dictionary if data is Dictionary else {}
+
+func load_progression() -> Dictionary:
+	var raw : Variant = _read_file(PROGRESSION_PATH)
+	var data : Variant = _migrate(raw, {})
+	return data as Dictionary if data is Dictionary else {}
+
+func save_progression(data : Dictionary) -> void:
+	progression = data
+	_write_file(PROGRESSION_PATH, data)
 
 func has_save(kind : GameKind) -> bool:
 	match kind:

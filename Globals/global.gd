@@ -4,7 +4,8 @@ class_name Globals
 
 signal accent_color_changed(new_color : Color)
 
-const COLOR_NAMES : Array[String] = ["Teal", "Cyan", "Emerald", "Charcoal", "Crimson"]
+const COLOR_NAMES : Array[String] = ["Teal", "Cyan", "Emerald", "Charcoal", "Crimson", "Amber", "Violet", "Coral", "Slate", "Rose"]
+const UNLOCKABLE_COLORS : Array[Color] = [Color("#F59E0B"), Color("#8B5CF6"), Color("#F97316"), Color("#475569"), Color("#EC4899")]
 const BASE_VIEWPORT_SIZE : Vector2 = Vector2(1000.0, 2100.0)
 
 var _panel_style : StyleBoxFlat = preload("res://Themes/Panel.tres")
@@ -24,6 +25,8 @@ var _input_focus_style : StyleBoxFlat = preload("res://Themes/line_edit_focus.tr
 enum colors {color_a,color_b,color_c,color_d,color_e}
 
 @export var chosen_color : colors
+var daily_seed : int = 0
+var shadows_enabled : bool = true
 
 const SCENE_GROUPS : Dictionary = {
 	"MainMenuUi" : [GameConfig.GROUP_MAIN_MENU_UI],
@@ -54,8 +57,7 @@ const SCENE_COLLISIONS : Dictionary = {
 }
 
 func _ready() -> void:
-	chosen_color = clampi(SaveManager.color_index, 0, colors.size() - 1) as colors
-	AudioServer.set_bus_mute(0, not SaveManager.sfx_enabled)
+	chosen_color = clampi(SaveManager.color_index, 0, COLOR_NAMES.size() - 1) as colors
 	_apply_theme_accent(_choose_color())
 	var camera : Camera2D = Camera2D.new()
 	camera.name = "PlayfieldCamera"
@@ -65,6 +67,59 @@ func _ready() -> void:
 	camera.make_current()
 	camera.reset_physics_interpolation()
 	call_deferred("_check_scene_groups")
+	_prewarm_shaders()
+	ProgressionManager.quest_completed.connect(_on_quest_completed)
+
+func _on_quest_completed(quest : Dictionary) -> void:
+	var layer : CanvasLayer = CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+
+	var panel : Panel = Panel.new()
+	panel.custom_minimum_size = Vector2(680, 76)
+	panel.position = Vector2(160.0, -90.0)
+	panel.add_theme_stylebox_override("panel", _panel_style)
+	layer.add_child(panel)
+
+	var lbl : Label = Label.new()
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 26)
+	lbl.text = "Quest Complete: %s (+15 Coins)" % str(quest.get("title", ""))
+	panel.add_child(lbl)
+
+	var tween : Tween = create_tween()
+	tween.tween_property(panel, "position:y", 40.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_interval(2.0)
+	tween.tween_property(panel, "position:y", -90.0, 0.22).set_ease(Tween.EASE_IN)
+	tween.tween_callback(layer.queue_free)
+
+func _prewarm_shaders() -> void:
+	var shaders : Array[Shader] = [
+		preload("res://Assets/Shaders/break.gdshader"),
+		preload("res://Assets/Shaders/danger_vignette.gdshader"),
+		preload("res://Assets/Shaders/ball_skin.gdshader"),
+		preload("res://Assets/Shaders/paddle_style.gdshader"),
+		preload("res://Assets/Shaders/portal.gdshader"),
+	]
+	var layer : CanvasLayer = CanvasLayer.new()
+	layer.layer = -10
+	add_child(layer)
+	var tex : Texture2D = preload("res://Assets/Ball/ball.png")
+	for sh : Shader in shaders:
+		var sp : Sprite2D = Sprite2D.new()
+		sp.texture = tex
+		sp.position = Vector2(2.0, 2.0)
+		sp.scale = Vector2(0.1, 0.1)
+		sp.modulate = Color(1.0, 1.0, 1.0, 0.01)
+		var mat : ShaderMaterial = ShaderMaterial.new()
+		mat.shader = sh
+		sp.material = mat
+		layer.add_child(sp)
+	await get_tree().process_frame
+	if is_instance_valid(layer):
+		layer.queue_free()
 
 static func get_playfield_padding(viewport : Viewport) -> Vector2:
 	if viewport == null:
@@ -73,7 +128,7 @@ static func get_playfield_padding(viewport : Viewport) -> Vector2:
 	return extra * 0.5
 
 func set_color_index(idx : int) -> void:
-	chosen_color = clampi(idx, 0, colors.size() - 1) as colors
+	chosen_color = clampi(idx, 0, COLOR_NAMES.size() - 1) as colors
 	SaveManager.color_index = int(chosen_color)
 	SaveManager.save_settings()
 	var accent : Color = _choose_color()
@@ -106,8 +161,17 @@ func _apply_theme_accent(accent : Color) -> void:
 
 func set_sfx_enabled(enabled : bool) -> void:
 	SaveManager.sfx_enabled = enabled
-	AudioServer.set_bus_mute(0, not enabled)
 	SaveManager.save_settings()
+	var am : Audio = get_node_or_null("/root/AudioManager") as Audio
+	if am != null:
+		am.set_sfx_enabled(enabled)
+
+func set_music_enabled(enabled : bool) -> void:
+	SaveManager.music_enabled = enabled
+	SaveManager.save_settings()
+	var am : Audio = get_node_or_null("/root/AudioManager") as Audio
+	if am != null:
+		am.set_music_enabled(enabled)
 
 func set_haptics_enabled(enabled : bool) -> void:
 	SaveManager.haptics_enabled = enabled
@@ -162,6 +226,9 @@ func _check_entity_collision(node : Node, script : Script, scene_type : StringNa
 		push_warning("Entity '" + class_type + "' node '" + node.name + "' has collision_layer/mask " + str(coll.collision_layer) + "/" + str(coll.collision_mask) + ", expected " + str(expected[0]) + "/" + str(expected[1]))
 
 func _choose_color() -> Color:
+	var idx : int = int(chosen_color)
+	if idx >= 5 and idx - 5 < UNLOCKABLE_COLORS.size():
+		return UNLOCKABLE_COLORS[idx - 5]
 	match chosen_color:
 		colors.color_a:
 			return color_a

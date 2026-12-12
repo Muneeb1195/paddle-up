@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://58dybarx0evo"]
+[gd_scene format=3 uid="uid://58dybarx0evo"]
 
-[ext_resource type="Script" path="res://Globals/global.gd" id="1_bcj3i"]
+[ext_resource type="Script" uid="uid://cxbyxcn3qpuxc" path="res://Globals/global.gd" id="1_bcj3i"]
 
-[node name="Global" type="Node"]
+[node name="Global" type="Node" unique_id=1995322868]
 script = ExtResource("1_bcj3i")
 color_a = Color(0.380392, 0.898039, 0.784314, 1)
 color_b = Color(0, 0.898, 1, 1)

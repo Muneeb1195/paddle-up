@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://bowy7o3vm1tn3"]
+[gd_scene format=3 uid="uid://bowy7o3vm1tn3"]
 
-[ext_resource type="Script" path="res://Globals/fade.gd" id="1_85nay"]
+[ext_resource type="Script" uid="uid://dq1sjr3otxfww" path="res://Globals/fade.gd" id="1_85nay"]
 [ext_resource type="PackedScene" uid="uid://brvdqhlkt1pgr" path="res://Scenes/Level/level_pong.tscn" id="2_kwdt0"]
 [ext_resource type="PackedScene" uid="uid://7qawcu6gphik" path="res://Scenes/Level/level_bb_classic.tscn" id="3_t7jb6"]
 [ext_resource type="PackedScene" uid="uid://bneyylhoirrgj" path="res://Scenes/Level/level_bb_modern.tscn" id="4_tjruq"]
@@ -8,9 +8,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/Level/level_twin_paddles.tscn" id="6_twin"]
 [ext_resource type="PackedScene" path="res://Scenes/Level/level_ricochet.tscn" id="7_rico"]
 
-[node name="Fade" type="CanvasLayer"]
+[node name="Fade" type="CanvasLayer" unique_id=1865509751]
 process_mode = 3
-layer = 1
 script = ExtResource("1_85nay")
 pong = ExtResource("2_kwdt0")
 bb_classic = ExtResource("3_t7jb6")
@@ -19,7 +18,7 @@ twin_paddles = ExtResource("6_twin")
 ricochet = ExtResource("7_rico")
 main_menu = ExtResource("5_yfyq4")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=564433833]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

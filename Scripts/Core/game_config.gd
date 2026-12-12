@@ -19,10 +19,11 @@ const COUNTDOWN_SEC : float = 0.8
 const SERVE_DELAY : float = 0.5
 const SCORE_INCREMENT : int = 1
 const STARTING_SPEEDS : Array[int] = [400, 500, 600]
-const BB_MODERN_SPEED_UP_MULT : float = 2.0
-const BB_MIN_WALL_BOUNCE_ANGLE_DEG : float = 5.0
-const BB_WALL_STALL_BOUNCE_LIMIT : int = 3
+const BB_MODERN_SPEED_UP_MULT : float = 1.5
+const BB_MIN_WALL_BOUNCE_ANGLE_DEG : float = 3.0
+const BB_WALL_STALL_BOUNCE_LIMIT : int = 4
 const BB_WALL_STALL_NUDGE_DEG : float = 3.0
+const BB_WALL_STALL_SHALLOW_DEG : float = 12.0
 
 # Physics layers (bit values matching project.godot layer names 1-9)
 const LAYER_WALLS : int = 1 << 0

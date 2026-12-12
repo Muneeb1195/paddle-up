@@ -5,6 +5,7 @@ class_name LevelTwinPaddles
 const BALL_SCENE : PackedScene = preload("res://Scenes/Entities/Ball/ball.tscn")
 const TARGET_SCENE : PackedScene = preload("res://Scenes/Brick/circle_brick.tscn")
 const BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
+const PADDLE_STYLE_SHADER : Shader = preload("res://Assets/Shaders/paddle_style.gdshader")
 
 const PADDLE_MIN_X : float = 100.0
 const PADDLE_MAX_X : float = 900.0
@@ -24,6 +25,7 @@ const MAX_OUT_Y : float = 1960.0
 @onready var targets_container: Node2D = $TargetsContainer
 @onready var ui: TwinPaddlesUI = $TwinPaddlesInGameUI
 @onready var global : Globals = Global
+@onready var audio_manager : Audio = AudioManager
 
 var _score : int = 0
 var score : int :
@@ -44,6 +46,11 @@ var lives : int :
 			ui.lives.text = "%d" % _lives
 		if _lives <= 0 and not _ended:
 			_ended = true
+			ProgressionManager.record_match_end(SaveManagerApi.GameKind.TWIN_PADDLES, {
+				"twin_score": _score,
+				"twin_bonuses": _bonuses_collected,
+				"twin_matches": 1,
+			})
 			ui.show_end(_score)
 
 var _balls : Array[Ball] = []
@@ -52,10 +59,25 @@ var _ball_timer : float = 0.0
 var _target_timer : float = 0.0
 var _ended : bool = false
 var _countdown_active : bool = false
+var _bonuses_collected : int = 0
+var _rng : RandomNumberGenerator = null
 
 func _ready() -> void:
+	if global.daily_seed != 0:
+		_rng = RandomNumberGenerator.new()
+		_rng.seed = global.daily_seed
 	_apply_accent_color(global._choose_color())
 	global.accent_color_changed.connect(_apply_accent_color)
+	var style_id : int = ProgressionManager.get_selected("paddle_style")
+	for pad_node : CharacterBody2D in [bottom_paddle, top_paddle]:
+		var sprite : Sprite2D = pad_node.get_node_or_null("Sprite2D") as Sprite2D
+		if sprite != null:
+			DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.16)
+			if style_id > 0:
+				var mat : ShaderMaterial = ShaderMaterial.new()
+				mat.shader = PADDLE_STYLE_SHADER
+				mat.set_shader_parameter("style_id", style_id)
+				sprite.material = mat
 	_start_countdown()
 
 func _start_countdown() -> void:
@@ -132,9 +154,9 @@ func _spawn_ball() -> void:
 	ball.collision_mask = GameConfig.LAYER_WALLS | GameConfig.LAYER_PLAYER | GameConfig.LAYER_ENEMY | GameConfig.LAYER_BLOCK
 	ball.global_position = Vector2(500.0, 1050.0)
 	ball.speed = INITIAL_BALL_SPEED
-	var angle : float = randf_range(-deg_to_rad(35.0), deg_to_rad(35.0))
+	var angle : float = _rng.randf_range(-deg_to_rad(35.0), deg_to_rad(35.0)) if _rng != null else randf_range(-deg_to_rad(35.0), deg_to_rad(35.0))
 	var dir : Vector2 = Vector2(sin(angle), cos(angle)).normalized()
-	if randf() < 0.5:
+	if (_rng.randf() if _rng != null else randf()) < 0.5:
 		dir.y = -dir.y
 	ball.direction = dir
 	ball.velocity = dir * ball.speed
@@ -147,7 +169,7 @@ func _spawn_ball() -> void:
 func _spawn_target() -> void:
 	var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
 	target.add_to_group(&"TwinTarget")
-	var pos : Vector2 = Vector2(randf_range(180.0, 820.0), randf_range(550.0, 1550.0))
+	var pos : Vector2 = Vector2(_rng.randf_range(180.0, 820.0), _rng.randf_range(550.0, 1550.0)) if _rng != null else Vector2(randf_range(180.0, 820.0), randf_range(550.0, 1550.0))
 	target.position = pos
 	targets_container.add_child(target)
 	target.reset_physics_interpolation()
@@ -161,6 +183,7 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 	if _ended or not is_instance_valid(ball):
 		return
 	if collider == bottom_paddle:
+		audio_manager.play_paddle_hit()
 		if ball.direction.y > -0.35:
 			ball.direction.y = -0.35
 			ball.direction.x = signf(ball.direction.x if ball.direction.x != 0.0 else 1.0) * sqrt(maxf(0.0, 1.0 - ball.direction.y * ball.direction.y))
@@ -169,6 +192,7 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		ball.velocity = ball.direction * ball.speed
 		score += 1
 	elif collider == top_paddle:
+		audio_manager.play_paddle_hit()
 		if ball.direction.y < 0.35:
 			ball.direction.y = 0.35
 			ball.direction.x = signf(ball.direction.x if ball.direction.x != 0.0 else 1.0) * sqrt(maxf(0.0, 1.0 - ball.direction.y * ball.direction.y))
@@ -177,8 +201,10 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		ball.velocity = ball.direction * ball.speed
 		score += 1
 	elif collider.is_in_group(&"TwinTarget"):
+		audio_manager.play_bonus()
 		var target : StaticBody2D = collider as StaticBody2D
 		_targets.erase(target)
+		_bonuses_collected += 1
 		score += 5
 		_shatter_target(target)
 

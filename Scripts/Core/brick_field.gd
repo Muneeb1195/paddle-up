@@ -6,6 +6,7 @@ const _BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
 const _VIGNETTE_SHADER : Shader = preload("res://Assets/Shaders/danger_vignette.gdshader")
 
 @onready var global : Globals = Global
+@onready var audio_manager : Audio = AudioManager
 
 var block_hp : int = 1
 var hp_variance : int = 0
@@ -20,6 +21,8 @@ var _block_rotations : Array[int] = [0, 90, 180, 270]
 var _origin : Vector2 = Vector2.ZERO
 var _shake_tween : Tween
 var _hit_tweens : Dictionary = {}
+var _rng : RandomNumberGenerator = null
+var bricks_broken_this_run : int = 0
 var _danger_layer : CanvasLayer
 var _danger_vignette : ColorRect
 var _danger_mat : ShaderMaterial
@@ -32,6 +35,13 @@ func _ready() -> void:
 
 func configure(brick_scenes : Array[PackedScene]) -> void:
 	_brick_scenes = brick_scenes
+
+func set_seed(seed_val : int) -> void:
+	if seed_val != 0:
+		_rng = RandomNumberGenerator.new()
+		_rng.seed = seed_val
+	else:
+		_rng = null
 
 func setup_initial_field() -> void:
 	var spawn_pos : Vector2 = GameConfig.BLOCK_START_POS
@@ -72,6 +82,8 @@ func damage_brick(block : StaticBody2D) -> void:
 	var label : Label = block.get_child(1)
 	label.text = "%2d" % [hp_left]
 	if hp_left < 1:
+		bricks_broken_this_run += 1
+		audio_manager.play_brick_break()
 		var prev_tween : Tween = _hit_tweens.get(id)
 		if prev_tween != null and prev_tween.is_valid():
 			prev_tween.kill()
@@ -86,6 +98,7 @@ func damage_brick(block : StaticBody2D) -> void:
 			_update_danger_warning()
 		_play_break_effect.call_deferred(block)
 	else:
+		audio_manager.play_brick_hit()
 		var sprite : Sprite2D = block.get_child(0)
 		_apply_brick_color(sprite, hp_left)
 		var prev_tween : Tween = _hit_tweens.get(id)
@@ -177,6 +190,7 @@ func deserialize(data : Variant, starting_hp : int = 1) -> void:
 				coll_shape.rotate(deg_to_rad(rot))
 			_align_rotated_label(label, rot)
 		_apply_brick_color(sprite, hp_val)
+		DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.14)
 	_update_danger_warning()
 
 func _spawn_row_at(start_pos : Vector2) -> void:
@@ -184,10 +198,12 @@ func _spawn_row_at(start_pos : Vector2) -> void:
 		return
 	var pos : Vector2 = start_pos
 	for _col : int in GameConfig.MAX_COLUMNS:
-		var type : int = randi() % (_brick_scenes.size() + 1)
+		var r1 : int = _rng.randi() if _rng != null else randi()
+		var type : int = r1 % (_brick_scenes.size() + 1)
 		if type < _brick_scenes.size():
 			var new_block : StaticBody2D = _brick_scenes[type].instantiate()
-			var hp : int = block_hp + (randi() % (hp_variance + 1) if hp_variance > 0 else 0)
+			var r2 : int = _rng.randi() if _rng != null else randi()
+			var hp : int = block_hp + (r2 % (hp_variance + 1) if hp_variance > 0 else 0)
 			new_block.position = pos
 			_bricks.push_back(new_block)
 			_hps.push_back(hp)
@@ -198,11 +214,12 @@ func _spawn_row_at(start_pos : Vector2) -> void:
 			_apply_brick_color(sprite, hp)
 			label.text = "%2d" % [hp]
 			if type == 1:
-				var rot : float = float(_block_rotations.pick_random())
+				var rot : float = float(_block_rotations[_rng.randi() % _block_rotations.size()] if _rng != null else _block_rotations.pick_random())
 				var coll_shape : CollisionPolygon2D = new_block.get_child(2)
 				sprite.rotate(deg_to_rad(rot))
 				coll_shape.rotate(deg_to_rad(rot))
 				_align_rotated_label(label, rot)
+			DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.14)
 		pos.x += GameConfig.GRID_SIZE
 
 func _align_rotated_label(label : Label, rot : float) -> void:
@@ -255,6 +272,7 @@ func _update_danger_warning() -> void:
 	var warn_y : float = lose_row_y - GameConfig.GRID_SIZE
 	var in_danger : bool = debug_always_show_danger or (get_lowest_y() >= warn_y and not has_reached_lose_row())
 	if in_danger and not _danger_vignette.visible:
+		global.vibrate(15, 0.25)
 		_danger_vignette.visible = true
 		_danger_mat.set_shader_parameter("intensity", 0.0)
 		if _danger_tween and _danger_tween.is_valid():
@@ -282,6 +300,9 @@ func _play_break_effect(block : StaticBody2D, delay : float = 0.0) -> void:
 	block.collision_layer = 0
 	block.collision_mask = 0
 	var sprite : Sprite2D = block.get_child(0)
+	var shadow : Sprite2D = sprite.get_node_or_null("DropShadow") as Sprite2D
+	if shadow != null:
+		shadow.hide()
 	var label : Label = block.get_child(1)
 	label.hide()
 	var mat : ShaderMaterial = ShaderMaterial.new()

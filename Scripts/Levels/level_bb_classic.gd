@@ -37,7 +37,10 @@ var lives : int :
 func _ready() -> void:
 	super._ready()
 	brick_field.hp_variance = 1
-	if save_manager.bb_clas_dict:
+	if global.daily_seed != 0:
+		brick_field.set_seed(global.daily_seed)
+		brick_field.setup_initial_field()
+	elif save_manager.bb_clas_dict:
 		_load()
 	else:
 		brick_field.setup_initial_field()
@@ -47,13 +50,13 @@ func _ready() -> void:
 	ball.reset_hit_counter(_hits_for_level(level))
 
 func _hits_for_level(lvl : int) -> int:
-	return clampi(6 + int(lvl / 3), 6, 18)
+	return clampi(6 + int(float(lvl) / 3.0), 6, 18)
 
 func _hp_for_level(lvl : int) -> int:
-	return 1 + int(lvl / 3)
+	return 1 + int(float(lvl) / 3.0)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and not _is_losing and lives > 0:
+	if what == NOTIFICATION_APPLICATION_PAUSED and not ball_launched and not _is_losing and lives > 0:
 		_save()
 
 func _physics_process(_delta: float) -> void:
@@ -98,6 +101,8 @@ func _reset() -> void:
 		ball.show()
 
 func _save() -> void:
+	if global.daily_seed != 0:
+		return
 	save_manager.bb_clas_dict = {"bb_clas_stats" : _save_stats(), "bb_clas_bricks" : brick_field.serialize()}
 	save_manager.save_dict(SaveManager.GameKind.BB_CLASSIC, save_manager.bb_clas_dict)
 
@@ -142,7 +147,7 @@ func _on_ball_bb_classic_next_level() -> void:
 		ball.reset_hit_counter(_hits_for_level(level))
 	if level % 10 == 0:
 		lives += 1
-		_save()
+	_save()
 	_advancing_row = false
 
 func _trigger_lose() -> void:
@@ -155,6 +160,11 @@ func _trigger_lose() -> void:
 		ball.queue_free()
 	save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
 	await brick_field.explode_all_bricks()
+	ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_CLASSIC, {
+		"bb_classic_bricks": brick_field.bricks_broken_this_run,
+		"bb_classic_level": level,
+		"bb_classic_matches": 1,
+	})
 	bb_classic_in_game_ui._on_lose()
 
 func _on_floor_body_entered(body: Node2D) -> void:

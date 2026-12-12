@@ -20,6 +20,7 @@ const GRID_MAX_ROW : int = 10
 @onready var arena_objects: Node2D = $ArenaObjects
 @onready var ui: RicochetUI = $RicochetInGameUI
 @onready var global : Globals = Global
+@onready var audio_manager : Audio = AudioManager
 
 var _score : int = 0
 var score : int :
@@ -49,6 +50,11 @@ var lives : int :
 			ui.lives.text = "%d" % _lives
 		if _lives <= 0 and not _ended:
 			_ended = true
+			ProgressionManager.record_match_end(SaveManagerApi.GameKind.RICOCHET, {
+				"ricochet_score": _score,
+				"ricochet_max_bounces": _max_bounces,
+				"ricochet_rounds": maxi(0, _round_num - 1),
+			})
 			ui.show_end(_score)
 
 var _active_ball : Ball = null
@@ -58,8 +64,13 @@ var _bank_count : int = 0
 var _targets_left : int = 0
 var _ended : bool = false
 var _round_clearing : bool = false
+var _max_bounces : int = 0
+var _rng : RandomNumberGenerator = null
 
 func _ready() -> void:
+	if global.daily_seed != 0:
+		_rng = RandomNumberGenerator.new()
+		_rng.seed = global.daily_seed
 	_setup_round()
 
 func _input(event: InputEvent) -> void:
@@ -125,8 +136,8 @@ func _setup_round() -> void:
 	for t_cell : Vector2i in target_cells:
 		var left_space : int = t_cell.x - GRID_MIN_COL
 		var right_space : int = GRID_MAX_COL - t_cell.x
-		var go_left : bool = left_space > right_space if (left_space < 3 or right_space < 3) else (randf() < 0.5)
-		var offset : int = randi_range(3, 4)
+		var go_left : bool = left_space > right_space if (left_space < 3 or right_space < 3) else ((_rng.randf() if _rng != null else randf()) < 0.5)
+		var offset : int = _rng.randi_range(3, 4) if _rng != null else randi_range(3, 4)
 		var h_col : int = clampi(t_cell.x - offset if go_left else t_cell.x + offset, GRID_MIN_COL, GRID_MAX_COL)
 		var h_cell : Vector2i = Vector2i(h_col, t_cell.y)
 		if h_cell == t_cell or occupied.has(h_cell) or not _is_row_lane_free(h_cell, t_cell, occupied):
@@ -144,7 +155,7 @@ func _setup_round() -> void:
 	# Place a sightline blocker hindering direct shots at the primary target
 	if not target_cells.is_empty():
 		var t0 : Vector2i = target_cells[0]
-		var b_row : int = clampi(t0.y + randi_range(2, 3), 3, GRID_MAX_ROW)
+		var b_row : int = clampi(t0.y + (_rng.randi_range(2, 3) if _rng != null else randi_range(2, 3)), 3, GRID_MAX_ROW)
 		var frac : float = float(b_row - t0.y) / float(17 - t0.y)
 		var b_col : int = clampi(int(round(lerpf(float(t0.x), 5.0, frac))), GRID_MIN_COL, GRID_MAX_COL)
 		var b_cell : Vector2i = Vector2i(b_col, b_row)
@@ -186,7 +197,7 @@ func _is_row_lane_free(a : Vector2i, b : Vector2i, occupied : Dictionary) -> boo
 
 func _pick_target_cell(occupied : Dictionary, existing : Array[Vector2i]) -> Vector2i:
 	for _attempt : int in 40:
-		var candidate : Vector2i = Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(1, 6))
+		var candidate : Vector2i = Vector2i(_rng.randi_range(GRID_MIN_COL, GRID_MAX_COL), _rng.randi_range(1, 6)) if _rng != null else Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(1, 6))
 		if occupied.has(candidate):
 			continue
 		var spaced : bool = true
@@ -205,7 +216,7 @@ func _pick_target_cell(occupied : Dictionary, existing : Array[Vector2i]) -> Vec
 
 func _pick_bumper_cell(occupied : Dictionary, reserved_lanes : Dictionary, helper_cells : Array[Vector2i]) -> Vector2i:
 	for _attempt : int in 30:
-		var candidate : Vector2i = Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(2, GRID_MAX_ROW))
+		var candidate : Vector2i = Vector2i(_rng.randi_range(GRID_MIN_COL, GRID_MAX_COL), _rng.randi_range(2, GRID_MAX_ROW)) if _rng != null else Vector2i(randi_range(GRID_MIN_COL, GRID_MAX_COL), randi_range(2, GRID_MAX_ROW))
 		if occupied.has(candidate) or reserved_lanes.has(candidate):
 			continue
 		var blocks_helper_entry : bool = false
@@ -248,7 +259,9 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		_finish_shot_miss()
 		return
 	if collider.is_in_group(&"RicochetTarget"):
+		audio_manager.play_bonus()
 		var target : StaticBody2D = collider as StaticBody2D
+		_max_bounces = maxi(_max_bounces, _bank_count)
 		var mult : int = _bank_count + 1
 		var pts : int = 10 * mult
 		score += pts
@@ -263,6 +276,7 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		return
 	# Wall or bumper bounce increments the bank-shot multiplier
 	_bank_count += 1
+	audio_manager.play_brick_hit()
 
 func _finish_round_clear() -> void:
 	_shot_active = false

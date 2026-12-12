@@ -24,13 +24,13 @@ Bounce, aim, and shatter your way through five timeless and endless arcade modes
 - **Customizable Feedback:** Toggle sound effects and haptic vibration anytime from Settings or the Pause menu.
 - **100% Offline & Private:** No ads, no accounts, no analytics, and no internet connection required.
 
-## What's New (v1.8.13, max 500 chars)
+## What's New (max 500 chars)
 ```text
-• 2 New Modes: Twin Paddles (mirrored multi-ball keep-up) & Ricochet (one-shot bank-shot targets)
-• Smoother Aiming: Filtered trajectory with fine control & lift-off drift protection
-• Full-Screen Edge-to-Edge: Seamless background on all screen sizes with no black bars
-• Visual & UI Polish: Crisper sprites, redesigned menus/icons, and danger warning vignette
-• Gameplay & Fixes: Rebalanced Brick Breaker pacing, auto-pause/autosave, no ghost balls & smaller app size
+• Daily Hub: 3 daily quests, streaks with freezes, seeded Daily Run & monthly medal calendar
+• Coin Shop: Unlock 10 ball skins, 10 ball trails, 10 paddle styles & 10 accent themes
+• Progression: Player XP, Level-Up rewards, Mode Mastery badges & optional daily reminders
+• Audio Upgrade: 10 soft rotating arcade music tracks & warm, click-free SFX
+• Gameplay Polish: 1.5x Ball Breaker speed-up, dynamic portal, drop shadows & fair turn-start saves
 ```
 
 ## Store Metadata

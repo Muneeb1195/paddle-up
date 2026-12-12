@@ -20,6 +20,12 @@ var jitter_amplitude : float = 0.0
 var _jitter_offset : float = 0.0
 var _jitter_timer : float = 0.0
 
+func _ready() -> void:
+	super._ready()
+	var sprite : Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if sprite != null:
+		DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.16)
+
 
 func _physics_process(delta: float) -> void:
 	if ball != null:

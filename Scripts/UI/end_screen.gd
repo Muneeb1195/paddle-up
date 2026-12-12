@@ -11,6 +11,8 @@ class_name EndScreen
 @onready var save_button: Button = $Panel/MarginContainer/MainVBox/ScoreInputBox/SaveButton
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var fade : Fader = Fade
+@onready var audio_manager : Audio = AudioManager
+@onready var global : Globals = Global
 
 var is_win : bool = false
 var allow_name_entry : bool = false
@@ -31,9 +33,54 @@ func _ready() -> void:
 		lose_text.visible = true
 	else:
 		lose_text.visible = not is_win
+	lose_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lose_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_append_progression_summary()
 	home_button.pressed.connect(_on_home_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	ButtonTweenHelper.bind_subtree(self)
+
+func _append_progression_summary() -> void:
+	var summary : Dictionary = ProgressionManager.last_match_summary
+	if summary.is_empty():
+		return
+	ProgressionManager.last_match_summary = {}
+	var parts : Array[String] = [
+		"+%d XP" % int(summary.get("xp_earned", 0)),
+		"+%d Coins" % int(summary.get("coins_earned", 0)),
+	]
+	var leveled_up : bool = bool(summary.get("leveled_up", false))
+	if leveled_up:
+		parts.append("Level Up!")
+		audio_manager.play_level_up()
+		global.vibrate(25, 0.5)
+		_show_level_up_banner()
+	var done_quests : Array = summary.get("completed_quests", []) as Array
+	if not done_quests.is_empty():
+		parts.append("%d Quest(s) Done!" % done_quests.size())
+	var medal : String = str(summary.get("medal", ""))
+	if not medal.is_empty():
+		parts.append("Daily %s Medal!" % medal.capitalize())
+	var line : String = "\n".join(parts)
+	if lose_text.visible and not lose_text.text.is_empty():
+		lose_text.text += "\n" + line
+	else:
+		lose_text.text = line
+		lose_text.visible = true
+
+func _show_level_up_banner() -> void:
+	var banner : Label = Label.new()
+	banner.text = "LEVEL UP! (+30 Coins)"
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_theme_font_size_override("font_size", 40)
+	banner.modulate = global._choose_color()
+	var main_vbox : VBoxContainer = $Panel/MarginContainer/MainVBox
+	main_vbox.add_child(banner)
+	main_vbox.move_child(banner, 0)
+	banner.pivot_offset = Vector2(200.0, 24.0)
+	banner.scale = Vector2(0.5, 0.5)
+	var tween : Tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(banner, "scale", Vector2.ONE, 0.35)
 
 func _on_home_pressed() -> void:
 	home_button.disabled = true

@@ -19,6 +19,10 @@ const INITIAL_POOL : int = 256
 const MAX_POOL : int = 10000
 const OFFSCREEN_TRANSFORM : Transform2D = Transform2D(0.0, Vector2(-10000.0, -10000.0))
 
+const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshader")
+const TRAIL_SEGMENTS : int = 4
+const TRAIL_SCALES : Array[float] = [0.86, 0.70, 0.54, 0.38]
+
 var _base_speed : int = 900
 var speed_multiplier : float = 1.0
 
@@ -31,6 +35,11 @@ var _active_count : int = 0
 var _probe : CharacterBody2D
 var _multimesh : MultiMesh
 var _ball_multi_mesh_node : MultiMeshInstance2D
+var _trail_multimesh : MultiMesh = null
+var _trail_node : MultiMeshInstance2D = null
+var _trail_id : int = 0
+var _trail_history : Array[PackedVector2Array] = []
+var _trail_tick : int = 0
 
 var _balls_to_spawn : int = 0
 var _spawn_pos : Vector2 = Vector2.ZERO
@@ -48,7 +57,14 @@ func _ready() -> void:
 	_probe.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_ball_multi_mesh_node = $BallMultiMesh
 	_ball_multi_mesh_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var skin_id : int = ProgressionManager.get_selected("ball_skin")
+	if skin_id > 0:
+		var mat : ShaderMaterial = ShaderMaterial.new()
+		mat.shader = BALL_SKIN_SHADER
+		mat.set_shader_parameter("skin_id", skin_id)
+		_ball_multi_mesh_node.material = mat
 	_setup_multimesh()
+	_setup_trail_multimesh()
 	timer.timeout.connect(_on_spawn_timer_timeout)
 
 func _current_speed() -> int:
@@ -85,9 +101,41 @@ func _setup_multimesh() -> void:
 	_ball_multi_mesh_node.multimesh = mm
 	_ball_multi_mesh_node.texture = preload("res://Assets/Ball/ball.png")
 	_multimesh = mm
+	if global.shadows_enabled:
+		var shadow_node : MultiMeshInstance2D = MultiMeshInstance2D.new()
+		shadow_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		shadow_node.position = Vector2(3.0, 5.0)
+		shadow_node.texture = _ball_multi_mesh_node.texture
+		shadow_node.modulate = Color(0.0, 0.0, 0.0, 0.14)
+		shadow_node.multimesh = _multimesh
+		add_child(shadow_node)
+		move_child(shadow_node, 0)
+
+func _setup_trail_multimesh() -> void:
+	_trail_id = ProgressionManager.get_selected("ball_trail")
+	if _trail_id <= 0:
+		return
+	_trail_node = MultiMeshInstance2D.new()
+	_trail_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_trail_node.texture = preload("res://Assets/Ball/ball.png")
+	_trail_node.modulate = ShopCatalog.get_trail_color(_trail_id, global._choose_color())
+	_trail_node.modulate.a = 0.55
+	var mm : MultiMesh = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.mesh = _multimesh.mesh
+	mm.instance_count = INITIAL_POOL * TRAIL_SEGMENTS
+	for i : int in mm.instance_count:
+		mm.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+	mm.visible_instance_count = 0
+	_trail_node.multimesh = mm
+	_trail_multimesh = mm
+	add_child(_trail_node)
+	move_child(_trail_node, 0)
 
 func _physics_process(delta: float) -> void:
 	if _active_count == 0:
+		if _spawn_index >= _balls_to_spawn:
+			bb_mod_player.set_portal_state(0)
 		return
 	var steps : int = maxi(1, ceili(speed_multiplier))
 	var sub_delta : float = (delta * speed_multiplier) / float(steps)
@@ -104,6 +152,17 @@ func _physics_process(delta: float) -> void:
 		bb_mod_player._move_paddle(new_pad_x_pos)
 		move_paddle = false
 		got_pad_pos = false
+	_update_portal_state()
+
+func _update_portal_state() -> void:
+	if _spawn_index < _balls_to_spawn:
+		bb_mod_player.set_portal_state(1)
+		return
+	for i : int in _active_count:
+		if ball_states[i] == BB_STATES.Stop:
+			bb_mod_player.set_portal_state(-1)
+			return
+	bb_mod_player.set_portal_state(0)
 
 func _step_moving_ball(i : int, delta : float) -> void:
 	_probe.global_position = ball_positions[i]
@@ -126,8 +185,12 @@ func _step_moving_ball(i : int, delta : float) -> void:
 			ball_wall_bounces[i] = 0
 			ball_velocities[i] = ball_velocities[i].bounce(collision.get_normal()).normalized() * _base_speed
 		else:
-			ball_wall_bounces[i] += 1
-			ball_velocities[i] = ball_velocities[i].bounce(collision.get_normal()).normalized() * _base_speed
+			var normal : Vector2 = collision.get_normal()
+			ball_velocities[i] = ball_velocities[i].bounce(normal).normalized() * _base_speed
+			if absf(normal.x) > 0.5 and ball_velocities[i].y >= 0.0:
+				ball_wall_bounces[i] += 1
+			else:
+				ball_wall_bounces[i] = 0
 			_apply_wall_anti_stall(i)
 		remaining = collision.get_remainder().bounce(collision.get_normal())
 		if remaining.length() < 1.0:
@@ -144,12 +207,14 @@ func _apply_wall_anti_stall(i : int) -> void:
 		var x_sign : float = 1.0 if vel.x >= 0.0 else -1.0
 		vel.y = y_sign * min_y
 		vel.x = x_sign * sqrt(maxf(speed * speed - vel.y * vel.y, 0.0))
-	if ball_wall_bounces[i] >= GameConfig.BB_WALL_STALL_BOUNCE_LIMIT:
-		var nudge_rad : float = deg_to_rad(GameConfig.BB_WALL_STALL_NUDGE_DEG)
-		var rot : float = nudge_rad if vel.x >= 0.0 else -nudge_rad
-		var nudged : Vector2 = vel.rotated(rot)
-		if (vel.x >= 0.0 and nudged.x > 0.0) or (vel.x < 0.0 and nudged.x < 0.0):
-			vel = nudged
+	if vel.y >= 0.0 and ball_wall_bounces[i] >= GameConfig.BB_WALL_STALL_BOUNCE_LIMIT:
+		var shallow_y : float = speed * sin(deg_to_rad(GameConfig.BB_WALL_STALL_SHALLOW_DEG))
+		if absf(vel.y) < shallow_y:
+			var nudge_rad : float = deg_to_rad(GameConfig.BB_WALL_STALL_NUDGE_DEG)
+			var rot : float = nudge_rad if vel.x >= 0.0 else -nudge_rad
+			var nudged : Vector2 = vel.rotated(rot)
+			if (vel.x >= 0.0 and nudged.x > 0.0) or (vel.x < 0.0 and nudged.x < 0.0):
+				vel = nudged
 	ball_velocities[i] = vel.normalized() * speed
 
 func _step_returning_ball(i : int, delta : float) -> void:
@@ -189,6 +254,30 @@ func _update_multimesh() -> void:
 	for i : int in _active_count:
 		_multimesh.set_instance_transform_2d(i, Transform2D(0, ball_positions[i]))
 	_multimesh.visible_instance_count = _active_count
+	if _trail_multimesh != null:
+		var needed : int = _active_count * TRAIL_SEGMENTS
+		if needed > _trail_multimesh.instance_count:
+			var old_t : int = _trail_multimesh.instance_count
+			_trail_multimesh.instance_count = mini(MAX_POOL * TRAIL_SEGMENTS, maxi(needed, old_t * 2))
+			for i : int in range(old_t, _trail_multimesh.instance_count):
+				_trail_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+		_trail_tick += 1
+		var shift_history : bool = (_trail_tick % 2) == 0
+		if _trail_id == 9 and _trail_node != null:
+			var col : Color = ShopCatalog.get_trail_color(9, global._choose_color())
+			col.a = 0.55
+			_trail_node.modulate = col
+		for i : int in _active_count:
+			var hist : PackedVector2Array = _trail_history[i]
+			for s : int in TRAIL_SEGMENTS:
+				var sc : float = TRAIL_SCALES[s]
+				_trail_multimesh.set_instance_transform_2d(i * TRAIL_SEGMENTS + s, Transform2D(0.0, Vector2(sc, sc), 0.0, hist[s]))
+			if shift_history:
+				for s : int in range(TRAIL_SEGMENTS - 1, 0, -1):
+					hist[s] = hist[s - 1]
+				hist[0] = ball_positions[i]
+				_trail_history[i] = hist
+		_trail_multimesh.visible_instance_count = needed
 
 func _make_balls(num_of_balls: int, pos : Vector2, dir : Vector2) -> void:
 	audio_manager.ball_spawn.play()
@@ -209,6 +298,10 @@ func _spawn_next_ball() -> void:
 	if idx == -1:
 		return
 	ball_positions[idx] = _spawn_pos
+	var init_hist : PackedVector2Array = PackedVector2Array()
+	init_hist.resize(TRAIL_SEGMENTS)
+	init_hist.fill(_spawn_pos)
+	_trail_history[idx] = init_hist
 	ball_velocities[idx] = _spawn_dir.normalized() * _base_speed
 	ball_masks[idx] = GameConfig.MASK_ALL
 	ball_states[idx] = BB_STATES.Move
@@ -230,6 +323,10 @@ func _get_pooled_ball() -> int:
 		ball_masks.append(GameConfig.MASK_ALL)
 		ball_states.append(BB_STATES.Move)
 		ball_wall_bounces.append(0)
+		var empty_hist : PackedVector2Array = PackedVector2Array()
+		empty_hist.resize(TRAIL_SEGMENTS)
+		empty_hist.fill(Vector2.ZERO)
+		_trail_history.append(empty_hist)
 	return _active_count
 
 func retrieve_all_balls() -> void:
@@ -248,10 +345,18 @@ func _return_to_pool(idx: int) -> void:
 		ball_masks[idx] = ball_masks[_active_count]
 		ball_states[idx] = ball_states[_active_count]
 		ball_wall_bounces[idx] = ball_wall_bounces[_active_count]
+		_trail_history[idx] = _trail_history[_active_count]
 	if _active_count < _multimesh.instance_count:
 		_multimesh.set_instance_transform_2d(_active_count, OFFSCREEN_TRANSFORM)
+	if _trail_multimesh != null:
+		var base_t : int = _active_count * TRAIL_SEGMENTS
+		for s : int in TRAIL_SEGMENTS:
+			if base_t + s < _trail_multimesh.instance_count:
+				_trail_multimesh.set_instance_transform_2d(base_t + s, OFFSCREEN_TRANSFORM)
 	if _active_count == 0:
 		_multimesh.visible_instance_count = 0
+		if _trail_multimesh != null:
+			_trail_multimesh.visible_instance_count = 0
 
 func is_empty() -> bool:
 	return _active_count == 0 and _spawn_index >= _balls_to_spawn
