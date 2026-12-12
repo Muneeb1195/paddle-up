@@ -334,9 +334,9 @@
      transform="translate(-9.1549751,-25.873301)">
     <g
        id="g2"
-       style="display:inline;fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-opacity:1;stroke-width:0.396875;stroke-dasharray:none">
+       style="display:inline;fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-opacity:1;stroke-width:0.396875;stroke-dasharray:none">
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect1"
          width="3.984313"
          height="3.9843123"
@@ -344,7 +344,7 @@
          y="28.643644"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect3"
          width="3.984313"
          height="3.9843123"
@@ -352,7 +352,7 @@
          y="28.643644"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect4"
          width="3.984313"
          height="3.9843123"
@@ -360,26 +360,26 @@
          y="28.643644"
          ry="0.74705851" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="path4"
          cx="19.870602"
          cy="30.635801"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle5"
          cx="41.03727"
          cy="30.635801"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle6"
          cx="56.91227"
          cy="30.635801"
          r="1.992157" />
       <path
          id="path7"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
          inkscape:path-effect="#path-effect8"
@@ -388,7 +388,7 @@
          inkscape:transform-center-y="0.7028832" />
       <path
          id="path8"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-1.059879e-06"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -397,7 +397,7 @@
          transform="matrix(0,-1.0398682,1.0398161,0,7.557355,57.660844)"
          inkscape:transform-center-x="0.70288418" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect43"
          width="3.984313"
          height="3.9843123"
@@ -405,7 +405,7 @@
          y="35.258228"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect44"
          width="3.984313"
          height="3.9843123"
@@ -413,7 +413,7 @@
          y="35.258228"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect45"
          width="3.984313"
          height="3.9843123"
@@ -421,26 +421,26 @@
          y="35.258228"
          ry="0.74705851" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle45"
          cx="14.578959"
          cy="37.250385"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle46"
          cx="46.328938"
          cy="37.250385"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle47"
          cx="35.745602"
          cy="37.250385"
          r="1.992157" />
       <path
          id="path47"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-0.70288112"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -450,7 +450,7 @@
          inkscape:transform-center-x="-2.4806337e-06" />
       <path
          id="path48"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
          inkscape:path-effect="#path-effect52"
@@ -459,7 +459,7 @@
          inkscape:transform-center-x="-0.7028836" />
       <path
          id="path49"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="0.70288401"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -468,7 +468,7 @@
          transform="matrix(-1.0398682,0,0,-1.0398161,78.645643,81.313628)"
          inkscape:transform-center-x="1.379879e-06" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect54"
          width="3.984313"
          height="3.9843123"
@@ -476,7 +476,7 @@
          y="48.487392"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect55"
          width="3.984313"
          height="3.9843123"
@@ -484,7 +484,7 @@
          y="48.487392"
          ry="0.74705851" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect56"
          width="3.984313"
          height="3.9843123"
@@ -492,26 +492,26 @@
          y="35.258228"
          ry="0.74705851" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle56"
          cx="19.870602"
          cy="43.864971"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle57"
          cx="41.03727"
          cy="43.864971"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle58"
          cx="56.91227"
          cy="43.864971"
          r="1.992157" />
       <path
          id="path59"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
          inkscape:path-effect="#path-effect63"
@@ -520,7 +520,7 @@
          inkscape:transform-center-y="0.70288322" />
       <path
          id="path60"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-0.70288366"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -529,7 +529,7 @@
          transform="matrix(1.0398682,0,0,1.0398161,24.595558,-0.19827742)"
          inkscape:transform-center-x="-1.2961167e-06" />
       <rect
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="rect67"
          width="3.984313"
          height="3.9843123"
@@ -537,26 +537,26 @@
          y="48.487392"
          ry="0.74705851" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle67"
          cx="30.453938"
          cy="50.479561"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle68"
          cx="46.328938"
          cy="43.864971"
          r="1.992157" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          id="circle69"
          cx="35.745602"
          cy="50.479561"
          r="1.992157" />
       <path
          id="path69"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-0.70288112"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -566,7 +566,7 @@
          inkscape:transform-center-x="-2.4806337e-06" />
       <path
          id="path70"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-0.70288366"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -575,7 +575,7 @@
          transform="matrix(1.0398682,0,0,1.0398161,19.303892,6.4163059)" />
       <path
          id="path71"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38166851;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="-0.70288366"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -585,7 +585,7 @@
          inkscape:transform-center-x="-1.2961167e-06" />
       <path
          id="path6"
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.38167005;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers;stroke-opacity:1;stroke-dasharray:none"
          inkscape:transform-center-y="2.5093201e-06"
          d="m 27.877921,44.3798 h -3.616402 a 0.2763099,0.2763099 45.035726 0 1 -0.27631,-0.276654 l 0.0045,-3.616403 a 0.11469515,0.11469515 157.5536 0 1 0.195847,-0.08091 l 3.773508,3.778219 a 0.11469524,0.11469524 112.51787 0 1 -0.08115,0.195746 z"
          sodipodi:nodetypes="cccc"
@@ -596,12 +596,12 @@
     </g>
     <g
        id="g3"
-       style="display:inline;fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-dasharray:none;stroke-opacity:1"
+       style="display:inline;fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-dasharray:none;stroke-opacity:1"
        transform="matrix(0.97715864,0,0,1,0.23728733,-0.0578776)">
       <g
          id="rect2">
         <path
-           style="color:#000000;fill:#3caa87;stroke:none;stroke-linecap:round;stroke-linejoin:round;-inkscape-stroke:none;paint-order:stroke fill markers"
+           style="color:#000000;fill:#cfcfcf;stroke:none;stroke-linecap:round;stroke-linejoin:round;-inkscape-stroke:none;paint-order:stroke fill markers"
            d="m 9.986617,76.791152 c 0.217405,0.367955 0.718682,0.926497 1.246652,1.224358 l 49.935105,-0.0012 c 0.340174,-0.133586 1.182303,-0.966245 1.252776,-1.223248 z m 1.562732,0.396348 h 49.252302 v 0.414062 H 11.549349 Z"
            id="path9"
            sodipodi:nodetypes="cccccccccc" />
@@ -612,7 +612,7 @@
            sodipodi:nodetypes="ccccc" />
       </g>
       <rect
-         style="fill:#41bea0;fill-opacity:1;fill-rule:evenodd;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:6.6;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+         style="fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:6.6;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
          id="rect16"
          width="10.583333"
          height="0.52916664"
@@ -621,81 +621,81 @@
     </g>
     <g
        id="g1"
-       style="display:inline;fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-opacity:1;stroke-width:0.396875;stroke-dasharray:none">
+       style="display:inline;fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-opacity:1;stroke-width:0.396875;stroke-dasharray:none">
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="path3"
          cx="26.081017"
          cy="46.857677"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle8"
          cx="16.556007"
          cy="56.382687"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle9"
          cx="19.73101"
          cy="53.207684"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle10"
          cx="22.906013"
          cy="50.032681"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle11"
          cx="13.381009"
          cy="59.55769"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle12"
          cx="10.206012"
          cy="62.732693"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle13"
          cx="13.381009"
          cy="65.907692"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle14"
          cx="16.556007"
          cy="69.082695"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle15"
          cx="19.73101"
          cy="72.257698"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle16"
          cx="22.906013"
          cy="75.432701"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle17"
          cx="23.006163"
          cy="43.682487"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle18"
          cx="31.372688"
          cy="41.566006"
          r="0.79374999" />
       <circle
-         style="fill:#41bea0;fill-opacity:1;stroke:#3caa87;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
          id="circle19"
          cx="26.081017"
          cy="38.92017"

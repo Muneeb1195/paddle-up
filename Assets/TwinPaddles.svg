@@ -5,7 +5,7 @@
    viewBox="0 0 52.916668 52.916668"
    version="1.1"
    xmlns="http://www.w3.org/2000/svg">
-  <g style="fill:#41bea0;fill-opacity:1;stroke:#3caa91;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1">
+  <g style="fill:#ffffff;fill-opacity:1;stroke:#cfcfcf;stroke-width:0.396875;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1">
     <!-- Top paddle (left) + right-pointing motion arrow -->
     <rect x="7.0" y="5.5" width="13.0" height="2.0" rx="1.0" />
     <path

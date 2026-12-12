@@ -12,11 +12,24 @@ class_name Games
 @onready var back: Button = $Panel/MarginContainer/VBox/Back
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var fade : Fader = Fade
+@onready var global : Globals = Global
+
+const ICON_COLOR_KEYS : Array[StringName] = [
+	&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color",
+	&"icon_focus_color", &"icon_hover_pressed_color",
+]
 
 func _ready() -> void:
 	ButtonTweenHelper.bind_subtree(self)
+	global.accent_color_changed.connect(_apply_icon_accent)
+	_apply_icon_accent(global._choose_color())
 	visibility_changed.connect(_refresh_save_badges)
 	_refresh_save_badges()
+
+func _apply_icon_accent(accent : Color) -> void:
+	for btn : Button in [pong, bb_classic, bb_modern, twin_paddles, ricochet]:
+		for key : StringName in ICON_COLOR_KEYS:
+			btn.add_theme_color_override(key, accent)
 
 func _refresh_save_badges() -> void:
 	if not visible:
