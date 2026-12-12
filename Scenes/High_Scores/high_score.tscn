@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://dbbso5uwwuxgj"]
+[gd_scene format=3 uid="uid://dbbso5uwwuxgj"]
 
-[ext_resource type="Script" path="res://Scripts/UI/high_score.gd" id="2_a5yck"]
+[ext_resource type="Script" uid="uid://wnmccmjwe2w2" path="res://Scripts/UI/high_score.gd" id="2_a5yck"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_xh28d"]
 
-[node name="HighScore" type="Control"]
+[node name="HighScore" type="Control" unique_id=1571129295]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_a5yck")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=491523389]
 custom_minimum_size = Vector2(820, 1080)
 layout_mode = 1
 anchors_preset = 8
@@ -27,7 +27,7 @@ offset_bottom = 540.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1410770085]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,66 +39,66 @@ theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 48
 
-[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=1877103688]
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="Title" type="Label" parent="Panel/MarginContainer/MainVBox"]
+[node name="Title" type="Label" parent="Panel/MarginContainer/MainVBox" unique_id=1572517139]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "High Scores"
 label_settings = ExtResource("3_xh28d")
 horizontal_alignment = 1
 
-[node name="TabRow" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+[node name="TabRow" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox" unique_id=2112130732]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Pong" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow"]
+[node name="Pong" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow" unique_id=1737472406]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Pong"
 
-[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow"]
+[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow" unique_id=712093714]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Twin"
 
-[node name="Ricochet" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow"]
+[node name="Ricochet" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow" unique_id=362006301]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Ricochet"
 
-[node name="TabRow2" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+[node name="TabRow2" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox" unique_id=30581261]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="BrickBreaker" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow2"]
+[node name="BrickBreaker" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow2" unique_id=823951506]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Brick"
 
-[node name="BallBreaker" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow2"]
+[node name="BallBreaker" type="Button" parent="Panel/MarginContainer/MainVBox/TabRow2" unique_id=2112661181]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "Ball"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox" unique_id=551182784]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 3
 
-[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox"]
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox" unique_id=702750436]
 custom_minimum_size = Vector2(240, 92)
 layout_mode = 2
 size_flags_horizontal = 4

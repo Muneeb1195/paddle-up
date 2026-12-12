@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://v7q3eg3uxo6y"]
+[gd_scene format=3 uid="uid://v7q3eg3uxo6y"]
 
-[ext_resource type="Script" path="res://Scripts/UI/difficulty_menu.gd" id="2_vh32r"]
+[ext_resource type="Script" uid="uid://dpi3x5vpxd8qd" path="res://Scripts/UI/difficulty_menu.gd" id="2_vh32r"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="7_eliej"]
 
-[node name="DifficultyMenu" type="Control"]
+[node name="DifficultyMenu" type="Control" unique_id=198923748]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_vh32r")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=780421781]
 custom_minimum_size = Vector2(780, 760)
 layout_mode = 1
 anchors_preset = 8
@@ -27,7 +27,7 @@ offset_bottom = 380.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1654547943]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,44 +39,44 @@ theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 48
 
-[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=679864649]
 layout_mode = 2
 theme_override_constants/separation = 28
 
-[node name="Title" type="Label" parent="Panel/MarginContainer/MainVBox"]
+[node name="Title" type="Label" parent="Panel/MarginContainer/MainVBox" unique_id=2037276584]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Pong"
 label_settings = ExtResource("7_eliej")
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Panel/MarginContainer/MainVBox"]
+[node name="Subtitle" type="Label" parent="Panel/MarginContainer/MainVBox" unique_id=334631919]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 38
 text = "First to 11 Wins!"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Panel/MarginContainer/MainVBox"]
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/MainVBox" unique_id=780172992]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Easy" type="Button" parent="Panel/MarginContainer/MainVBox"]
+[node name="Easy" type="Button" parent="Panel/MarginContainer/MainVBox" unique_id=1439095056]
 custom_minimum_size = Vector2(520, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 38
 text = "Easy"
 
-[node name="Medium" type="Button" parent="Panel/MarginContainer/MainVBox"]
+[node name="Medium" type="Button" parent="Panel/MarginContainer/MainVBox" unique_id=1157317017]
 custom_minimum_size = Vector2(520, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 38
 text = "Medium"
 
-[node name="Hard" type="Button" parent="Panel/MarginContainer/MainVBox"]
+[node name="Hard" type="Button" parent="Panel/MarginContainer/MainVBox" unique_id=2051759048]
 custom_minimum_size = Vector2(520, 96)
 layout_mode = 2
 size_flags_horizontal = 4

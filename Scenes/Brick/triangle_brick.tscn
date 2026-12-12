@@ -1,14 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://biv6c3x52rsy8"]
+[gd_scene format=3 uid="uid://biv6c3x52rsy8"]
 
 [ext_resource type="PackedScene" uid="uid://src4htxqtfrv" path="res://Scenes/Brick/brick.tscn" id="1_wknmd"]
 [ext_resource type="Texture2D" uid="uid://c73rmg2dw3r6u" path="res://Assets/Block/triangle.png" id="2_2yubi"]
 
-[node name="TriangleBrick" instance=ExtResource("1_wknmd")]
+[node name="TriangleBrick" unique_id=579781443 instance=ExtResource("1_wknmd")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=68338665]
 texture = ExtResource("2_2yubi")
 
-[node name="HitPoints" parent="." index="1"]
+[node name="HitPoints" parent="." index="1" unique_id=1491991563]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -22,5 +22,5 @@ text = "1"
 horizontal_alignment = 0
 vertical_alignment = 2
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="2"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="2" unique_id=1415418638]
 polygon = PackedVector2Array(-45, 45, -40, 47, 47, 47, 47, 42, -42, -47, -47, -47, -47, 40)

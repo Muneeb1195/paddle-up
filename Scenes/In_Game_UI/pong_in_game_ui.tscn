@@ -1,59 +1,55 @@
-[gd_scene load_steps=6 format=3 uid="uid://cl3u16x08u54o"]
+[gd_scene format=3 uid="uid://cl3u16x08u54o"]
 
 [ext_resource type="PackedScene" uid="uid://h4lhs12hvb3t" path="res://Scenes/In_Game_UI/in_game_ui.tscn" id="1_oojuc"]
-[ext_resource type="Script" path="res://Scripts/UI/pong_in_game_ui.gd" id="2_qqujx"]
+[ext_resource type="Script" uid="uid://b0jcicn4xkbvw" path="res://Scripts/UI/pong_in_game_ui.gd" id="2_qqujx"]
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="3_font"]
 [ext_resource type="PackedScene" uid="uid://v7q3eg3uxo6y" path="res://Scenes/Difficulty_Menu/difficulty_menu.tscn" id="4_hb3ih"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_countdown"]
 font = ExtResource("3_font")
 font_size = 196
-font_color = Color(1, 1, 1, 1)
 outline_size = 10
 outline_color = Color(0.227451, 0.227451, 0.227451, 1)
 shadow_size = 8
 shadow_color = Color(0.227451, 0.227451, 0.227451, 0.35)
 shadow_offset = Vector2(0, 5)
 
-[node name="PongInGameUI" instance=ExtResource("1_oojuc")]
-layer = 2
+[node name="PongInGameUI" unique_id=277395600 instance=ExtResource("1_oojuc")]
 script = ExtResource("2_qqujx")
 
-[node name="DifficultyMenu" parent="." index="1" instance=ExtResource("4_hb3ih")]
+[node name="DifficultyMenu" parent="." index="1" unique_id=1606095080 instance=ExtResource("4_hb3ih")]
 size_flags_horizontal = 4
 size_flags_vertical = 8
 
-[node name="MarginContainer" parent="." index="2"]
+[node name="MarginContainer" parent="." index="2" unique_id=170198817]
 visible = false
 
-[node name="Pause" parent="MarginContainer/VBox" index="0"]
+[node name="Pause" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="0" unique_id=492225768]
 size_flags_horizontal = 2
 
-[node name="CpuPoints" type="Label" parent="MarginContainer/VBox" index="1"]
+[node name="CpuPoints" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="1" unique_id=147895021]
 layout_mode = 2
 size_flags_horizontal = 6
 text = "CPU: 0"
 
-[node name="RallyLabel" type="Label" parent="MarginContainer/VBox" index="2"]
+[node name="RallyLabel" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="2" unique_id=777117898]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 40
-text = ""
 horizontal_alignment = 1
 
-[node name="SpeedLabel" type="Label" parent="MarginContainer/VBox" index="3"]
+[node name="SpeedLabel" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="3" unique_id=247277653]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 40
-text = ""
 horizontal_alignment = 1
 
-[node name="PlayerPoints" type="Label" parent="MarginContainer/VBox" index="4"]
+[node name="PlayerPoints" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="4" unique_id=1625013076]
 layout_mode = 2
 size_flags_horizontal = 10
 text = "You: 0"
 
-[node name="CountdownLabel" type="Label" parent="." index="3"]
+[node name="CountdownLabel" type="Label" parent="." index="3" unique_id=611741315]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -66,7 +62,6 @@ offset_right = 250.0
 offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
-text = ""
 label_settings = SubResource("LabelSettings_countdown")
 horizontal_alignment = 1
 vertical_alignment = 1

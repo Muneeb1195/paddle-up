@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://d16rwi72f2uay"]
+[gd_scene format=3 uid="uid://d16rwi72f2uay"]
 
 [ext_resource type="PackedScene" uid="uid://src4htxqtfrv" path="res://Scenes/Brick/brick.tscn" id="1_nsxcg"]
 [ext_resource type="Texture2D" uid="uid://ca8bohjsy4gjp" path="res://Assets/Block/circle.png" id="2_8vtjy"]
@@ -6,10 +6,10 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_b5rkg"]
 radius = 48.0
 
-[node name="CircleBrick" instance=ExtResource("1_nsxcg")]
+[node name="CircleBrick" unique_id=1015584745 instance=ExtResource("1_nsxcg")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=68338665]
 texture = ExtResource("2_8vtjy")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." index="2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." index="2" unique_id=1422435768]
 shape = SubResource("CircleShape2D_b5rkg")

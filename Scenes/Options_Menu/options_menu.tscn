@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://ddoae0mori3pk"]
+[gd_scene format=3 uid="uid://ddoae0mori3pk"]
 
 [ext_resource type="StyleBox" uid="uid://dt1n3kmbenfy0" path="res://Themes/Panel.tres" id="1_hm6qb"]
 [ext_resource type="StyleBox" uid="uid://b87qtyrs1lmln" path="res://Themes/focus_button.tres" id="2_9a4fb"]
@@ -7,7 +7,7 @@
 [ext_resource type="StyleBox" uid="uid://vdewpxotoj85" path="res://Themes/pressed_button.tres" id="5_6d2f0"]
 [ext_resource type="StyleBox" uid="uid://7h1vh5u5djjd" path="res://Themes/normal_button.tres" id="6_3e9bb"]
 
-[node name="OptionsMenu" type="Control"]
+[node name="OptionsMenu" type="Control" unique_id=844457237]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=493048430]
 custom_minimum_size = Vector2(750, 750)
 layout_mode = 1
 anchors_preset = 8
@@ -31,7 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("1_hm6qb")
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1357873739]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,21 +45,21 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 40
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer" unique_id=1167531675]
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 40
 size_flags_vertical = 8
+theme_override_constants/separation = 40
+alignment = 1
 
-[node name="BackButton" type="Button" parent="Panel/MarginContainer/HBoxContainer"]
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/HBoxContainer" unique_id=2085093876]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_styles/focus = ExtResource("2_9a4fb")
-theme_override_styles/disabled = ExtResource("3_0f7ac")
-theme_override_styles/hover = ExtResource("4_8bb3c")
-theme_override_styles/pressed = ExtResource("5_6d2f0")
-theme_override_styles/normal = ExtResource("6_3e9bb")
 theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = ExtResource("6_3e9bb")
+theme_override_styles/pressed = ExtResource("5_6d2f0")
+theme_override_styles/hover = ExtResource("4_8bb3c")
+theme_override_styles/disabled = ExtResource("3_0f7ac")
+theme_override_styles/focus = ExtResource("2_9a4fb")
 text = "Back"

@@ -1,18 +1,17 @@
-[gd_scene load_steps=2 format=3 uid="uid://dciq7yq10up3e"]
+[gd_scene format=3 uid="uid://dciq7yq10up3e"]
 
 [ext_resource type="Script" uid="uid://dmovbxycnkk3n" path="res://Scripts/Entities/balls_bb.gd" id="1_o360r"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_probe"]
-radius = 10.0
 
 [node name="BallsBB" type="Node2D" unique_id=962879284]
 script = ExtResource("1_o360r")
 
-[node name="Probe" type="CharacterBody2D" parent="."]
+[node name="Probe" type="CharacterBody2D" parent="." unique_id=743270673]
 collision_layer = 0
 collision_mask = 145
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Probe"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Probe" unique_id=576534958]
 shape = SubResource("CircleShape2D_probe")
 
-[node name="BallMultiMesh" type="MultiMeshInstance2D" parent="."]
+[node name="BallMultiMesh" type="MultiMeshInstance2D" parent="." unique_id=1444136113]

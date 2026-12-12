@@ -1,15 +1,15 @@
-[gd_scene load_steps=2 format=3 uid="uid://src4htxqtfrv"]
+[gd_scene format=3 uid="uid://src4htxqtfrv"]
 
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="2_b7vyp"]
 
-[node name="Brick" type="StaticBody2D" groups=["Brick"]]
+[node name="Brick" type="StaticBody2D" unique_id=341946404 groups=["Brick"]]
 collision_layer = 16
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=68338665]
 scale = Vector2(0.24, 0.24)
 
-[node name="HitPoints" type="Label" parent="."]
+[node name="HitPoints" type="Label" parent="." unique_id=1491991563]
 custom_minimum_size = Vector2(72, 72)
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,8 +18,8 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 6
 size_flags_vertical = 6
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_b7vyp")
 theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" load_steps=7 format=3]
+[gd_resource type="TileSet" format=3 uid="uid://3cerxt03jhhm"]
 
 [ext_resource type="Texture2D" uid="uid://dn35eevruqemi" path="res://Assets/Border/corner.png" id="1_pk2ew"]
 [ext_resource type="Texture2D" uid="uid://c8nnyay78itsd" path="res://Assets/Border/end.png" id="2_oo581"]

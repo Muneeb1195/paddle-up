@@ -1,27 +1,26 @@
-[gd_scene load_steps=3 format=3 uid="uid://bksf1kg3mmq48"]
+[gd_scene format=3 uid="uid://bksf1kg3mmq48"]
 
 [ext_resource type="PackedScene" uid="uid://h4lhs12hvb3t" path="res://Scenes/In_Game_UI/in_game_ui.tscn" id="1_pr8hp"]
-[ext_resource type="Script" path="res://Scripts/UI/bb_modern_in_game_ui.gd" id="2_o884x"]
+[ext_resource type="Script" uid="uid://c5xxy4kd8xcaf" path="res://Scripts/UI/bb_modern_in_game_ui.gd" id="2_o884x"]
 
-[node name="BBModernInGameUI" instance=ExtResource("1_pr8hp")]
+[node name="BBModernInGameUI" unique_id=1891576266 instance=ExtResource("1_pr8hp")]
 script = ExtResource("2_o884x")
 
 [node name="Pause" parent="MarginContainer/VBox" index="0"]
 size_flags_horizontal = 2
-size_flags_vertical = 4
 
-[node name="Level" type="Label" parent="MarginContainer/VBox" index="1"]
+[node name="Level" type="Label" parent="MarginContainer/VBox" index="1" unique_id=1495092930]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 64
 text = "1"
 
-[node name="Time" type="Label" parent="MarginContainer/VBox" index="2"]
+[node name="Time" type="Label" parent="MarginContainer/VBox" index="2" unique_id=115675122]
 layout_mode = 2
 size_flags_horizontal = 10
 text = "00:00"
 
-[node name="RetrieveBalls" type="Button" parent="MarginContainer" index="1"]
+[node name="RetrieveBalls" type="Button" parent="MarginContainer" index="1" unique_id=130423158]
 visible = false
 custom_minimum_size = Vector2(256, 96)
 layout_mode = 2

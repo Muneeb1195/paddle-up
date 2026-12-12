@@ -1,4 +1,4 @@
-[gd_resource type="LabelSettings" load_steps=2 format=3 uid="uid://bky1vrgiypi5y"]
+[gd_resource type="LabelSettings" format=3 uid="uid://bky1vrgiypi5y"]
 
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="1_vm187"]
 
@@ -6,8 +6,6 @@
 font = ExtResource("1_vm187")
 font_size = 126
 font_color = Color(0.227451, 0.227451, 0.227451, 1)
-outline_size = 0
-outline_color = Color(1, 1, 1, 1)
-shadow_color = Color(0.227451, 0.227451, 0.227451, 0.35)
 shadow_size = 8
+shadow_color = Color(0.227451, 0.227451, 0.227451, 0.35)
 shadow_offset = Vector2(0, 5)

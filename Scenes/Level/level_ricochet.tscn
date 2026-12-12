@@ -1,19 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://d3xchla511kjs"]
 
-[ext_resource type="Script" path="res://Scripts/Levels/level_ricochet.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bpq8r2vih1x0" path="res://Scripts/Levels/level_ricochet.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://bphhy4p6jimgk" path="res://Scenes/Table/BB_Table/stage_bb.tscn" id="2_stage"]
 [ext_resource type="PackedScene" uid="uid://bqn7ahhjvjuwt" path="res://Scenes/Entities/Player/bb_mod_player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://Scenes/In_Game_UI/ricochet_in_game_ui.tscn" id="4_ui"]
+[ext_resource type="PackedScene" uid="uid://fnyvi1oahegp" path="res://Scenes/In_Game_UI/ricochet_in_game_ui.tscn" id="4_ui"]
 
-[node name="LevelRicochet" type="Node2D" groups=["LevelRicochet"]]
+[node name="LevelRicochet" type="Node2D" unique_id=1384018235 groups=["LevelRicochet"]]
 script = ExtResource("1_script")
 
-[node name="StageBB" parent="." instance=ExtResource("2_stage")]
+[node name="StageBB" parent="." unique_id=329015976 instance=ExtResource("2_stage")]
 position = Vector2(500, 1850)
 
-[node name="BBModPlayer" parent="." instance=ExtResource("3_player")]
+[node name="BBModPlayer" parent="." unique_id=1189337521 instance=ExtResource("3_player")]
 position = Vector2(500, 1950)
 
-[node name="ArenaObjects" type="Node2D" parent="."]
+[node name="ArenaObjects" type="Node2D" parent="." unique_id=1129762737]
 
-[node name="RicochetInGameUI" parent="." instance=ExtResource("4_ui")]
+[node name="RicochetInGameUI" parent="." unique_id=910802149 instance=ExtResource("4_ui")]

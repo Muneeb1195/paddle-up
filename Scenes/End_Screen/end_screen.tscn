@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://mvhn5wct85kb"]
 
-[ext_resource type="Script" path="res://Scripts/UI/end_screen.gd" id="3_6ooe2"]
+[ext_resource type="Script" uid="uid://ch6lsax6q37o3" path="res://Scripts/UI/end_screen.gd" id="3_6ooe2"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_nscil"]
 
-[node name="EndScreen" type="Control"]
+[node name="EndScreen" type="Control" unique_id=1100226554]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -13,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_6ooe2")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=1687975119]
 custom_minimum_size = Vector2(780, 920)
 layout_mode = 1
 anchors_preset = 8
@@ -28,7 +28,7 @@ offset_bottom = 460.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1687189633]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,11 +40,11 @@ theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 48
 
-[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="MainVBox" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=2016055991]
 layout_mode = 2
 theme_override_constants/separation = 36
 
-[node name="GameOver" type="Label" parent="Panel/MarginContainer/MainVBox"]
+[node name="GameOver" type="Label" parent="Panel/MarginContainer/MainVBox" unique_id=1928909941]
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Game Over"
@@ -52,7 +52,7 @@ label_settings = ExtResource("3_nscil")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LoseText" type="Label" parent="Panel/MarginContainer/MainVBox"]
+[node name="LoseText" type="Label" parent="Panel/MarginContainer/MainVBox" unique_id=1642633041]
 custom_minimum_size = Vector2(560, 100)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -61,24 +61,23 @@ text = "You Lost, Better Luck Next Time."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ScoreInputBox" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+[node name="ScoreInputBox" type="VBoxContainer" parent="Panel/MarginContainer/MainVBox" unique_id=635575396]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
 theme_override_constants/separation = 24
 
-[node name="LineEdit" type="LineEdit" parent="Panel/MarginContainer/MainVBox/ScoreInputBox"]
+[node name="LineEdit" type="LineEdit" parent="Panel/MarginContainer/MainVBox/ScoreInputBox" unique_id=1408008269]
 custom_minimum_size = Vector2(520, 90)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/placeholder_color = Color(0.6, 0.65, 0.7, 1)
 placeholder_text = "Enter Name to Save Score"
 alignment = 1
 max_length = 16
 clear_button_enabled = true
 
-[node name="SaveButton" type="Button" parent="Panel/MarginContainer/MainVBox/ScoreInputBox"]
+[node name="SaveButton" type="Button" parent="Panel/MarginContainer/MainVBox/ScoreInputBox" unique_id=492393312]
 custom_minimum_size = Vector2(240, 80)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -86,25 +85,25 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 32
 text = "Save Score"
 
-[node name="Spacer" type="Control" parent="Panel/MarginContainer/MainVBox"]
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/MainVBox" unique_id=837564637]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/MainVBox" unique_id=977540082]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 80
 alignment = 1
 
-[node name="HomeButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer"]
+[node name="HomeButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer" unique_id=79322709]
 custom_minimum_size = Vector2(240, 100)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 36
 text = "Home"
 
-[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer"]
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/MainVBox/HBoxContainer" unique_id=343864401]
 custom_minimum_size = Vector2(240, 100)
 layout_mode = 2
 focus_mode = 0

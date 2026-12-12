@@ -1,14 +1,14 @@
-[gd_scene load_steps=8 format=3 uid="uid://b7s6ylqt5qfre"]
+[gd_scene format=3 uid="uid://b7s6ylqt5qfre"]
 
-[ext_resource type="Script" path="res://Scripts/UI/games.gd" id="1_6hn7j"]
+[ext_resource type="Script" uid="uid://bv4absi7fdu8m" path="res://Scripts/UI/games.gd" id="1_6hn7j"]
 [ext_resource type="LabelSettings" uid="uid://bky1vrgiypi5y" path="res://Themes/Heading.tres" id="3_heading"]
 [ext_resource type="Texture2D" uid="uid://dpeengpkfyh8i" path="res://Assets/Pong.svg" id="4_5eg3w"]
 [ext_resource type="Texture2D" uid="uid://b1w385e6kht6k" path="res://Assets/BrickBreaker.svg" id="5_2i1rm"]
 [ext_resource type="Texture2D" uid="uid://biym36mo7lro5" path="res://Assets/BallBreaker.svg" id="6_le8ig"]
-[ext_resource type="Texture2D" path="res://Assets/Ricochet.svg" id="7_rico_icon"]
-[ext_resource type="Texture2D" path="res://Assets/TwinPaddles.svg" id="8_twin_icon"]
+[ext_resource type="Texture2D" uid="uid://j884tpnbhe3e" path="res://Assets/Ricochet.svg" id="7_rico_icon"]
+[ext_resource type="Texture2D" uid="uid://cdj6mw46yh12k" path="res://Assets/TwinPaddles.svg" id="8_twin_icon"]
 
-[node name="Games" type="Control"]
+[node name="Games" type="Control" unique_id=295477613]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,7 +17,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_6hn7j")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Panel" type="Panel" parent="." unique_id=1414058733]
 custom_minimum_size = Vector2(820, 1260)
 layout_mode = 1
 anchors_preset = 8
@@ -32,7 +32,7 @@ offset_bottom = 630.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=507717921]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,17 +44,17 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 44
 theme_override_constants/margin_bottom = 40
 
-[node name="VBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="VBox" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=1093885767]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Panel/MarginContainer/VBox"]
+[node name="Title" type="Label" parent="Panel/MarginContainer/VBox" unique_id=1668720583]
 layout_mode = 2
 text = "Select Mode"
 label_settings = ExtResource("3_heading")
 horizontal_alignment = 1
 
-[node name="Pong" type="Button" parent="Panel/MarginContainer/VBox"]
+[node name="Pong" type="Button" parent="Panel/MarginContainer/VBox" unique_id=262805368]
 custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 size_flags_vertical = 3
@@ -65,7 +65,7 @@ icon = ExtResource("4_5eg3w")
 alignment = 0
 expand_icon = true
 
-[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/VBox"]
+[node name="TwinPaddles" type="Button" parent="Panel/MarginContainer/VBox" unique_id=1249201414]
 custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 size_flags_vertical = 3
@@ -76,7 +76,7 @@ icon = ExtResource("8_twin_icon")
 alignment = 0
 expand_icon = true
 
-[node name="Ricochet" type="Button" parent="Panel/MarginContainer/VBox"]
+[node name="Ricochet" type="Button" parent="Panel/MarginContainer/VBox" unique_id=1303987911]
 custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 size_flags_vertical = 3
@@ -87,12 +87,12 @@ icon = ExtResource("7_rico_icon")
 alignment = 0
 expand_icon = true
 
-[node name="BBClassicRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+[node name="BBClassicRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox" unique_id=832197359]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="BBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow"]
+[node name="BBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow" unique_id=1725586659]
 custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -103,19 +103,19 @@ icon = ExtResource("5_2i1rm")
 alignment = 0
 expand_icon = true
 
-[node name="NewBBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow"]
+[node name="NewBBClassic" type="Button" parent="Panel/MarginContainer/VBox/BBClassicRow" unique_id=638240393]
 visible = false
 custom_minimum_size = Vector2(120, 136)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "New"
 
-[node name="BBModernRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+[node name="BBModernRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox" unique_id=1524634785]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="BBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow"]
+[node name="BBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow" unique_id=399207265]
 custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -126,14 +126,14 @@ icon = ExtResource("6_le8ig")
 alignment = 0
 expand_icon = true
 
-[node name="NewBBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow"]
+[node name="NewBBModern" type="Button" parent="Panel/MarginContainer/VBox/BBModernRow" unique_id=111852810]
 visible = false
 custom_minimum_size = Vector2(120, 136)
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "New"
 
-[node name="Back" type="Button" parent="Panel/MarginContainer/VBox"]
+[node name="Back" type="Button" parent="Panel/MarginContainer/VBox" unique_id=559164887]
 custom_minimum_size = Vector2(240, 88)
 layout_mode = 2
 size_flags_horizontal = 4

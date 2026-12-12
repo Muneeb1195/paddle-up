@@ -46,6 +46,6 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 
-[node name="SettingsMenu" parent="Control/MarginContainer" instance=ExtResource("8_settings")]
+[node name="SettingsMenu" parent="Control/MarginContainer" unique_id=1842511708 instance=ExtResource("8_settings")]
 visible = false
 layout_mode = 2

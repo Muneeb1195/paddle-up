@@ -1,32 +1,31 @@
-[gd_scene load_steps=7 format=3 uid="uid://brvdqhlkt1pgr"]
+[gd_scene format=3 uid="uid://brvdqhlkt1pgr"]
 
-[ext_resource type="Script" path="res://Scripts/Levels/level_pong.gd" id="1_k0s1a"]
+[ext_resource type="Script" uid="uid://ds8s08sxog502" path="res://Scripts/Levels/level_pong.gd" id="1_k0s1a"]
 [ext_resource type="PackedScene" uid="uid://dm4n3fsx15hu3" path="res://Scenes/Table/Pong_Table/pong_table.tscn" id="1_rqe0a"]
 [ext_resource type="PackedScene" uid="uid://da3odklnlx07o" path="res://Scenes/Entities/Enemy/enemy.tscn" id="2_utpvu"]
 [ext_resource type="PackedScene" uid="uid://bcotyoobp0au1" path="res://Scenes/Entities/Player/player.tscn" id="3_5pb7h"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/Ball/ball_pong.tscn" id="4_vgrue"]
+[ext_resource type="PackedScene" uid="uid://c8f22l3tcgye2" path="res://Scenes/Entities/Ball/ball_pong.tscn" id="4_vgrue"]
 [ext_resource type="PackedScene" uid="uid://cl3u16x08u54o" path="res://Scenes/In_Game_UI/pong_in_game_ui.tscn" id="6_sc5kf"]
 
-[node name="LevelPong" type="Node2D" groups=["LevelPong"]]
+[node name="LevelPong" type="Node2D" unique_id=1353174691 groups=["LevelPong"]]
 script = ExtResource("1_k0s1a")
 difficulty = 1
 
-[node name="PongTable" parent="." instance=ExtResource("1_rqe0a")]
+[node name="PongTable" parent="." unique_id=172636357 instance=ExtResource("1_rqe0a")]
 position = Vector2(500, 1050)
 
-[node name="Enemy" parent="." instance=ExtResource("2_utpvu")]
+[node name="Enemy" parent="." unique_id=775046911 instance=ExtResource("2_utpvu")]
 position = Vector2(500, 250)
 collision_mask = 1
 deceleration = 20.0
 
-[node name="Player" parent="." instance=ExtResource("3_5pb7h")]
+[node name="Player" parent="." unique_id=190507784 instance=ExtResource("3_5pb7h")]
 position = Vector2(500, 1850)
 collision_mask = 0
-wall_position = Vector2(100, 900)
 speed = 3000.0
 
-[node name="Ball" parent="." instance=ExtResource("4_vgrue")]
+[node name="Ball" parent="." unique_id=173537058 instance=ExtResource("4_vgrue")]
 position = Vector2(500, 1050)
 collision_mask = 7
 
-[node name="PongInGameUI" parent="." instance=ExtResource("6_sc5kf")]
+[node name="PongInGameUI" parent="." unique_id=1289716170 instance=ExtResource("6_sc5kf")]

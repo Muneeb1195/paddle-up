@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://cio00rwrgj2ic"]
+[gd_scene format=3 uid="uid://cio00rwrgj2ic"]
 
-[ext_resource type="Script" path="res://Scripts/Core/entity.gd" id="1_duk76"]
+[ext_resource type="Script" uid="uid://clgmivpwqrlkr" path="res://Scripts/Core/entity.gd" id="1_duk76"]
 
-[node name="Entity" type="CharacterBody2D"]
+[node name="Entity" type="CharacterBody2D" unique_id=722062702]
 script = ExtResource("1_duk76")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1900950632]

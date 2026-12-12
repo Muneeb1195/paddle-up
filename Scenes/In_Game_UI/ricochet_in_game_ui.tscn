@@ -1,45 +1,44 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://fnyvi1oahegp"]
 
 [ext_resource type="PackedScene" uid="uid://h4lhs12hvb3t" path="res://Scenes/In_Game_UI/in_game_ui.tscn" id="1_base"]
-[ext_resource type="Script" path="res://Scripts/UI/ricochet_in_game_ui.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://cxiid8hq04t07" path="res://Scripts/UI/ricochet_in_game_ui.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://bjlutv6ocnr74" path="res://Assets/Ball/ball.png" id="3_ball"]
 [ext_resource type="FontFile" uid="uid://bpveyn7sb2aho" path="res://Assets/Fonts/AfacadFlux-VariableFont_slnt,wght.ttf" id="4_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_feedback"]
 font = ExtResource("4_font")
 font_size = 76
-font_color = Color(1, 1, 1, 1)
 outline_size = 8
 outline_color = Color(0.227451, 0.227451, 0.227451, 1)
 shadow_size = 6
 shadow_color = Color(0.227451, 0.227451, 0.227451, 0.35)
 shadow_offset = Vector2(0, 4)
 
-[node name="RicochetInGameUI" instance=ExtResource("1_base")]
+[node name="RicochetInGameUI" unique_id=1391727478 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 
-[node name="Pause" parent="MarginContainer/VBox" index="0"]
+[node name="Pause" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="0" unique_id=492225768]
 size_flags_horizontal = 2
 
-[node name="Score" type="Label" parent="MarginContainer/VBox" index="1"]
+[node name="Score" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="1" unique_id=1365112217]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 52
 text = "0"
 
-[node name="RoundLabel" type="Label" parent="MarginContainer/VBox" index="2"]
+[node name="RoundLabel" type="Label" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="2" unique_id=502739266]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_override_font_sizes/font_size = 36
 text = "Rd 1"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBox" index="3"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBox" parent_id_path=PackedInt32Array(834574425) index="3" unique_id=297510213]
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 4
 theme_override_constants/separation = 10
 
-[node name="BallIcon" type="TextureRect" parent="MarginContainer/VBox/HBoxContainer" index="0"]
+[node name="BallIcon" type="TextureRect" parent="MarginContainer/VBox/HBoxContainer" index="0" unique_id=769896335]
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -48,12 +47,12 @@ texture = ExtResource("3_ball")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Lives" type="Label" parent="MarginContainer/VBox/HBoxContainer" index="1"]
+[node name="Lives" type="Label" parent="MarginContainer/VBox/HBoxContainer" index="1" unique_id=662424820]
 layout_mode = 2
 size_flags_horizontal = 10
 text = "3"
 
-[node name="FeedbackLabel" type="Label" parent="." index="2"]
+[node name="FeedbackLabel" type="Label" parent="." index="2" unique_id=1915376716]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -66,7 +65,6 @@ offset_right = 300.0
 offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
-text = ""
 label_settings = SubResource("LabelSettings_feedback")
 horizontal_alignment = 1
 vertical_alignment = 1

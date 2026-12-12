@@ -1,20 +1,20 @@
-[gd_scene load_steps=6 format=3 uid="uid://b316kmqqqwgoq"]
+[gd_scene format=3 uid="uid://b316kmqqqwgoq"]
 
-[ext_resource type="Script" path="res://Scripts/Levels/level_bb.gd" id="1_56a36"]
+[ext_resource type="Script" uid="uid://d00rm2kxbh1bq" path="res://Scripts/Levels/level_bb.gd" id="1_56a36"]
 [ext_resource type="PackedScene" uid="uid://bphhy4p6jimgk" path="res://Scenes/Table/BB_Table/stage_bb.tscn" id="2_0jb7j"]
 [ext_resource type="PackedScene" uid="uid://duergr0m6f85v" path="res://Scenes/Brick/square_brick.tscn" id="3_dmiqi"]
 [ext_resource type="PackedScene" uid="uid://biv6c3x52rsy8" path="res://Scenes/Brick/triangle_brick.tscn" id="4_g7wfx"]
 [ext_resource type="PackedScene" uid="uid://d16rwi72f2uay" path="res://Scenes/Brick/circle_brick.tscn" id="5_34vl2"]
-[ext_resource type="Script" path="res://Scripts/Core/brick_field.gd" id="6_bf"]
+[ext_resource type="Script" uid="uid://cck868742m05q" path="res://Scripts/Core/brick_field.gd" id="6_bf"]
 
-[node name="LevelBB" type="Node2D"]
+[node name="LevelBB" type="Node2D" unique_id=1037516766]
 script = ExtResource("1_56a36")
 square_brick = ExtResource("3_dmiqi")
 triangle_brick = ExtResource("4_g7wfx")
 circle_brick = ExtResource("5_34vl2")
 
-[node name="StageBB" parent="." instance=ExtResource("2_0jb7j")]
+[node name="StageBB" parent="." unique_id=1545399448 instance=ExtResource("2_0jb7j")]
 position = Vector2(500, 1850)
 
-[node name="Blocks" type="Node2D" parent="."]
+[node name="Blocks" type="Node2D" parent="." unique_id=427127292]
 script = ExtResource("6_bf")

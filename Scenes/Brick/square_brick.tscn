@@ -1,12 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://duergr0m6f85v"]
+[gd_scene format=3 uid="uid://duergr0m6f85v"]
 
 [ext_resource type="PackedScene" uid="uid://src4htxqtfrv" path="res://Scenes/Brick/brick.tscn" id="1_fw2cu"]
 [ext_resource type="Texture2D" uid="uid://cocb8wdi1y0sc" path="res://Assets/Block/squircle.png" id="2_cm1pi"]
 
-[node name="SquareBrick" instance=ExtResource("1_fw2cu")]
+[node name="SquareBrick" unique_id=1330418811 instance=ExtResource("1_fw2cu")]
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=68338665]
 texture = ExtResource("2_cm1pi")
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="2"]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="2" unique_id=555039150]
 polygon = PackedVector2Array(-43, 43, -35, 47, 35, 47, 43, 43, 47, 35, 47, -35, 43, -43, 35, -47, -35, -47, -43, -43, -47, -35, -47, 35)
