@@ -11,26 +11,27 @@ Bounce, aim, and shatter your way through five timeless and endless arcade modes
 
 ### Five Game Modes
 - **Pong:** Face off against an adaptive CPU opponent across Easy, Medium, and Hard difficulties. Build fast rallies, watch the ball speed climb, and race to 11 points.
-- **Twin Paddles:** Control mirrored top and bottom paddles at the same time, juggle an escalating multi-ball volley, hit `+5` bonus targets, and survive with 3 lives.
-- **Ricochet:** A one-shot bank-shot puzzle arcade mode—use angled triangle deflectors and walls to curve around blockers and clear red targets. Every bank bounce multiplies your score.
-- **Brick Breaker:** Aim your opening shot, keep the ball alive with your paddle, and clear descending rows of square, triangle, and circle bricks with adaptive pacing before they reach the bottom.
-- **Ball Breaker:** Drag to aim a growing volley of balls, bank shots off walls and corners with a precision bounce-prediction guide, and chain-shatter bricks as your ball count multiplies every level.
+- **Twin Paddles:** Control mirrored top and bottom paddles at the same time, juggle up to 5 balls (only lose a life when all balls are lost), hit `+5` bonus & `+1♥` life targets, and survive with 3 lives.
+- **Ricochet:** A one-shot bank-shot puzzle arcade mode with 4 puzzle archetypes—curve around blockers using angled deflectors and walls to clear targets, land Trick Shots, earn Clean Sweep bonuses, and recover lives on 3-round streaks.
+- **Brick Breaker:** Aim your opening shot, keep the ball alive with your paddle, recover lives every 5 levels, and clear descending rows of square, triangle, and circle bricks before they reach the bottom.
+- **Ball Breaker:** Drag to aim a growing volley of balls out of a dynamic vortex portal, bank shots with a precision trajectory guide, and trigger a smooth 1.5x speed-up after all balls launch.
 
 ### Key Features
+- **Daily Hub & Seeded Runs:** Complete 3 daily quests across modes, build your daily streak with Streak Freezes, play today's seeded Daily Run, and fill your monthly Gold/Silver/Bronze medal calendar.
+- **Coin Shop & Cosmetics:** Earn coins from matches, quests, medals, and level-ups to unlock 10 ball skins, 10 animated ball trails, 10 paddle styles, and 10 accent color themes.
+- **XP, Ranks & Mode Mastery:** Level up with celebratory rewards and earn Bronze, Silver, Gold, and Platinum mastery badges in every mode.
 - **Smooth Precision Aiming:** Real-time bounce trajectory preview with adaptive smoothing, jitter filtering, and finger lift-off drift protection helps you line up tight corner and bank shots.
-- **Crisp Full-Screen Visuals:** Edge-to-edge tiled background on all screen sizes, shatter-explosion brick effects, subtle danger-edge warnings, and 5 customizable accent colors (Teal, Cyan, Emerald, Charcoal, Crimson).
-- **Auto-Pause, Auto-Save & Resume:** Automatically pauses and saves your Brick Breaker or Ball Breaker run when switching apps so you can pick up right where you left off.
-- **Local High Scores:** Track your top 5 runs in all five game modes.
-- **Customizable Feedback:** Toggle sound effects and haptic vibration anytime from Settings or the Pause menu.
+- **Warm Arcade Audio & Visuals:** 10 soft rotating ambient-arcade music tracks, warm click-free SFX, subtle drop shadows, shatter-explosion brick effects, and full-screen edge-to-edge visuals.
+- **Auto-Pause, Auto-Save & Resume:** Automatically pauses and saves your Brick Breaker or Ball Breaker turn state so you can pick up right where you left off.
 - **100% Offline & Private:** No ads, no accounts, no analytics, and no internet connection required.
 
 ## What's New (max 500 chars)
 ```text
-• Daily Hub: 3 daily quests, streaks with freezes, seeded Daily Run & monthly medal calendar
-• Coin Shop: Unlock 10 ball skins, 10 ball trails, 10 paddle styles & 10 accent themes
-• Progression: Player XP, Level-Up rewards, Mode Mastery badges & optional daily reminders
-• Audio Upgrade: 10 soft rotating arcade music tracks & warm, click-free SFX
-• Gameplay Polish: 1.5x Ball Breaker speed-up, dynamic portal, drop shadows & fair turn-start saves
+• Daily Hub: 3 live daily quests across all modes, streaks with freezes, seeded Daily Run & medal calendar
+• Coin Shop: 10 ball skins, 10 animated ball trails, 10 paddle styles & 10 accent themes
+• Smarter Modes: 4 Ricochet puzzle types, trick shots, life recovery & Twin Paddles +1♥ targets
+• Audio & Polish: 10 soft arcade music tracks, warm SFX, drop shadows & themed mode icons
+• Smoother Aim & Saves: Centered trajectory, 1.5x Ball Breaker speed-up & turn-start saves
 ```
 
 ## Store Metadata

@@ -39,6 +39,7 @@ var _wav_deny : AudioStreamWAV
 
 var _music_player : AudioStreamPlayer = null
 var _music_pb : AudioStreamGeneratorPlayback = null
+var _music_buf : PackedVector2Array = PackedVector2Array()
 var _music_phase : float = 0.0
 var _bass_phase : float = 0.0
 var _music_time : float = 0.0
@@ -101,19 +102,27 @@ func set_music_enabled(enabled : bool) -> void:
 		_music_player.stop()
 		_music_pb = null
 
+func _exit_tree() -> void:
+	_music_pb = null
+	if _music_player != null:
+		_music_player.stop()
+		_music_player.stream = null
+
 func _process(_delta : float) -> void:
 	if not _music_enabled or _music_pb == null:
 		return
 	var frames : int = _music_pb.get_frames_available()
 	if frames <= 0:
 		return
+	if _music_buf.size() != frames:
+		_music_buf.resize(frames)
 	var track : Dictionary = TRACKS[_track_idx]
 	var step_dur : float = float(track["step"])
 	var timbre : int = int(track["timbre"])
 	var bass_notes : Array = track["bass"] as Array
 	var mel_notes : Array = track["melody"] as Array
 	var dt : float = 1.0 / SAMPLE_RATE
-	for _i : int in frames:
+	for idx : int in frames:
 		_music_time += dt
 		if _music_time >= TRACK_DURATION_SEC + TRACK_GAP_SEC:
 			_music_time = 0.0
@@ -124,7 +133,7 @@ func _process(_delta : float) -> void:
 			bass_notes = track["bass"] as Array
 			mel_notes = track["melody"] as Array
 		if _music_time >= TRACK_DURATION_SEC:
-			_music_pb.push_frame(Vector2.ZERO)
+			_music_buf[idx] = Vector2.ZERO
 			continue
 		var step_time : float = fposmod(_music_time, step_dur)
 		var note_idx : int = int(_music_time / step_dur)
@@ -143,7 +152,8 @@ func _process(_delta : float) -> void:
 		var bass_wave : float = sin(TAU * _bass_phase) * 0.45
 		var fade_io : float = minf(1.0, _music_time / 2.0) * minf(1.0, (TRACK_DURATION_SEC - _music_time) / 2.0)
 		var sample : float = (mel_wave * mel_env * 0.18 + bass_wave * 0.14) * fade_io
-		_music_pb.push_frame(Vector2(sample, sample))
+		_music_buf[idx] = Vector2(sample, sample)
+	_music_pb.push_buffer(_music_buf)
 
 func _bake_wav(freqs : Array[float], note_dur : float, amp : float = 0.30) -> AudioStreamWAV:
 	var samples_per_note : int = int(SAMPLE_RATE * note_dur)

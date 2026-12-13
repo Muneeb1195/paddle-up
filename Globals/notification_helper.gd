@@ -11,7 +11,7 @@ static func _get_plugin() -> Object:
 
 static func request_permission() -> void:
 	if OS.get_name() == "Android":
-		OS.request_permissions()
+		OS.request_permission("android.permission.POST_NOTIFICATIONS")
 	var plugin : Object = _get_plugin()
 	if plugin != null and plugin.has_method("request_permission"):
 		plugin.call("request_permission")

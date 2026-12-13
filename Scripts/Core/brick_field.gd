@@ -32,7 +32,6 @@ var _danger_tween : Tween
 
 func _ready() -> void:
 	_origin = position
-	_prewarm_break_shader()
 	_setup_danger_vignette()
 
 func configure(brick_scenes : Array[PackedScene]) -> void:
@@ -239,17 +238,6 @@ func _apply_brick_color(sprite : Sprite2D, hp : int) -> void:
 	var base : Color = global._choose_color()
 	var darken : float = clampf((hp - 1) * 0.008, 0.0, 0.20)
 	sprite.modulate = base.darkened(darken)
-
-func _prewarm_break_shader() -> void:
-	var mat : ShaderMaterial = ShaderMaterial.new()
-	mat.shader = _BREAK_SHADER
-	mat.set_shader_parameter("progress", 0.0)
-	mat.set_shader_parameter("seed", 0.0)
-	var warmup : Sprite2D = Sprite2D.new()
-	warmup.texture = preload("res://Assets/Ball/ball.png")
-	warmup.material = mat
-	add_child(warmup)
-	warmup.queue_free()
 
 func _setup_danger_vignette() -> void:
 	_danger_layer = CanvasLayer.new()

@@ -345,6 +345,7 @@ func set_reminder_enabled(enabled : bool) -> void:
 	data["reminder_enabled"] = enabled
 	SaveManager.save_progression(data)
 	if enabled:
+		NotificationHelper.request_permission()
 		NotificationHelper.schedule_daily_reminder(int(data.get("reminder_hour", 19)), str(data.get("last_active_date", "")) == get_today_str())
 	else:
 		NotificationHelper.cancel_daily_reminder()
