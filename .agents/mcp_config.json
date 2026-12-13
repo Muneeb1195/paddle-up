@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "godot-docs": {
+      "serverUrl": "https://godot-docs-mcp.j2d.workers.dev/mcp"
+    },
+    "pixelorama": {
+      "command": "/home/muneeb/.bun/bin/bun",
+      "args": [
+        "/home/muneeb/Projects/pixelorama-mcp/dist/index.js"
+      ]
+    },
+    "inkscape": {
+      "command": "/home/muneeb/.local/bin/uvx",
+      "args": [
+        "--with",
+        "mcp<2",
+        "--from",
+        "git+https://github.com/jaags-dev/inkscape-mcp",
+        "inkscape-mcp"
+      ],
+      "env": {
+        "INKSCAPE_MCP_WORKSPACE": "/home/muneeb/Projects/paddle-up"
+      }
+    }
+  }
+}

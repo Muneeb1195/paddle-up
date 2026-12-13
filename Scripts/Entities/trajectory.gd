@@ -10,15 +10,15 @@ const MAX_SEGMENT_LEN : float = 1800.0
 const REFINE_LEN : float = 28.0
 const SAFE_MARGIN : float = 0.08
 const AIM_DEADZONE_RAD : float = 0.00314159 # ~0.18 deg
-const FINE_DELTA_RAD : float = 0.0349066 # 2.0 deg
+const FINE_DELTA_RAD : float = 0.0261799 # 1.5 deg
 const FAST_DELTA_RAD : float = 0.244346 # 14.0 deg
-const MIN_SMOOTH_RATE : float = 7.5
-const MAX_SMOOTH_RATE : float = 26.0
-const HISTORY_WINDOW_MS : int = 200
-const LIFTOFF_LOOKBACK_MS : int = 55
-const STEADY_LOOKBACK_MS : int = 140
-const STEADY_MAX_DRIFT_RAD : float = 0.020944 # 1.2 deg
-const LIFTOFF_SPIKE_MIN_RAD : float = 0.00610865 # 0.35 deg
+const MIN_SMOOTH_RATE : float = 6.0
+const MAX_SMOOTH_RATE : float = 28.0
+const HISTORY_WINDOW_MS : int = 300
+const LIFTOFF_LOOKBACK_MS : int = 90
+const STEADY_LOOKBACK_MS : int = 220
+const STEADY_MAX_DRIFT_RAD : float = 0.0436332 # 2.5 deg
+const LIFTOFF_SPIKE_MIN_RAD : float = 0.00436332 # 0.25 deg
 
 var max_bounces : int = 3
 
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var ball_half : Vector2 = Vector2(BALL_RADIUS, BALL_RADIUS)
+	var ball_half : Vector2 = img.get_size() * 0.5
 	for point : Vector2 in _cached_points:
 		draw_texture(img, (point - ball_half).round())
 
@@ -135,7 +135,7 @@ func get_forward_direction(now_ms : int = -1) -> Vector2:
 	if not _has_aim:
 		return Vector2.from_angle(_compute_raw_angle())
 	var t_now : int = now_ms if now_ms >= 0 else Time.get_ticks_msec()
-	if _angle_history_times.size() >= 3 and (t_now - _angle_history_times[0]) >= 120:
+	if _angle_history_times.size() >= 3 and (t_now - _angle_history_times[0]) >= 95:
 		var pre_angle : float = _sample_angle_at(t_now - LIFTOFF_LOOKBACK_MS)
 		var steady_angle : float = _sample_angle_at(t_now - STEADY_LOOKBACK_MS)
 		var was_steady : bool = absf(angle_difference(steady_angle, pre_angle)) < STEADY_MAX_DRIFT_RAD

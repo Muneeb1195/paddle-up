@@ -23,6 +23,7 @@ var ball_launched : bool :
 		set_physics_process(not value)
 var _is_losing : bool = false
 var _advancing_row : bool = false
+var _match_quest_reported : bool = false
 
 var _lives : int = 3
 var lives : int :
@@ -36,6 +37,7 @@ var lives : int :
 
 func _ready() -> void:
 	super._ready()
+	brick_field.brick_broken.connect(_on_brick_broken)
 	brick_field.hp_variance = 1
 	if global.daily_seed != 0:
 		brick_field.set_seed(global.daily_seed)
@@ -56,8 +58,16 @@ func _hp_for_level(lvl : int) -> int:
 	return 1 + int(float(lvl) / 3.0)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and not ball_launched and not _is_losing and lives > 0:
-		_save()
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		ProgressionManager.save_if_dirty()
+		if not ball_launched and not _is_losing and lives > 0:
+			_save()
+
+func _exit_tree() -> void:
+	ProgressionManager.save_if_dirty()
+
+func _on_brick_broken() -> void:
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_CLASSIC, {"bb_classic_bricks": 1}, false)
 
 func _physics_process(_delta: float) -> void:
 	if not ball_launched and is_instance_valid(ball):
@@ -143,6 +153,12 @@ func _on_ball_bb_classic_next_level() -> void:
 		await _trigger_lose()
 		return
 	level = next_level
+	var prog : Dictionary = {"bb_classic_level": level}
+	if not _match_quest_reported:
+		_match_quest_reported = true
+		prog["bb_classic_matches"] = 1
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_CLASSIC, prog, true)
+	ProgressionManager.save_if_dirty()
 	if is_instance_valid(ball):
 		ball.reset_hit_counter(_hits_for_level(level))
 	if level % 10 == 0:
@@ -158,12 +174,13 @@ func _trigger_lose() -> void:
 	trajectory_line.hide()
 	if is_instance_valid(ball):
 		ball.queue_free()
-	save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
+	if global.daily_seed == 0:
+		save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
 	await brick_field.explode_all_bricks()
 	ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_CLASSIC, {
-		"bb_classic_bricks": brick_field.bricks_broken_this_run,
+		"bricks_for_xp": brick_field.bricks_broken_this_run,
 		"bb_classic_level": level,
-		"bb_classic_matches": 1,
+		"bb_classic_matches": 0 if _match_quest_reported else 1,
 	})
 	bb_classic_in_game_ui._on_lose()
 

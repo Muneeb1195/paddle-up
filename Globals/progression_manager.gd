@@ -27,6 +27,7 @@ const MEDAL_RANK : Dictionary = {
 
 var data : Dictionary = {}
 var last_match_summary : Dictionary = {}
+var _dirty : bool = false
 
 func _ready() -> void:
 	_load_or_init()
@@ -107,16 +108,42 @@ func check_daily_rollover() -> void:
 	if changed:
 		SaveManager.save_progression(data)
 
-func record_match_end(mode : SaveManagerApi.GameKind, stats : Dictionary) -> Dictionary:
+func record_progress(mode : SaveManagerApi.GameKind, stats : Dictionary, save_now : bool = true) -> void:
 	check_daily_rollover()
-	var today : String = get_today_str()
-	var streak_changed : bool = _mark_active_today(today)
+	var q_res : Dictionary = _apply_quest_stats(mode, stats)
+	if not bool(q_res["updated"]):
+		return
+	_dirty = true
+	var q_xp : int = int(q_res["xp"])
+	var q_coins : int = int(q_res["coins"])
+	var completed : Array = q_res["completed"] as Array
+	if not completed.is_empty() or q_xp > 0 or q_coins > 0:
+		var streak_changed : bool = _mark_active_today(get_today_str())
+		var leveled_up : bool = _add_xp(q_xp)
+		if leveled_up:
+			q_coins += 30
+		data["coins"] = int(data["coins"]) + q_coins
+		_check_cosmetic_unlocks()
+		save_now = true
+		coins_changed.emit(int(data["coins"]))
+		if streak_changed:
+			streak_updated.emit(int(data["current_streak"]), int(data["best_streak"]))
+		xp_gained.emit(q_xp, leveled_up)
+	if save_now:
+		SaveManager.save_progression(data)
+		_dirty = false
 
-	var xp_earned : int = _compute_base_xp(mode, stats)
-	var coins_earned : int = _compute_base_coins(mode, stats)
-	var completed_quests : Array[Dictionary] = []
+func save_if_dirty() -> void:
+	if _dirty:
+		SaveManager.save_progression(data)
+		_dirty = false
+
+func _apply_quest_stats(mode : SaveManagerApi.GameKind, stats : Dictionary) -> Dictionary:
 	var quests : Array = data["daily_quests"] as Array
 	var any_quest_updated : bool = false
+	var completed_quests : Array[Dictionary] = []
+	var xp_earned : int = 0
+	var coins_earned : int = 0
 
 	for q_var : Variant in quests:
 		var q : Dictionary = q_var as Dictionary
@@ -152,6 +179,25 @@ func record_match_end(mode : SaveManagerApi.GameKind, stats : Dictionary) -> Dic
 		coins_earned += 40
 		daily_all_completed.emit()
 
+	return {
+		"updated": any_quest_updated,
+		"completed": completed_quests,
+		"xp": xp_earned,
+		"coins": coins_earned,
+	}
+
+func record_match_end(mode : SaveManagerApi.GameKind, stats : Dictionary) -> Dictionary:
+	check_daily_rollover()
+	var today : String = get_today_str()
+	var streak_changed : bool = _mark_active_today(today)
+
+	var xp_earned : int = _compute_base_xp(mode, stats)
+	var coins_earned : int = _compute_base_coins(mode, stats)
+	var q_res : Dictionary = _apply_quest_stats(mode, stats)
+	var completed_quests : Array[Dictionary] = q_res["completed"] as Array[Dictionary]
+	xp_earned += int(q_res["xp"])
+	coins_earned += int(q_res["coins"])
+
 	var medal : String = ""
 	if global.daily_seed != 0 and int(mode) == int(DailyQuests.get_daily_mode(global.daily_seed)):
 		medal = _evaluate_daily_medal(mode, stats)
@@ -174,6 +220,7 @@ func record_match_end(mode : SaveManagerApi.GameKind, stats : Dictionary) -> Dic
 	data["coins"] = int(data["coins"]) + coins_earned
 	var unlocked_themes : Array[int] = _check_cosmetic_unlocks()
 	SaveManager.save_progression(data)
+	_dirty = false
 	coins_changed.emit(int(data["coins"]))
 	if bool(data.get("reminder_enabled", false)):
 		NotificationHelper.schedule_daily_reminder(int(data.get("reminder_hour", 19)), true)
@@ -228,9 +275,9 @@ func _compute_base_xp(mode : SaveManagerApi.GameKind, stats : Dictionary) -> int
 		SaveManagerApi.GameKind.RICOCHET:
 			base += mini(30, int(float(stats.get("ricochet_score", 0)) / 5.0))
 		SaveManagerApi.GameKind.BB_CLASSIC:
-			base += mini(30, int(float(stats.get("bb_classic_bricks", 0)) / 2.0))
+			base += mini(30, int(float(stats.get("bricks_for_xp", stats.get("bb_classic_bricks", 0))) / 2.0))
 		SaveManagerApi.GameKind.BB_MODERN:
-			base += mini(30, int(float(stats.get("bb_modern_bricks", 0)) / 3.0))
+			base += mini(30, int(float(stats.get("bricks_for_xp", stats.get("bb_modern_bricks", 0))) / 3.0))
 	return base
 
 func _compute_base_coins(mode : SaveManagerApi.GameKind, stats : Dictionary) -> int:
@@ -243,9 +290,9 @@ func _compute_base_coins(mode : SaveManagerApi.GameKind, stats : Dictionary) -> 
 		SaveManagerApi.GameKind.RICOCHET:
 			coins += mini(6, int(float(stats.get("ricochet_score", 0)) / 25.0))
 		SaveManagerApi.GameKind.BB_CLASSIC:
-			coins += mini(6, int(float(stats.get("bb_classic_bricks", 0)) / 10.0))
+			coins += mini(6, int(float(stats.get("bricks_for_xp", stats.get("bb_classic_bricks", 0))) / 10.0))
 		SaveManagerApi.GameKind.BB_MODERN:
-			coins += mini(6, int(float(stats.get("bb_modern_bricks", 0)) / 15.0))
+			coins += mini(6, int(float(stats.get("bricks_for_xp", stats.get("bb_modern_bricks", 0))) / 15.0))
 	return coins
 
 func _evaluate_daily_medal(mode : SaveManagerApi.GameKind, stats : Dictionary) -> String:

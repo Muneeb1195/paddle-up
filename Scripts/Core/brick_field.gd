@@ -2,6 +2,8 @@ extends Node2D
 
 class_name BrickField
 
+signal brick_broken
+
 const _BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
 const _VIGNETTE_SHADER : Shader = preload("res://Assets/Shaders/danger_vignette.gdshader")
 
@@ -83,6 +85,7 @@ func damage_brick(block : StaticBody2D) -> void:
 	label.text = "%2d" % [hp_left]
 	if hp_left < 1:
 		bricks_broken_this_run += 1
+		brick_broken.emit()
 		audio_manager.play_brick_break()
 		var prev_tween : Tween = _hit_tweens.get(id)
 		if prev_tween != null and prev_tween.is_valid():

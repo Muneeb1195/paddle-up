@@ -86,9 +86,8 @@ func _setup_music() -> void:
 
 func set_sfx_enabled(enabled : bool) -> void:
 	_sfx_enabled = enabled
-	var db : float = -10.0 if enabled else -80.0
-	ball_spawn.volume_db = db
-	button_press.volume_db = db
+	ball_spawn.volume_db = -4.0 if enabled else -80.0
+	button_press.volume_db = 0.0 if enabled else -80.0
 
 func set_music_enabled(enabled : bool) -> void:
 	_music_enabled = enabled
@@ -192,18 +191,18 @@ func _bake_swoosh_wav() -> AudioStreamWAV:
 	return wav
 
 func _bake_tick_wav() -> AudioStreamWAV:
-	var total_samples : int = int(SAMPLE_RATE * 0.028)
+	var total_samples : int = int(SAMPLE_RATE * 0.042)
 	var data : PackedByteArray = PackedByteArray()
 	data.resize(total_samples * 2)
 	var attack_s : float = SAMPLE_RATE * 0.003
-	var release_s : float = SAMPLE_RATE * 0.004
+	var release_s : float = SAMPLE_RATE * 0.006
 	for i : int in total_samples:
 		var t : float = float(i) / float(total_samples)
 		var att : float = minf(1.0, float(i) / attack_s)
 		var rel : float = minf(1.0, float(total_samples - 1 - i) / release_s)
-		var dec : float = exp(-10.0 * t)
-		var tone : float = sin(TAU * 270.0 * float(i) / SAMPLE_RATE) * 0.75 + sin(TAU * 410.0 * float(i) / SAMPLE_RATE) * 0.25
-		var val : float = tone * att * rel * dec * 0.28
+		var dec : float = exp(-6.5 * t)
+		var tone : float = sin(TAU * 320.0 * float(i) / SAMPLE_RATE) * 0.70 + sin(TAU * 520.0 * float(i) / SAMPLE_RATE) * 0.30
+		var val : float = tone * att * rel * dec * 0.78
 		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32767, 32767))
 	var wav : AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS

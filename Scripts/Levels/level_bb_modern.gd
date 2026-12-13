@@ -30,12 +30,14 @@ var level_started : bool :
 		else:
 			_shoot()
 var _level_transitioning : bool = false
+var _match_quest_reported : bool = false
 var time : float = 0.0
 var _last_displayed_second : int = -1
 
 func _ready() -> void:
 	super._ready()
 	balls.all_balls_spawned.connect(_on_all_balls_spawned)
+	brick_field.brick_broken.connect(_on_brick_broken)
 	brick_field.lose_row_y = GameConfig.LOSE_ROW_Y_MODERN
 	if global.daily_seed != 0:
 		brick_field.set_seed(global.daily_seed)
@@ -47,8 +49,16 @@ func _ready() -> void:
 		_save()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and not level_started and not _level_transitioning and not brick_field.has_reached_lose_row():
-		_save()
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		ProgressionManager.save_if_dirty()
+		if not level_started and not _level_transitioning and not brick_field.has_reached_lose_row():
+			_save()
+
+func _exit_tree() -> void:
+	ProgressionManager.save_if_dirty()
+
+func _on_brick_broken() -> void:
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_MODERN, {"bb_modern_bricks": 1}, false)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -109,15 +119,21 @@ func _next_level() -> void:
 			save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
 		await brick_field.explode_all_bricks()
 		ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_MODERN, {
-			"bb_modern_bricks": brick_field.bricks_broken_this_run,
+			"bricks_for_xp": brick_field.bricks_broken_this_run,
 			"bb_modern_level": level,
-			"bb_modern_matches": 1,
+			"bb_modern_matches": 0 if _match_quest_reported else 1,
 		})
 		bb_modern_in_game_ui._on_lose()
 		_level_transitioning = false
 		return
 	num_of_balls += GameConfig.SCORE_INCREMENT
 	level += GameConfig.SCORE_INCREMENT
+	var prog : Dictionary = {"bb_modern_level": level}
+	if not _match_quest_reported:
+		_match_quest_reported = true
+		prog["bb_modern_matches"] = 1
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_MODERN, prog, true)
+	ProgressionManager.save_if_dirty()
 	_save()
 	set_process_input(true)
 	_level_transitioning = false
@@ -138,12 +154,15 @@ func _save_stats() -> Dictionary:
 		"level" : level,
 		"num_of_balls" : num_of_balls,
 		"brick_hp": brick_field.block_hp,
-		"paddle_pos_x" : bb_mod_player.paddle.global_position.x
+		"paddle_pos_x" : bb_mod_player.paddle.global_position.x,
+		"time" : time,
 	}
 
 func _load_stats(stats_dict : Dictionary) -> void:
 	num_of_balls = stats_dict["num_of_balls"]
 	level = stats_dict["level"]
+	time = float(stats_dict.get("time", 0.0))
+	_last_displayed_second = -1
 	bb_mod_player._move_paddle(stats_dict["paddle_pos_x"])
 
 

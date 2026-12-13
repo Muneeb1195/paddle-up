@@ -24,13 +24,12 @@ scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_apv6p")
 
 [node name="BallSpawner" type="Sprite2D" parent="Paddle" unique_id=187975674]
-position = Vector2(-6.96183e-05, -26)
+position = Vector2(0, -26)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("3_cikkb")
 
 [node name="Trajectory" parent="Paddle" unique_id=1736781254 instance=ExtResource("4_vogkt")]
-position = Vector2(0.000452519, -26)
-skew = -1.74046e-05
+position = Vector2(0, -26)
 
 [node name="Rail" type="Sprite2D" parent="." unique_id=396934892]
 scale = Vector2(5, 1)
