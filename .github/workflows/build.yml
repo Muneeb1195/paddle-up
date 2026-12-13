@@ -78,7 +78,7 @@ jobs:
 
   build:
     needs: bump-version
-    if: always() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped') && !startsWith(github.event.head_commit.message, 'chore(release):')
+    if: always() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped') && (startsWith(github.ref, 'refs/tags/') || !startsWith(github.event.head_commit.message, 'chore(release):'))
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.meta.outputs.VERSION }}
