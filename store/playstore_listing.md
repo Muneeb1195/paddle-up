@@ -25,7 +25,7 @@ Bounce, aim, and shatter your way through five timeless and endless arcade modes
 - **Auto-Pause, Auto-Save & Resume:** Automatically pauses and saves your Brick Breaker or Ball Breaker turn state so you can pick up right where you left off.
 - **100% Offline & Private:** No ads, no accounts, no analytics, and no internet connection required.
 
-## What's New (max 500 chars)
+## What's New (v1.9.0, max 500 chars)
 ```text
 • Daily Hub: 3 live daily quests across all modes, streaks with freezes, seeded Daily Run & medal calendar
 • Coin Shop: 10 ball skins, 10 animated ball trails, 10 paddle styles & 10 accent themes
