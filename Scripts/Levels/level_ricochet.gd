@@ -65,6 +65,8 @@ var _targets_left : int = 0
 var _ended : bool = false
 var _round_clearing : bool = false
 var _max_bounces : int = 0
+var _no_miss_streak : int = 0
+var _shots_this_round : int = 0
 var _rng : RandomNumberGenerator = null
 
 func _ready() -> void:
@@ -72,6 +74,19 @@ func _ready() -> void:
 		_rng = RandomNumberGenerator.new()
 		_rng.seed = global.daily_seed
 	_setup_round()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		ProgressionManager.save_if_dirty()
+
+func _exit_tree() -> void:
+	ProgressionManager.save_if_dirty()
+
+func _randf() -> float:
+	return _rng.randf() if _rng != null else randf()
+
+func _randi_range(a : int, b : int) -> int:
+	return _rng.randi_range(a, b) if _rng != null else randi_range(a, b)
 
 func _input(event: InputEvent) -> void:
 	if _ended or _shot_active or _round_clearing:
@@ -109,67 +124,128 @@ func _setup_round() -> void:
 	for child : Node in arena_objects.get_children():
 		child.queue_free()
 
+	_shots_this_round = 0
 	var num_targets : int = 1 if round_num <= 3 else (2 if round_num <= 7 else 3)
 	trajectory_line.max_bounces = 4 if num_targets >= 3 else 3
 	var occupied : Dictionary = {}
 	var reserved_lanes : Dictionary = {}
 	var target_cells : Array[Vector2i] = []
 	var helper_cells : Array[Vector2i] = []
-
 	_targets_left = 0
-	for _t : int in num_targets:
-		var t_cell : Vector2i = _pick_target_cell(occupied, target_cells)
-		occupied[t_cell] = true
-		target_cells.append(t_cell)
-		var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
-		target.position = _grid_to_world(t_cell)
-		target.add_to_group(&"RicochetTarget")
-		arena_objects.add_child(target)
-		target.reset_physics_interpolation()
-		var sprite : Sprite2D = target.get_child(0) as Sprite2D
-		var label : Label = target.get_child(1) as Label
-		sprite.modulate = Color(1.0, 0.25, 0.35)
-		label.hide()
-		_targets_left += 1
 
-	# Place a purposefully oriented helper TriangleBrick on the same row as each target
-	for t_cell : Vector2i in target_cells:
-		var left_space : int = t_cell.x - GRID_MIN_COL
-		var right_space : int = GRID_MAX_COL - t_cell.x
-		var go_left : bool = left_space > right_space if (left_space < 3 or right_space < 3) else ((_rng.randf() if _rng != null else randf()) < 0.5)
-		var offset : int = _rng.randi_range(3, 4) if _rng != null else randi_range(3, 4)
-		var h_col : int = clampi(t_cell.x - offset if go_left else t_cell.x + offset, GRID_MIN_COL, GRID_MAX_COL)
-		var h_cell : Vector2i = Vector2i(h_col, t_cell.y)
-		if h_cell == t_cell or occupied.has(h_cell) or not _is_row_lane_free(h_cell, t_cell, occupied):
-			continue
-		occupied[h_cell] = true
-		helper_cells.append(h_cell)
-		var min_c : int = mini(h_cell.x, t_cell.x)
-		var max_c : int = maxi(h_cell.x, t_cell.x)
-		for c : int in range(min_c + 1, max_c):
-			reserved_lanes[Vector2i(c, t_cell.y)] = true
-		# 90 deg hypotenuse faces bottom-right (upward shot -> RIGHT); 180 deg faces bottom-left (upward shot -> LEFT)
-		var rot_deg : int = 90 if h_col < t_cell.x else 180
-		_spawn_bumper(TRIANGLE_BUMPER_SCENE, h_cell, Color(0.25, 0.55, 0.65), rot_deg)
+	var archetype : int = 0 if round_num == 1 else (round_num - 1) % 4
+	var launcher_positions : Array[float] = [500.0, 260.0, 740.0]
+	var lx : float = 500.0 if round_num <= 2 else launcher_positions[_randi_range(0, launcher_positions.size() - 1)]
+	bb_mod_player._move_paddle(lx)
 
-	# Place a sightline blocker hindering direct shots at the primary target
-	if not target_cells.is_empty():
-		var t0 : Vector2i = target_cells[0]
-		var b_row : int = clampi(t0.y + (_rng.randi_range(2, 3) if _rng != null else randi_range(2, 3)), 3, GRID_MAX_ROW)
-		var frac : float = float(b_row - t0.y) / float(17 - t0.y)
-		var b_col : int = clampi(int(round(lerpf(float(t0.x), 5.0, frac))), GRID_MIN_COL, GRID_MAX_COL)
-		var b_cell : Vector2i = Vector2i(b_col, b_row)
-		if not occupied.has(b_cell) and not reserved_lanes.has(b_cell):
+	if archetype == 1 and num_targets >= 2:
+		# Deflector Chain: aligned targets on upper row with 2 angled triangle deflectors
+		var row : int = _randi_range(2, 4)
+		var go_right : bool = _randf() < 0.5
+		var start_c : int = 2 if go_right else 7
+		var step_c : int = 1 if go_right else -1
+		for t_i : int in num_targets:
+			var c : int = clampi(start_c + step_c * (t_i + 2), GRID_MIN_COL, GRID_MAX_COL)
+			var t_cell : Vector2i = Vector2i(c, row)
+			if not occupied.has(t_cell):
+				_place_target(t_cell, occupied, target_cells)
+		var d_cell : Vector2i = Vector2i(start_c, row)
+		if not occupied.has(d_cell):
+			occupied[d_cell] = true
+			helper_cells.append(d_cell)
+			_spawn_bumper(TRIANGLE_BUMPER_SCENE, d_cell, Color(0.25, 0.55, 0.65), 90 if go_right else 180)
+		var b_cell : Vector2i = Vector2i(clampi(start_c + step_c * 2, GRID_MIN_COL, GRID_MAX_COL), row + 3)
+		if not occupied.has(b_cell):
 			occupied[b_cell] = true
 			_spawn_bumper(SQUARE_BUMPER_SCENE, b_cell, Color(0.28, 0.32, 0.35), 0)
+	elif archetype == 2:
+		# Wall Bank Corridor: targets behind a horizontal shield wall with open outer-wall lane
+		var row : int = _randi_range(2, 3)
+		var bank_left : bool = _randf() < 0.5
+		for t_i : int in num_targets:
+			var c : int = clampi((3 + t_i) if bank_left else (6 - t_i), GRID_MIN_COL, GRID_MAX_COL)
+			var t_cell : Vector2i = Vector2i(c, row)
+			if not occupied.has(t_cell):
+				_place_target(t_cell, occupied, target_cells)
+		for s_i : int in range(2, 7):
+			var s_cell : Vector2i = Vector2i(s_i, row + 2)
+			if not occupied.has(s_cell):
+				occupied[s_cell] = true
+				_spawn_bumper(SQUARE_BUMPER_SCENE, s_cell, Color(0.28, 0.32, 0.35), 0)
+		var deflector_c : int = 1 if bank_left else 8
+		var d_cell : Vector2i = Vector2i(deflector_c, row)
+		if not occupied.has(d_cell):
+			occupied[d_cell] = true
+			_spawn_bumper(TRIANGLE_BUMPER_SCENE, d_cell, Color(0.25, 0.55, 0.65), 90 if bank_left else 180)
+	elif archetype == 3:
+		# Pinball Vault: targets inside a semi-enclosed pocket with angled entry
+		var center_c : int = _randi_range(3, 6)
+		var base_r : int = _randi_range(2, 4)
+		for t_i : int in num_targets:
+			var t_cell : Vector2i = Vector2i(clampi(center_c + (t_i - 1), GRID_MIN_COL, GRID_MAX_COL), base_r)
+			if not occupied.has(t_cell):
+				_place_target(t_cell, occupied, target_cells)
+		for dc : int in [-1, 0, 1]:
+			var shield : Vector2i = Vector2i(clampi(center_c + dc, GRID_MIN_COL, GRID_MAX_COL), base_r + 2)
+			if not occupied.has(shield):
+				occupied[shield] = true
+				_spawn_bumper(SQUARE_BUMPER_SCENE, shield, Color(0.28, 0.32, 0.35), 0)
+		var gate_c : int = clampi(center_c + (-2 if center_c >= 5 else 2), GRID_MIN_COL, GRID_MAX_COL)
+		var gate_cell : Vector2i = Vector2i(gate_c, base_r)
+		if not occupied.has(gate_cell):
+			occupied[gate_cell] = true
+			_spawn_bumper(TRIANGLE_BUMPER_SCENE, gate_cell, Color(0.25, 0.55, 0.65), 90 if gate_c < center_c else 180)
+	else:
+		# Corner Pocket (classic adaptive layout)
+		for _t : int in num_targets:
+			var t_cell : Vector2i = _pick_target_cell(occupied, target_cells)
+			_place_target(t_cell, occupied, target_cells)
+		for t_cell : Vector2i in target_cells:
+			var left_space : int = t_cell.x - GRID_MIN_COL
+			var right_space : int = GRID_MAX_COL - t_cell.x
+			var go_left : bool = left_space > right_space if (left_space < 3 or right_space < 3) else (_randf() < 0.5)
+			var offset : int = _randi_range(3, 4)
+			var h_col : int = clampi(t_cell.x - offset if go_left else t_cell.x + offset, GRID_MIN_COL, GRID_MAX_COL)
+			var h_cell : Vector2i = Vector2i(h_col, t_cell.y)
+			if h_cell == t_cell or occupied.has(h_cell) or not _is_row_lane_free(h_cell, t_cell, occupied):
+				continue
+			occupied[h_cell] = true
+			helper_cells.append(h_cell)
+			var min_c : int = mini(h_cell.x, t_cell.x)
+			var max_c : int = maxi(h_cell.x, t_cell.x)
+			for c : int in range(min_c + 1, max_c):
+				reserved_lanes[Vector2i(c, t_cell.y)] = true
+			var rot_deg : int = 90 if h_col < t_cell.x else 180
+			_spawn_bumper(TRIANGLE_BUMPER_SCENE, h_cell, Color(0.25, 0.55, 0.65), rot_deg)
+		if not target_cells.is_empty():
+			var t0 : Vector2i = target_cells[0]
+			var b_row : int = clampi(t0.y + _randi_range(2, 3), 3, GRID_MAX_ROW)
+			var frac : float = float(b_row - t0.y) / float(17 - t0.y)
+			var b_col : int = clampi(int(round(lerpf(float(t0.x), 5.0, frac))), GRID_MIN_COL, GRID_MAX_COL)
+			var b_cell : Vector2i = Vector2i(b_col, b_row)
+			if not occupied.has(b_cell) and not reserved_lanes.has(b_cell):
+				occupied[b_cell] = true
+				_spawn_bumper(SQUARE_BUMPER_SCENE, b_cell, Color(0.28, 0.32, 0.35), 0)
+		var extra_bumpers : int = mini(maxi(0, round_num - 2), 4)
+		for _b : int in extra_bumpers:
+			var e_cell : Vector2i = _pick_bumper_cell(occupied, reserved_lanes, helper_cells)
+			if e_cell != Vector2i(-1, -1):
+				occupied[e_cell] = true
+				_spawn_bumper(SQUARE_BUMPER_SCENE, e_cell, Color(0.28, 0.32, 0.35), 0)
 
-	# Add extra tactical obstacle bumpers on higher rounds without blocking helper lanes
-	var extra_bumpers : int = mini(maxi(0, round_num - 2), 4)
-	for _b : int in extra_bumpers:
-		var e_cell : Vector2i = _pick_bumper_cell(occupied, reserved_lanes, helper_cells)
-		if e_cell != Vector2i(-1, -1):
-			occupied[e_cell] = true
-			_spawn_bumper(SQUARE_BUMPER_SCENE, e_cell, Color(0.28, 0.32, 0.35), 0)
+func _place_target(t_cell : Vector2i, occupied : Dictionary, target_cells : Array[Vector2i]) -> void:
+	occupied[t_cell] = true
+	target_cells.append(t_cell)
+	var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
+	target.position = _grid_to_world(t_cell)
+	target.add_to_group(&"RicochetTarget")
+	arena_objects.add_child(target)
+	target.reset_physics_interpolation()
+	var sprite : Sprite2D = target.get_child(0) as Sprite2D
+	var label : Label = target.get_child(1) as Label
+	sprite.modulate = Color(1.0, 0.25, 0.35)
+	label.hide()
+	_targets_left += 1
 
 func _spawn_bumper(scene : PackedScene, cell : Vector2i, tint : Color, rot_deg : int) -> void:
 	var bumper : StaticBody2D = scene.instantiate() as StaticBody2D
@@ -239,6 +315,7 @@ func launch_shot(aim_dir : Vector2) -> void:
 	_shot_active = true
 	_shot_elapsed = 0.0
 	_bank_count = 0
+	_shots_this_round += 1
 
 	var ball : Ball = BALL_SCENE.instantiate() as Ball
 	ball.collision_mask = GameConfig.MASK_BALL
@@ -261,13 +338,20 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 	if collider.is_in_group(&"RicochetTarget"):
 		audio_manager.play_bonus()
 		var target : StaticBody2D = collider as StaticBody2D
+		_shot_elapsed = 0.0
 		_max_bounces = maxi(_max_bounces, _bank_count)
 		var mult : int = _bank_count + 1
 		var pts : int = 10 * mult
 		score += pts
 		_targets_left -= 1
 		_shatter_target(target)
-		if mult > 1:
+		ProgressionManager.record_progress(SaveManagerApi.GameKind.RICOCHET, {
+			"ricochet_score": _score,
+			"ricochet_max_bounces": _max_bounces,
+		}, false)
+		if _bank_count >= 3:
+			ui.show_feedback("TRICK SHOT! +%d" % pts, global._choose_color())
+		elif mult > 1:
 			ui.show_feedback("+%d (x%d!)" % [pts, mult], global._choose_color())
 		else:
 			ui.show_feedback("+%d" % pts, global._choose_color())
@@ -284,7 +368,21 @@ func _finish_round_clear() -> void:
 	if is_instance_valid(_active_ball):
 		_active_ball.queue_free()
 		_active_ball = null
-	ui.show_feedback("Clear!", global._choose_color())
+	var clear_msg : String = "Clear!"
+	if _shots_this_round == 1 and round_num >= 4:
+		score += 25
+		clear_msg = "CLEAN SWEEP! +25"
+	_no_miss_streak += 1
+	if _no_miss_streak >= 3 and _lives < 3:
+		_no_miss_streak = 0
+		lives = mini(3, _lives + 1)
+		audio_manager.play_level_up()
+		clear_msg = "+1 Life!"
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.RICOCHET, {
+		"ricochet_score": _score,
+		"ricochet_rounds": _round_num,
+	}, true)
+	ui.show_feedback(clear_msg, global._choose_color())
 	await get_tree().create_timer(0.55).timeout
 	if _ended:
 		return
@@ -294,6 +392,7 @@ func _finish_round_clear() -> void:
 
 func _finish_shot_miss() -> void:
 	_shot_active = false
+	_no_miss_streak = 0
 	if is_instance_valid(_active_ball):
 		_active_ball.queue_free()
 		_active_ball = null

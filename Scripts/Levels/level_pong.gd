@@ -25,7 +25,6 @@ var cpu_points : int:
 			ProgressionManager.record_match_end(SaveManagerApi.GameKind.PONG, {
 				"won": false,
 				"pong_wins": 0,
-				"pong_points": _player_points,
 				"pong_max_rally": _max_rally,
 				"difficulty": int(difficulty),
 			})
@@ -42,7 +41,6 @@ var player_points : int :
 			ProgressionManager.record_match_end(SaveManagerApi.GameKind.PONG, {
 				"won": true,
 				"pong_wins": 1,
-				"pong_points": _player_points,
 				"pong_max_rally": _max_rally,
 				"difficulty": int(difficulty),
 			})
@@ -65,6 +63,13 @@ func _ready() -> void:
 	pong_in_game_ui.difficulty_menu.hard.pressed.connect(_on_hard_pressed)
 	ball.pong_rally_hit.connect(_on_rally_hit)
 	ball.player_paddle_hit.connect(enemy.set_target_x)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		ProgressionManager.save_if_dirty()
+
+func _exit_tree() -> void:
+	ProgressionManager.save_if_dirty()
 
 func _on_easy_pressed() -> void:
 	difficulty = DIFFICULTY.Easy
@@ -129,6 +134,7 @@ func _start_countdown() -> void:
 func _on_rally_hit() -> void:
 	_rally_count += 1
 	_max_rally = maxi(_max_rally, _rally_count)
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.PONG, {"pong_max_rally": _max_rally}, false)
 	audio_manager.play_hit_pitch(_rally_count)
 	var speed_increase : int = maxi(_base_speed_mod - (_rally_count * 2), 15)
 	ball.speed += speed_increase
@@ -151,6 +157,7 @@ func _move_ball_back() -> void:
 
 func _increase_player_point() -> void:
 	_on_goal_scored(false)
+	ProgressionManager.record_progress(SaveManagerApi.GameKind.PONG, {"pong_points": 1}, false)
 	player_points += GameConfig.SCORE_INCREMENT
 	if _player_points < GameConfig.MAX_POINTS:
 		_move_ball_back()

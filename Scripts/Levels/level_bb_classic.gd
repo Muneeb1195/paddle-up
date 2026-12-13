@@ -6,6 +6,7 @@ class_name LevelBbClassic
 @onready var trajectory_line : Trajectory = $Player/Trajectory
 @onready var ball: BallBbClassic = $Ball
 @onready var bb_classic_in_game_ui: BBClassicInGameUi = $BBClassicInGameUI
+@onready var audio_manager : Audio = AudioManager
 
 var _level : int = 1
 var level : int :
@@ -161,8 +162,9 @@ func _on_ball_bb_classic_next_level() -> void:
 	ProgressionManager.save_if_dirty()
 	if is_instance_valid(ball):
 		ball.reset_hit_counter(_hits_for_level(level))
-	if level % 10 == 0:
+	if level % 5 == 0 and lives < 3:
 		lives += 1
+		audio_manager.play_bonus()
 	_save()
 	_advancing_row = false
 

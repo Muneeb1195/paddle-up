@@ -35,6 +35,8 @@ var score : int :
 		_score = value
 		if is_instance_valid(ui):
 			ui.score.text = "%d" % _score
+		if _score > 0:
+			ProgressionManager.record_progress(SaveManagerApi.GameKind.TWIN_PADDLES, {"twin_score": _score}, false)
 
 var _lives : int = 3
 var lives : int :
@@ -48,7 +50,6 @@ var lives : int :
 			_ended = true
 			ProgressionManager.record_match_end(SaveManagerApi.GameKind.TWIN_PADDLES, {
 				"twin_score": _score,
-				"twin_bonuses": _bonuses_collected,
 				"twin_matches": 1,
 			})
 			ui.show_end(_score)
@@ -60,7 +61,15 @@ var _target_timer : float = 0.0
 var _ended : bool = false
 var _countdown_active : bool = false
 var _bonuses_collected : int = 0
+var _targets_spawned : int = 0
 var _rng : RandomNumberGenerator = null
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		ProgressionManager.save_if_dirty()
+
+func _exit_tree() -> void:
+	ProgressionManager.save_if_dirty()
 
 func _ready() -> void:
 	if global.daily_seed != 0:
@@ -142,10 +151,10 @@ func _physics_process(delta: float) -> void:
 			_balls.remove_at(i)
 			ball.queue_free()
 			_update_balls_label()
-			lives -= 1
-			if _ended:
-				return
 			if _balls.is_empty():
+				lives -= 1
+				if _ended:
+					return
 				_ball_timer = BALL_SPAWN_INTERVAL - 0.8
 		i -= 1
 
@@ -167,16 +176,18 @@ func _spawn_ball() -> void:
 	_update_balls_label()
 
 func _spawn_target() -> void:
+	_targets_spawned += 1
 	var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
-	target.add_to_group(&"TwinTarget")
+	var is_life : bool = _lives < 3 and (_targets_spawned % 4 == 0)
+	target.add_to_group(&"TwinLifeTarget" if is_life else &"TwinTarget")
 	var pos : Vector2 = Vector2(_rng.randf_range(180.0, 820.0), _rng.randf_range(550.0, 1550.0)) if _rng != null else Vector2(randf_range(180.0, 820.0), randf_range(550.0, 1550.0))
 	target.position = pos
 	targets_container.add_child(target)
 	target.reset_physics_interpolation()
 	var sprite : Sprite2D = target.get_child(0) as Sprite2D
 	var label : Label = target.get_child(1) as Label
-	sprite.modulate = global._choose_color()
-	label.text = "+5"
+	sprite.modulate = Color("#10B981") if is_life else global._choose_color()
+	label.text = "+1♥" if is_life else "+5"
 	_targets.append(target)
 
 func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
@@ -205,7 +216,14 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		var target : StaticBody2D = collider as StaticBody2D
 		_targets.erase(target)
 		_bonuses_collected += 1
+		ProgressionManager.record_progress(SaveManagerApi.GameKind.TWIN_PADDLES, {"twin_bonuses": 1}, false)
 		score += 5
+		_shatter_target(target)
+	elif collider.is_in_group(&"TwinLifeTarget"):
+		audio_manager.play_level_up()
+		var target : StaticBody2D = collider as StaticBody2D
+		_targets.erase(target)
+		lives = mini(3, _lives + 1)
 		_shatter_target(target)
 
 func _shatter_target(target : StaticBody2D) -> void:

@@ -71,6 +71,9 @@ func _ready() -> void:
 	ProgressionManager.quest_completed.connect(_on_quest_completed)
 
 func _on_quest_completed(quest : Dictionary) -> void:
+	var am : Audio = get_node_or_null("/root/AudioManager") as Audio
+	if am != null:
+		am.play_bonus()
 	var layer : CanvasLayer = CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
