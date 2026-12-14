@@ -255,7 +255,7 @@ jobs:
 
   release:
     needs: build
-    if: needs.build.outputs.version != ''
+    if: always() && needs.build.result == 'success' && needs.build.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
       - name: Download release artifacts
