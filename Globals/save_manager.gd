@@ -36,6 +36,7 @@ var progression : Dictionary = {}
 var sfx_enabled : bool = true
 var music_enabled : bool = true
 var haptics_enabled : bool = true
+var amoled_mode : bool = false
 var color_index : int = 0
 
 func _ready() -> void:
@@ -68,6 +69,7 @@ func load_settings() -> void:
 		sfx_enabled = bool(cfg.get_value("settings", "sfx_enabled", true))
 		music_enabled = bool(cfg.get_value("settings", "music_enabled", true))
 		haptics_enabled = bool(cfg.get_value("settings", "haptics_enabled", true))
+		amoled_mode = bool(cfg.get_value("settings", "amoled_mode", false))
 		color_index = clampi(int(cfg.get_value("settings", "color_index", 0)), 0, 4)
 		return
 	if err != ERR_FILE_NOT_FOUND:
@@ -89,6 +91,7 @@ func save_settings() -> void:
 	cfg.set_value("settings", "sfx_enabled", sfx_enabled)
 	cfg.set_value("settings", "music_enabled", music_enabled)
 	cfg.set_value("settings", "haptics_enabled", haptics_enabled)
+	cfg.set_value("settings", "amoled_mode", amoled_mode)
 	cfg.set_value("settings", "color_index", color_index)
 	var cfg_path : String = _root_dir + SETTINGS_CFG_PATH
 	var dir_err : Error = DirAccess.make_dir_recursive_absolute(cfg_path.get_base_dir())

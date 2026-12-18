@@ -6,6 +6,8 @@ signal collided(collider : Node2D)
 
 const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshader")
 const TRAIL_MAX_POINTS : int = 26
+const PADDLE_HALF_WIDTH : float = 80.0
+const MAX_PADDLE_BOUNCE_DEG : float = 65.0
 
 var original_position : Vector2 = Vector2.ZERO
 var player : Player
@@ -106,11 +108,9 @@ func _move() -> void:
 
 func _bounce_off_paddle(paddle : Player) -> void:
 	_separate_from_paddle(paddle)
-	direction = direction.bounce(collision_info.get_normal()).normalized()
-	if direction.y > -0.35:
-		direction.y = -0.35
-		direction.x = sign(direction.x) * sqrt(maxf(0.0, 1.0 - direction.y * direction.y))
-		direction = direction.normalized()
+	var hit_offset : float = clampf((global_position.x - paddle.global_position.x) / PADDLE_HALF_WIDTH, -1.0, 1.0)
+	var bounce_angle : float = hit_offset * deg_to_rad(MAX_PADDLE_BOUNCE_DEG)
+	direction = Vector2(sin(bounce_angle), -cos(bounce_angle)).normalized()
 	velocity = direction * speed
 
 func _separate_from_paddle(paddle : Player) -> void:

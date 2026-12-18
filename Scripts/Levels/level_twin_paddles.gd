@@ -123,9 +123,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Mirrored paddle steering: finger steers bottom paddle, top paddle mirrors horizontally.
-	if Input.is_action_pressed(&"HoldnShoot"):
+	if Input.is_action_pressed(&"HoldnShoot") and get_global_mouse_position().y > 220.0:
 		var target_x : float = clampf(get_global_mouse_position().x, PADDLE_MIN_X, PADDLE_MAX_X)
-		bottom_paddle.global_position.x = lerpf(bottom_paddle.global_position.x, target_x, clampf(12.0 * delta, 0.0, 1.0))
+		bottom_paddle.global_position.x = lerpf(bottom_paddle.global_position.x, target_x, 1.0 - exp(-26.0 * delta))
 		top_paddle.global_position.x = 1000.0 - bottom_paddle.global_position.x
 
 	if _countdown_active:

@@ -27,6 +27,7 @@ var _base_speed : int = 900
 var speed_multiplier : float = 1.0
 
 var ball_positions : Array[Vector2] = []
+var ball_prev_positions : Array[Vector2] = []
 var ball_velocities : Array[Vector2] = []
 var ball_masks : Array[int] = []
 var ball_states : Array[BB_STATES] = []
@@ -102,7 +103,7 @@ func _setup_multimesh() -> void:
 	_ball_multi_mesh_node.multimesh = mm
 	_ball_multi_mesh_node.texture = preload("res://Assets/Ball/ball.png")
 	_multimesh = mm
-	if global.shadows_enabled:
+	if global.shadows_enabled and not SaveManager.amoled_mode:
 		var shadow_node : MultiMeshInstance2D = MultiMeshInstance2D.new()
 		shadow_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		shadow_node.position = Vector2(3.0, 5.0)
@@ -145,6 +146,8 @@ func _physics_process(delta: float) -> void:
 			bb_mod_player.set_portal_state(0)
 		return
 	_hit_this_tick = false
+	for k : int in _active_count:
+		ball_prev_positions[k] = ball_positions[k]
 	var steps : int = maxi(1, ceili(speed_multiplier))
 	var sub_delta : float = (delta * speed_multiplier) / float(steps)
 	for _s : int in steps:
@@ -267,8 +270,9 @@ func _update_multimesh() -> void:
 		_multimesh.instance_count = mini(MAX_POOL, maxi(_active_count, old_count * 2))
 		for i : int in range(old_count, _multimesh.instance_count):
 			_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+	var frac : float = Engine.get_physics_interpolation_fraction()
 	for i : int in _active_count:
-		_multimesh.set_instance_transform_2d(i, Transform2D(0, ball_positions[i]))
+		_multimesh.set_instance_transform_2d(i, Transform2D(0.0, ball_prev_positions[i].lerp(ball_positions[i], frac)))
 	_multimesh.visible_instance_count = _active_count
 	if _trail_multimesh != null:
 		var active_segs : int = 4 if _active_count < 100 else (2 if _active_count <= 250 else 1)
@@ -315,6 +319,7 @@ func _spawn_next_ball() -> void:
 	if idx == -1:
 		return
 	ball_positions[idx] = _spawn_pos
+	ball_prev_positions[idx] = _spawn_pos
 	var init_hist : PackedVector2Array = PackedVector2Array()
 	init_hist.resize(TRAIL_SEGMENTS)
 	init_hist.fill(_spawn_pos)
@@ -336,6 +341,7 @@ func _get_pooled_ball() -> int:
 		return -1
 	if _active_count >= ball_positions.size():
 		ball_positions.append(Vector2.ZERO)
+		ball_prev_positions.append(Vector2.ZERO)
 		ball_velocities.append(Vector2.ZERO)
 		ball_masks.append(GameConfig.MASK_ALL)
 		ball_states.append(BB_STATES.Move)
@@ -358,6 +364,7 @@ func _return_to_pool(idx: int) -> void:
 	_active_count -= 1
 	if idx < _active_count:
 		ball_positions[idx] = ball_positions[_active_count]
+		ball_prev_positions[idx] = ball_prev_positions[_active_count]
 		ball_velocities[idx] = ball_velocities[_active_count]
 		ball_masks[idx] = ball_masks[_active_count]
 		ball_states[idx] = ball_states[_active_count]

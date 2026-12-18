@@ -16,6 +16,7 @@ const PRIVACY_POLICY_URL : String = "https://muneeb1195.github.io/paddle-up/priv
 
 var _shadows_button : Button = null
 var _music_button : Button = null
+var _amoled_button : Button = null
 
 func _ready() -> void:
 	version_label.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
@@ -26,6 +27,12 @@ func _ready() -> void:
 	_music_button.pressed.connect(_on_music_button_pressed)
 	options.add_child(_music_button)
 	options.move_child(_music_button, sfx_button.get_index() + 1)
+	_amoled_button = Button.new()
+	_amoled_button.custom_minimum_size = Vector2(520, 88)
+	_amoled_button.add_theme_font_size_override("font_size", 36)
+	_amoled_button.pressed.connect(_on_amoled_button_pressed)
+	options.add_child(_amoled_button)
+	options.move_child(_amoled_button, color_button.get_index())
 	if OS.is_debug_build():
 		_shadows_button = Button.new()
 		_shadows_button.custom_minimum_size = Vector2(520, 88)
@@ -44,6 +51,8 @@ func _refresh_labels() -> void:
 	var unlocked : Array[int] = ProgressionManager.get_unlocked_themes()
 	color_button.text = "Accent Color: %s (%d/%d)" % [global.get_color_name(), unlocked.size(), Globals.COLOR_NAMES.size()]
 	reminder_button.text = "Daily Reminder: %s" % ("7:00 PM" if bool(ProgressionManager.data.get("reminder_enabled", false)) else "Off")
+	if _amoled_button != null:
+		_amoled_button.text = "Display: %s" % ("AMOLED" if save_manager.amoled_mode else "Light")
 	if _shadows_button != null:
 		_shadows_button.text = "Shadows (Debug): %s" % ("On" if global.shadows_enabled else "Off")
 
@@ -53,6 +62,10 @@ func _on_sfx_button_pressed() -> void:
 
 func _on_music_button_pressed() -> void:
 	global.set_music_enabled(not save_manager.music_enabled)
+	_refresh_labels()
+
+func _on_amoled_button_pressed() -> void:
+	global.set_amoled_mode(not save_manager.amoled_mode)
 	_refresh_labels()
 
 func _on_haptics_button_pressed() -> void:

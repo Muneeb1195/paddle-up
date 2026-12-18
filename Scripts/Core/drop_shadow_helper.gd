@@ -5,6 +5,9 @@ static func attach(sprite : Sprite2D, offset : Vector2 = Vector2(4.0, 6.0), alph
 		return null
 	var tree : SceneTree = sprite.get_tree()
 	if tree != null:
+		var sm : SaveManagerApi = tree.root.get_node_or_null("SaveManager") as SaveManagerApi
+		if sm != null and sm.amoled_mode:
+			return null
 		var g : Globals = tree.root.get_node_or_null("Global") as Globals
 		if g != null and not g.shadows_enabled:
 			return null

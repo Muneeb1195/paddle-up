@@ -22,6 +22,8 @@ var ball_launched : bool :
 	set(value):
 		_ball_launched = value
 		set_physics_process(not value)
+		if is_instance_valid(player):
+			player.full_touch_area = value
 var _is_losing : bool = false
 var _advancing_row : bool = false
 var _match_quest_reported : bool = false
@@ -38,6 +40,7 @@ var lives : int :
 
 func _ready() -> void:
 	super._ready()
+	player.full_touch_area = false
 	brick_field.brick_broken.connect(_on_brick_broken)
 	brick_field.hp_variance = 1
 	if global.daily_seed != 0:

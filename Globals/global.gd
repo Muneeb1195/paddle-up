@@ -3,6 +3,7 @@ extends Node
 class_name Globals
 
 signal accent_color_changed(new_color : Color)
+signal amoled_mode_changed(enabled : bool)
 
 const COLOR_NAMES : Array[String] = ["Teal", "Cyan", "Emerald", "Charcoal", "Crimson", "Amber", "Violet", "Coral", "Slate", "Rose"]
 const UNLOCKABLE_COLORS : Array[Color] = [Color("#F59E0B"), Color("#8B5CF6"), Color("#F97316"), Color("#475569"), Color("#EC4899")]
@@ -15,6 +16,10 @@ var _btn_hover_style : StyleBoxFlat = preload("res://Themes/hover_button.tres")
 var _btn_pressed_style : StyleBoxFlat = preload("res://Themes/pressed_button.tres")
 var _input_normal_style : StyleBoxFlat = preload("res://Themes/line_edit_normal.tres")
 var _input_focus_style : StyleBoxFlat = preload("res://Themes/line_edit_focus.tres")
+var _font_theme : Theme = preload("res://Themes/FontTheme.tres")
+var _heading_settings : LabelSettings = preload("res://Themes/Heading.tres")
+var _toast_queue : Array[String] = []
+var _toast_active : bool = false
 
 @export var color_a : Color
 @export var color_b : Color
@@ -59,6 +64,7 @@ const SCENE_COLLISIONS : Dictionary = {
 func _ready() -> void:
 	chosen_color = clampi(SaveManager.color_index, 0, COLOR_NAMES.size() - 1) as colors
 	_apply_theme_accent(_choose_color())
+	_apply_amoled_mode(SaveManager.amoled_mode)
 	var camera : Camera2D = Camera2D.new()
 	camera.name = "PlayfieldCamera"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -71,6 +77,16 @@ func _ready() -> void:
 	ProgressionManager.quest_completed.connect(_on_quest_completed)
 
 func _on_quest_completed(quest : Dictionary) -> void:
+	_toast_queue.append("Quest Complete: %s (+15 Coins)" % str(quest.get("title", "")))
+	if not _toast_active:
+		_show_next_toast()
+
+func _show_next_toast() -> void:
+	if _toast_queue.is_empty():
+		_toast_active = false
+		return
+	_toast_active = true
+	var msg : String = _toast_queue.pop_front()
 	var am : Audio = get_node_or_null("/root/AudioManager") as Audio
 	if am != null:
 		am.play_bonus()
@@ -78,25 +94,41 @@ func _on_quest_completed(quest : Dictionary) -> void:
 	layer.layer = 20
 	add_child(layer)
 
+	var vp : Viewport = get_viewport()
+	var vp_w : float = vp.get_visible_rect().size.x if vp != null else BASE_VIEWPORT_SIZE.x
+	var toast_w : float = minf(680.0, vp_w - 64.0)
+	var start_x : float = (vp_w - toast_w) * 0.5
+	var target_y : float = get_safe_top_inset(vp) + 150.0
+
 	var panel : Panel = Panel.new()
-	panel.custom_minimum_size = Vector2(680, 76)
-	panel.position = Vector2(160.0, -90.0)
+	panel.custom_minimum_size = Vector2(toast_w, 84)
+	panel.size = Vector2(toast_w, 84)
+	panel.position = Vector2(start_x, -110.0)
 	panel.add_theme_stylebox_override("panel", _panel_style)
 	layer.add_child(panel)
 
+	var margin : MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	panel.add_child(margin)
+
 	var lbl : Label = Label.new()
-	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.add_theme_font_size_override("font_size", 26)
-	lbl.text = "Quest Complete: %s (+15 Coins)" % str(quest.get("title", ""))
-	panel.add_child(lbl)
+	lbl.text = msg
+	margin.add_child(lbl)
 
 	var tween : Tween = create_tween()
-	tween.tween_property(panel, "position:y", 40.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(panel, "position:y", target_y, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tween.tween_interval(2.0)
-	tween.tween_property(panel, "position:y", -90.0, 0.22).set_ease(Tween.EASE_IN)
-	tween.tween_callback(layer.queue_free)
+	tween.tween_property(panel, "position:y", -110.0, 0.22).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		layer.queue_free()
+		_show_next_toast()
+	)
 
 func _prewarm_shaders() -> void:
 	var shaders : Array[Shader] = [
@@ -129,6 +161,43 @@ static func get_playfield_padding(viewport : Viewport) -> Vector2:
 		return Vector2.ZERO
 	var extra : Vector2 = (viewport.get_visible_rect().size - BASE_VIEWPORT_SIZE).max(Vector2.ZERO)
 	return extra * 0.5
+
+static func get_safe_top_inset(viewport : Viewport) -> float:
+	if viewport == null:
+		return 0.0
+	var win_size : Vector2i = DisplayServer.window_get_size()
+	if win_size.y <= 0:
+		return 0.0
+	var safe_rect : Rect2i = DisplayServer.get_display_safe_area()
+	var scale_y : float = viewport.get_visible_rect().size.y / float(win_size.y)
+	return maxf(float(safe_rect.position.y) * scale_y, 0.0)
+
+func set_amoled_mode(enabled : bool) -> void:
+	SaveManager.amoled_mode = enabled
+	SaveManager.save_settings()
+	_apply_amoled_mode(enabled)
+	amoled_mode_changed.emit(enabled)
+
+func _apply_amoled_mode(enabled : bool) -> void:
+	RenderingServer.set_default_clear_color(Color.BLACK if enabled else Color(0.996078, 0.996078, 0.996078, 1.0))
+	var panel_bg : Color = Color(0.035, 0.035, 0.045, 0.95) if enabled else Color(0.996078, 0.996078, 0.996078, 0.92)
+	var btn_bg : Color = Color(0.06, 0.06, 0.075, 0.96) if enabled else Color(0.996078, 0.996078, 0.996078, 0.95)
+	var hov_bg : Color = Color(0.10, 0.10, 0.12, 0.98) if enabled else Color(0.996078, 0.996078, 0.996078, 1.0)
+	var text_col : Color = Color(0.93, 0.94, 0.96, 1.0) if enabled else Color(0.227451, 0.227451, 0.227451, 1.0)
+
+	_panel_style.bg_color = panel_bg
+	_hud_panel_style.bg_color = panel_bg
+	_btn_normal_style.bg_color = btn_bg
+	_btn_hover_style.bg_color = hov_bg
+	_input_normal_style.bg_color = btn_bg
+	_input_focus_style.bg_color = hov_bg
+
+	_font_theme.set_color("font_color", "Label", text_col)
+	_font_theme.set_color("font_color", "Button", text_col)
+	_font_theme.set_color("font_hover_color", "Button", text_col)
+	_font_theme.set_color("font_color", "LineEdit", text_col)
+	_font_theme.set_color("font_placeholder_color", "LineEdit", Color(text_col, 0.6))
+	_heading_settings.font_color = text_col
 
 func set_color_index(idx : int) -> void:
 	chosen_color = clampi(idx, 0, COLOR_NAMES.size() - 1) as colors
