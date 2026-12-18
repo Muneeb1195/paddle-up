@@ -21,8 +21,13 @@ var _hps : Array[int] = []
 var _index_map : Dictionary = {}
 var _block_rotations : Array[int] = [0, 90, 180, 270]
 var _origin : Vector2 = Vector2.ZERO
+const OCC_COLS : int = 10
+const OCC_ROWS : int = 20
+
 var _shake_tween : Tween
-var _hit_tweens : Dictionary = {}
+var _dirty_bricks : Dictionary = {}
+var _pop_sprites : Dictionary = {}
+var _occ_grid : PackedByteArray = PackedByteArray()
 var _rng : RandomNumberGenerator = null
 var bricks_broken_this_run : int = 0
 var _danger_layer : CanvasLayer
@@ -32,7 +37,60 @@ var _danger_tween : Tween
 
 func _ready() -> void:
 	_origin = position
+	_occ_grid.resize(OCC_COLS * OCC_ROWS)
+	_occ_grid.fill(0)
 	_setup_danger_vignette()
+
+func _process(delta : float) -> void:
+	if not _dirty_bricks.is_empty():
+		for id_var : Variant in _dirty_bricks.keys():
+			var id : int = int(id_var)
+			if _index_map.has(id):
+				var idx : int = int(_index_map[id])
+				var block : StaticBody2D = _bricks[idx]
+				var hp_left : int = _hps[idx]
+				var label : Label = block.get_child(1) as Label
+				label.text = "%2d" % [hp_left]
+				var sprite : Sprite2D = block.get_child(0) as Sprite2D
+				_apply_brick_color(sprite, hp_left)
+		_dirty_bricks.clear()
+	if not _pop_sprites.is_empty():
+		var to_erase : Array[Sprite2D] = []
+		for sp_var : Variant in _pop_sprites.keys():
+			var sp : Sprite2D = sp_var as Sprite2D
+			if not is_instance_valid(sp):
+				to_erase.append(sp)
+				continue
+			var s : float = maxf(0.24, float(_pop_sprites[sp]) - 0.30 * delta)
+			sp.scale = Vector2(s, s)
+			if s <= 0.24:
+				to_erase.append(sp)
+			else:
+				_pop_sprites[sp] = s
+		for sp : Sprite2D in to_erase:
+			_pop_sprites.erase(sp)
+
+func rebuild_occupancy() -> void:
+	_occ_grid.fill(0)
+	for brick : StaticBody2D in _bricks:
+		if is_instance_valid(brick):
+			var c : int = clampi(int(floor(brick.position.x / 100.0)), 0, OCC_COLS - 1)
+			var r : int = clampi(int(floor(brick.position.y / 100.0)), 0, OCC_ROWS - 1)
+			_occ_grid[r * OCC_COLS + c] = 1
+
+func has_brick_near(pos : Vector2) -> bool:
+	var c0 : int = clampi(int(floor(pos.x / 100.0)), 0, OCC_COLS - 1)
+	var r0 : int = clampi(int(floor(pos.y / 100.0)), 0, OCC_ROWS - 1)
+	var r_min : int = maxi(0, r0 - 1)
+	var r_max : int = mini(OCC_ROWS - 1, r0 + 1)
+	var c_min : int = maxi(0, c0 - 1)
+	var c_max : int = mini(OCC_COLS - 1, c0 + 1)
+	for r : int in range(r_min, r_max + 1):
+		var row_off : int = r * OCC_COLS
+		for c : int in range(c_min, c_max + 1):
+			if _occ_grid[row_off + c] != 0:
+				return true
+	return false
 
 func configure(brick_scenes : Array[PackedScene]) -> void:
 	_brick_scenes = brick_scenes
@@ -50,6 +108,7 @@ func setup_initial_field() -> void:
 		_spawn_row_at(spawn_pos)
 		spawn_pos.y += GameConfig.GRID_SIZE
 	_update_danger_warning()
+	rebuild_occupancy()
 
 func advance_row(next_hp : int = -1) -> Tween:
 	var tween : Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_parallel(true)
@@ -71,6 +130,8 @@ func advance_row(next_hp : int = -1) -> Tween:
 		tween.tween_property(brick, "position:y", target_y, 0.15)
 		tween.tween_property(brick, "modulate:a", 1.0, 0.15)
 	tween.finished.connect(_update_danger_warning)
+	tween.finished.connect(rebuild_occupancy)
+	rebuild_occupancy()
 	return tween
 
 func damage_brick(block : StaticBody2D) -> void:
@@ -80,36 +141,29 @@ func damage_brick(block : StaticBody2D) -> void:
 	var idx : int = _index_map[id]
 	_hps[idx] -= 1
 	var hp_left : int = _hps[idx]
-	var label : Label = block.get_child(1)
-	label.text = "%2d" % [hp_left]
 	if hp_left < 1:
 		bricks_broken_this_run += 1
 		brick_broken.emit()
 		audio_manager.play_brick_break()
-		var prev_tween : Tween = _hit_tweens.get(id)
-		if prev_tween != null and prev_tween.is_valid():
-			prev_tween.kill()
-		_hit_tweens.erase(id)
+		_dirty_bricks.erase(id)
+		var sprite : Sprite2D = block.get_child(0) as Sprite2D
+		_pop_sprites.erase(sprite)
 		_bricks.remove_at(idx)
 		_hps.remove_at(idx)
 		_index_map.erase(id)
 		for i : int in range(idx, _bricks.size()):
 			_index_map[_bricks[i].get_instance_id()] = i
+		rebuild_occupancy()
 		_shake()
 		if _danger_vignette != null and _danger_vignette.visible and get_lowest_y() < lose_row_y - GameConfig.GRID_SIZE:
 			_update_danger_warning()
 		_play_break_effect.call_deferred(block)
 	else:
 		audio_manager.play_brick_hit()
-		var sprite : Sprite2D = block.get_child(0)
-		_apply_brick_color(sprite, hp_left)
-		var prev_tween : Tween = _hit_tweens.get(id)
-		if prev_tween != null and prev_tween.is_valid():
-			prev_tween.kill()
+		_dirty_bricks[id] = true
+		var sprite : Sprite2D = block.get_child(0) as Sprite2D
 		sprite.scale = Vector2(0.27, 0.27)
-		var hit_tween : Tween = create_tween()
-		hit_tween.tween_property(sprite, "scale", Vector2(0.24, 0.24), 0.1).set_ease(Tween.EASE_OUT)
-		_hit_tweens[id] = hit_tween
+		_pop_sprites[sprite] = 0.27
 
 func get_lowest_y() -> float:
 	var max_y : float = -INF
@@ -132,10 +186,9 @@ func explode_all_bricks() -> void:
 	_bricks.clear()
 	_hps.clear()
 	_index_map.clear()
-	for t : Tween in _hit_tweens.values():
-		if t != null and t.is_valid():
-			t.kill()
-	_hit_tweens.clear()
+	_dirty_bricks.clear()
+	_pop_sprites.clear()
+	rebuild_occupancy()
 	_shake()
 	for i : int in to_explode.size():
 		var brick : StaticBody2D = to_explode[i]
@@ -194,6 +247,7 @@ func deserialize(data : Variant, starting_hp : int = 1) -> void:
 		_apply_brick_color(sprite, hp_val)
 		DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.14)
 	_update_danger_warning()
+	rebuild_occupancy()
 
 func _spawn_row_at(start_pos : Vector2) -> void:
 	if _brick_scenes.is_empty():

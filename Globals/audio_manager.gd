@@ -3,6 +3,7 @@ extends Node
 class_name Audio
 
 const SAMPLE_RATE : float = 22050.0
+const MUSIC_SAMPLE_RATE : float = 11025.0
 const POOL_SIZE : int = 5
 const TRACK_DURATION_SEC : float = 120.0
 const TRACK_GAP_SEC : float = 10.0
@@ -76,7 +77,7 @@ func _ready() -> void:
 func _setup_music() -> void:
 	_music_player = AudioStreamPlayer.new()
 	var gen : AudioStreamGenerator = AudioStreamGenerator.new()
-	gen.mix_rate = SAMPLE_RATE
+	gen.mix_rate = MUSIC_SAMPLE_RATE
 	gen.buffer_length = 0.25
 	_music_player.stream = gen
 	_music_player.volume_db = -17.0
@@ -121,7 +122,7 @@ func _process(_delta : float) -> void:
 	var timbre : int = int(track["timbre"])
 	var bass_notes : Array = track["bass"] as Array
 	var mel_notes : Array = track["melody"] as Array
-	var dt : float = 1.0 / SAMPLE_RATE
+	var dt : float = 1.0 / MUSIC_SAMPLE_RATE
 	for idx : int in frames:
 		_music_time += dt
 		if _music_time >= TRACK_DURATION_SEC + TRACK_GAP_SEC:

@@ -54,6 +54,7 @@ var move_paddle : bool = false
 func _ready() -> void:
 	modulate = global._choose_color()
 	_probe = $Probe
+	_probe.collision_mask = GameConfig.MASK_ALL
 	_probe.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_ball_multi_mesh_node = $BallMultiMesh
 	_ball_multi_mesh_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -132,11 +133,18 @@ func _setup_trail_multimesh() -> void:
 	add_child(_trail_node)
 	move_child(_trail_node, 0)
 
+var _hit_this_tick : bool = false
+
+func _process(_delta: float) -> void:
+	if _active_count > 0:
+		_update_multimesh()
+
 func _physics_process(delta: float) -> void:
 	if _active_count == 0:
 		if _spawn_index >= _balls_to_spawn:
 			bb_mod_player.set_portal_state(0)
 		return
+	_hit_this_tick = false
 	var steps : int = maxi(1, ceili(speed_multiplier))
 	var sub_delta : float = (delta * speed_multiplier) / float(steps)
 	for _s : int in steps:
@@ -147,7 +155,8 @@ func _physics_process(delta: float) -> void:
 			elif ball_states[i] == BB_STATES.Stop:
 				_step_returning_ball(i, sub_delta)
 			i -= 1
-	_update_multimesh()
+	if _hit_this_tick:
+		global.vibrate(5, 0.1)
 	if move_paddle and got_pad_pos:
 		bb_mod_player._move_paddle(new_pad_x_pos)
 		move_paddle = false
@@ -165,16 +174,23 @@ func _update_portal_state() -> void:
 	bb_mod_player.set_portal_state(0)
 
 func _step_moving_ball(i : int, delta : float) -> void:
-	_probe.global_position = ball_positions[i]
-	_probe.collision_mask = ball_masks[i]
-	var remaining : Vector2 = ball_velocities[i] * delta
+	var cur_pos : Vector2 = ball_positions[i]
+	var step_vec : Vector2 = ball_velocities[i] * delta
+	var next_pos : Vector2 = cur_pos + step_vec
+	if cur_pos.x > 30.0 and cur_pos.x < 970.0 and cur_pos.y > 180.0 and cur_pos.y < 1900.0 \
+			and next_pos.x > 30.0 and next_pos.x < 970.0 and next_pos.y > 180.0 and next_pos.y < 1900.0 \
+			and not level.brick_field.has_brick_near(next_pos):
+		ball_positions[i] = next_pos
+		return
+	_probe.global_position = cur_pos
+	var remaining : Vector2 = step_vec
 	var hits : int = 0
 	while hits < 3:
 		var collision : KinematicCollision2D = _probe.move_and_collide(remaining)
 		if not collision:
 			break
 		hits += 1
-		global.vibrate(5, 0.1)
+		_hit_this_tick = true
 		var body : Node2D = collision.get_collider()
 		if body is BbModPlayer:
 			ball_states[i] = BB_STATES.Stop
@@ -255,7 +271,8 @@ func _update_multimesh() -> void:
 		_multimesh.set_instance_transform_2d(i, Transform2D(0, ball_positions[i]))
 	_multimesh.visible_instance_count = _active_count
 	if _trail_multimesh != null:
-		var needed : int = _active_count * TRAIL_SEGMENTS
+		var active_segs : int = 4 if _active_count < 100 else (2 if _active_count <= 250 else 1)
+		var needed : int = _active_count * active_segs
 		if needed > _trail_multimesh.instance_count:
 			var old_t : int = _trail_multimesh.instance_count
 			_trail_multimesh.instance_count = mini(MAX_POOL * TRAIL_SEGMENTS, maxi(needed, old_t * 2))
@@ -269,9 +286,9 @@ func _update_multimesh() -> void:
 			_trail_node.modulate = col
 		for i : int in _active_count:
 			var hist : PackedVector2Array = _trail_history[i]
-			for s : int in TRAIL_SEGMENTS:
+			for s : int in active_segs:
 				var sc : float = TRAIL_SCALES[s]
-				_trail_multimesh.set_instance_transform_2d(i * TRAIL_SEGMENTS + s, Transform2D(0.0, Vector2(sc, sc), 0.0, hist[s]))
+				_trail_multimesh.set_instance_transform_2d(i * active_segs + s, Transform2D(0.0, Vector2(sc, sc), 0.0, hist[s]))
 			if shift_history:
 				for s : int in range(TRAIL_SEGMENTS - 1, 0, -1):
 					hist[s] = hist[s - 1]
