@@ -2,7 +2,6 @@ extends Node2D
 
 class_name Trajectory
 
-@export var FORCE : float = 900
 const TRAJECTORY_MASK : int = GameConfig.MASK_ALL
 const BALL_RADIUS : float = GameConfig.BALL_DIAMETER * 0.5
 const STEP_SPACING : float = 56.0

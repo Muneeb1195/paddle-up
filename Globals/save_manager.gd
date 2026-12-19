@@ -6,6 +6,7 @@ enum GameKind { PONG, BB_CLASSIC, BB_MODERN, TWIN_PADDLES, RICOCHET }
 
 const SAVE_VERSION : int = 1
 const MAX_HIGH_SCORES : int = 5
+const MAX_COLOR_INDEX : int = 9
 
 const SAVE_PATHS : Dictionary = {
 	GameKind.BB_CLASSIC : "/PaddleUp/BB Classic/bb_clas.save",
@@ -70,7 +71,7 @@ func load_settings() -> void:
 		music_enabled = bool(cfg.get_value("settings", "music_enabled", true))
 		haptics_enabled = bool(cfg.get_value("settings", "haptics_enabled", true))
 		amoled_mode = bool(cfg.get_value("settings", "amoled_mode", false))
-		color_index = clampi(int(cfg.get_value("settings", "color_index", 0)), 0, 4)
+		color_index = clampi(int(cfg.get_value("settings", "color_index", 0)), 0, MAX_COLOR_INDEX)
 		return
 	if err != ERR_FILE_NOT_FOUND:
 		push_warning("Failed to load settings.cfg (%s): %s" % [cfg_path, error_string(err)])
@@ -83,7 +84,7 @@ func load_settings() -> void:
 			var settings : Dictionary = data as Dictionary
 			sfx_enabled = bool(settings.get("sfx_enabled", true))
 			haptics_enabled = bool(settings.get("haptics_enabled", true))
-			color_index = clampi(int(settings.get("color_index", 0)), 0, 4)
+			color_index = clampi(int(settings.get("color_index", 0)), 0, MAX_COLOR_INDEX)
 			save_settings()
 
 func save_settings() -> void:
@@ -116,7 +117,7 @@ func load_progression() -> Dictionary:
 
 func save_progression(data : Dictionary) -> void:
 	progression = data
-	_write_file(PROGRESSION_PATH, data)
+	_write_file(PROGRESSION_PATH, {"version" : SAVE_VERSION, "data" : data})
 
 func has_save(kind : GameKind) -> bool:
 	match kind:

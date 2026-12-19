@@ -2,7 +2,6 @@ extends StaticBody2D
 
 class_name BbModPlayer
 
-const PADDLE_STYLE_SHADER : Shader = preload("res://Assets/Shaders/paddle_style.gdshader")
 const PORTAL_SHADER : Shader = preload("res://Assets/Shaders/portal.gdshader")
 
 @onready var rail: Sprite2D = $Rail
@@ -26,13 +25,7 @@ func _ready() -> void:
 	ball_spawner.material = _portal_mat
 	ball_spawner.visible = false
 	ball_spawner.scale = Vector2.ZERO
-	DropShadowHelper.attach(paddle_visual, Vector2(4.0, 6.0), 0.16)
-	var style_id : int = ProgressionManager.get_selected("paddle_style")
-	if style_id > 0:
-		var mat : ShaderMaterial = ShaderMaterial.new()
-		mat.shader = PADDLE_STYLE_SHADER
-		mat.set_shader_parameter("style_id", style_id)
-		paddle_visual.material = mat
+	VfxHelper.style_paddle(paddle_visual, ProgressionManager.get_selected("paddle_style"))
 
 func set_portal_state(state : int) -> void:
 	if state == _portal_state:

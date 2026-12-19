@@ -4,8 +4,6 @@ class_name LevelTwinPaddles
 
 const BALL_SCENE : PackedScene = preload("res://Scenes/Entities/Ball/ball.tscn")
 const TARGET_SCENE : PackedScene = preload("res://Scenes/Brick/circle_brick.tscn")
-const BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
-const PADDLE_STYLE_SHADER : Shader = preload("res://Assets/Shaders/paddle_style.gdshader")
 
 const PADDLE_MIN_X : float = 100.0
 const PADDLE_MAX_X : float = 900.0
@@ -79,14 +77,7 @@ func _ready() -> void:
 	global.accent_color_changed.connect(_apply_accent_color)
 	var style_id : int = ProgressionManager.get_selected("paddle_style")
 	for pad_node : CharacterBody2D in [bottom_paddle, top_paddle]:
-		var sprite : Sprite2D = pad_node.get_node_or_null("Sprite2D") as Sprite2D
-		if sprite != null:
-			DropShadowHelper.attach(sprite, Vector2(4.0, 6.0), 0.16)
-			if style_id > 0:
-				var mat : ShaderMaterial = ShaderMaterial.new()
-				mat.shader = PADDLE_STYLE_SHADER
-				mat.set_shader_parameter("style_id", style_id)
-				sprite.material = mat
+		VfxHelper.style_paddle(pad_node.get_node_or_null("Sprite2D") as Sprite2D, style_id)
 	_start_countdown()
 
 func _start_countdown() -> void:
@@ -227,19 +218,7 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		_shatter_target(target)
 
 func _shatter_target(target : StaticBody2D) -> void:
-	target.collision_layer = 0
-	target.collision_mask = 0
-	var sprite : Sprite2D = target.get_child(0) as Sprite2D
-	var label : Label = target.get_child(1) as Label
-	label.hide()
-	var mat : ShaderMaterial = ShaderMaterial.new()
-	mat.shader = BREAK_SHADER
-	mat.set_shader_parameter("progress", 0.0)
-	mat.set_shader_parameter("seed", randf_range(0.0, 100.0))
-	sprite.material = mat
-	var tween : Tween = create_tween()
-	tween.tween_property(mat, "shader_parameter/progress", 1.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_callback(target.queue_free)
+	VfxHelper.shatter_node(target)
 
 func _update_balls_label() -> void:
 	if is_instance_valid(ui):

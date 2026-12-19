@@ -76,12 +76,16 @@ func _process(delta: float) -> void:
 
 func _time(delta : float) -> void:
 	time += delta
-	var current_second : int = int(time) % 60
+	var total_sec : int = int(time)
+	var current_second : int = total_sec % 60
 	if current_second != _last_displayed_second:
 		_last_displayed_second = current_second
-		var seconds : int = int(time) % 60
-		var minutes : int = int(time / 60.0)
-		bb_modern_in_game_ui.time.text = "%02d : %02d" % [minutes, seconds]
+		var hours : int = int(float(total_sec) / 3600.0)
+		var minutes : int = int(float(total_sec) / 60.0) % 60
+		if hours > 0:
+			bb_modern_in_game_ui.time.text = "%02d : %02d : %02d" % [hours, minutes, current_second]
+		else:
+			bb_modern_in_game_ui.time.text = "%02d : %02d" % [minutes, current_second]
 
 func _shoot() -> void:
 	trajectory_line.hide()

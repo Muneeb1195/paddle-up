@@ -9,6 +9,8 @@ keystore_password.txt
 
 # Editor/IDE
 .opencode/
+.agents/
+.serena/
 addons/
 
 # Local builds & custom templates

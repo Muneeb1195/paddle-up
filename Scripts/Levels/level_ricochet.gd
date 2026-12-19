@@ -6,7 +6,6 @@ const BALL_SCENE : PackedScene = preload("res://Scenes/Entities/Ball/ball.tscn")
 const TARGET_SCENE : PackedScene = preload("res://Scenes/Brick/circle_brick.tscn")
 const SQUARE_BUMPER_SCENE : PackedScene = preload("res://Scenes/Brick/square_brick.tscn")
 const TRIANGLE_BUMPER_SCENE : PackedScene = preload("res://Scenes/Brick/triangle_brick.tscn")
-const BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
 
 const SHOT_SPEED : float = 1100.0
 const SHOT_TIMEOUT_SEC : float = 6.0
@@ -401,14 +400,4 @@ func _finish_shot_miss() -> void:
 		ui.show_feedback("Miss!", Color(1.0, 0.25, 0.35))
 
 func _shatter_target(target : StaticBody2D) -> void:
-	target.collision_layer = 0
-	target.collision_mask = 0
-	var sprite : Sprite2D = target.get_child(0) as Sprite2D
-	var mat : ShaderMaterial = ShaderMaterial.new()
-	mat.shader = BREAK_SHADER
-	mat.set_shader_parameter("progress", 0.0)
-	mat.set_shader_parameter("seed", randf_range(0.0, 100.0))
-	sprite.material = mat
-	var tween : Tween = create_tween()
-	tween.tween_property(mat, "shader_parameter/progress", 1.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_callback(target.queue_free)
+	VfxHelper.shatter_node(target)

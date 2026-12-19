@@ -31,14 +31,32 @@ func _ready() -> void:
 
 func _update_playfield_frame() -> void:
 	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
+	var top_y : float = maxf(pad.y, Globals.get_safe_top_inset(get_viewport()))
 	panel.offset_left = pad.x + 10.0
 	panel.offset_right = -(pad.x + 10.0)
-	panel.offset_top = pad.y
-	panel.offset_bottom = pad.y + 140.0
+	panel.offset_top = top_y
+	panel.offset_bottom = top_y + 140.0
 	margin_container.offset_left = pad.x
 	margin_container.offset_right = -pad.x
-	margin_container.offset_top = pad.y
+	margin_container.offset_top = top_y
 	margin_container.offset_bottom = -pad.y
+
+func _animate_countdown(lbl : Label, text : String) -> void:
+	lbl.text = text
+	lbl.visible = true
+	lbl.pivot_offset = lbl.size * 0.5
+	lbl.scale = Vector2(2.0, 2.0)
+	lbl.modulate = Color(1, 0.09, 0.267)
+	lbl.modulate.a = 0.0
+	var tween : Tween = create_tween().set_parallel(true)
+	tween.tween_property(lbl, "scale", Vector2.ONE, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(lbl, "modulate:a", 1.0, 0.15)
+	tween.tween_interval(0.5)
+	tween.chain().tween_property(lbl, "modulate:a", 0.0, 0.15)
+
+func _clear_countdown(lbl : Label) -> void:
+	lbl.text = ""
+	lbl.visible = false
 
 func _show_initial_overlay() -> void:
 	_tween_menu(margin_container, null)

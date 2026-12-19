@@ -29,7 +29,6 @@ var speed_multiplier : float = 1.0
 var ball_positions : Array[Vector2] = []
 var ball_prev_positions : Array[Vector2] = []
 var ball_velocities : Array[Vector2] = []
-var ball_masks : Array[int] = []
 var ball_states : Array[BB_STATES] = []
 var ball_wall_bounces : Array[int] = []
 var _active_count : int = 0
@@ -68,9 +67,6 @@ func _ready() -> void:
 	_setup_multimesh()
 	_setup_trail_multimesh()
 	timer.timeout.connect(_on_spawn_timer_timeout)
-
-func _current_speed() -> int:
-	return int(_base_speed * speed_multiplier)
 
 func set_speed_multiplier(value: float) -> void:
 	speed_multiplier = maxf(value, 0.1)
@@ -197,7 +193,6 @@ func _step_moving_ball(i : int, delta : float) -> void:
 		var body : Node2D = collision.get_collider()
 		if body is BbModPlayer:
 			ball_states[i] = BB_STATES.Stop
-			ball_masks[i] = 0
 			break
 		if body.is_in_group(GameConfig.GROUP_BRICK):
 			level._reduce_block_hp(body)
@@ -325,7 +320,6 @@ func _spawn_next_ball() -> void:
 	init_hist.fill(_spawn_pos)
 	_trail_history[idx] = init_hist
 	ball_velocities[idx] = _spawn_dir.normalized() * _base_speed
-	ball_masks[idx] = GameConfig.MASK_ALL
 	ball_states[idx] = BB_STATES.Move
 	ball_wall_bounces[idx] = 0
 	_active_count += 1
@@ -343,7 +337,6 @@ func _get_pooled_ball() -> int:
 		ball_positions.append(Vector2.ZERO)
 		ball_prev_positions.append(Vector2.ZERO)
 		ball_velocities.append(Vector2.ZERO)
-		ball_masks.append(GameConfig.MASK_ALL)
 		ball_states.append(BB_STATES.Move)
 		ball_wall_bounces.append(0)
 		var empty_hist : PackedVector2Array = PackedVector2Array()
@@ -354,7 +347,6 @@ func _get_pooled_ball() -> int:
 
 func retrieve_all_balls() -> void:
 	for i : int in _active_count:
-		ball_masks[i] = 0
 		ball_states[i] = BB_STATES.Stop
 		ball_velocities[i] = ball_positions[i].direction_to(bb_mod_player.trajectory.global_position) * _base_speed
 
@@ -366,7 +358,6 @@ func _return_to_pool(idx: int) -> void:
 		ball_positions[idx] = ball_positions[_active_count]
 		ball_prev_positions[idx] = ball_prev_positions[_active_count]
 		ball_velocities[idx] = ball_velocities[_active_count]
-		ball_masks[idx] = ball_masks[_active_count]
 		ball_states[idx] = ball_states[_active_count]
 		ball_wall_bounces[idx] = ball_wall_bounces[_active_count]
 		_trail_history[idx] = _trail_history[_active_count]

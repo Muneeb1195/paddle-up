@@ -23,10 +23,16 @@ func _ready() -> void:
 	_muted_settings.font_size = 34
 	_muted_settings.font_color = Color(0.45, 0.5, 0.52, 1)
 	v_box.add_theme_constant_override("separation", 14)
+	_apply_amoled_colors(save_manager.amoled_mode)
+	global.amoled_mode_changed.connect(_apply_amoled_colors)
 	ButtonTweenHelper.bind_subtree(self)
 	visibility_changed.connect(_on_visibility_changed)
 	global.accent_color_changed.connect(_on_accent_color_changed)
 	_select_tab(SaveManager.GameKind.PONG)
+
+func _apply_amoled_colors(enabled : bool) -> void:
+	_shared_settings.font_color = Color(0.93, 0.94, 0.96, 1.0) if enabled else Color(0.227451, 0.227451, 0.227451, 1.0)
+	_muted_settings.font_color = Color(0.65, 0.70, 0.74, 1.0) if enabled else Color(0.45, 0.5, 0.52, 1.0)
 
 func _on_accent_color_changed(_new_color : Color) -> void:
 	_update_tab_highlights()
@@ -107,7 +113,7 @@ func _create_score_row(rank : int, player_name : String, score_val : int) -> HBo
 	var score_label : Label = Label.new()
 	score_label.text = "%02d" % score_val
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	score_label.custom_minimum_size = Vector2(90, 0)
+	score_label.custom_minimum_size = Vector2(110, 0)
 	score_label.label_settings = _shared_settings
 
 	row.add_child(rank_label)

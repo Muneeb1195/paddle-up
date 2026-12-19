@@ -1,6 +1,6 @@
 name: Build & Release
 
-# CI for Paddle Up (Godot 4.7.2, Android).
+# CI for Paddle Up (Godot 4.8, Android).
 # - On push to main: bumps patch version (+0.0.1) & versionCode (+1), updates
 #   project.godot + export_presets.cfg, commits [skip ci], and tags vX.Y.Z.
 # - Validates the project headless (import + boot gate, zero ERROR lines).
@@ -20,11 +20,11 @@ on:
       - "v*"
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
   GODOT_STATUS: "stable"
-  ANDROID_PLATFORM: "android-34"
-  ANDROID_BUILD_TOOLS: "34.0.0"
-  ANDROID_NDK_VER: "28.2.13676358"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.1.0"
+  ANDROID_NDK_VER: "29.0.14206865"
   JAVA_VERSION: "17"
 
 permissions:
@@ -173,7 +173,7 @@ jobs:
 
           cd /tmp/godot-src
           scons platform=android target=template_release arch=arm64 -j$(nproc)
-          scons platform=android target=template_release arch=arm32 generate_apk=yes -j$(nproc)
+          scons platform=android target=template_release arch=arm32 generate_android_binaries=yes -j$(nproc)
 
           mkdir -p "$GITHUB_WORKSPACE/builds/custom_templates"
           cp bin/android_release.apk bin/android_source.zip "$GITHUB_WORKSPACE/builds/custom_templates/"

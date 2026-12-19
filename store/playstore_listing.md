@@ -20,18 +20,18 @@ Bounce, aim, and shatter your way through five timeless and endless arcade modes
 - **Daily Hub & Seeded Runs:** Complete 3 daily quests across modes, build your daily streak with Streak Freezes, play today's seeded Daily Run, and fill your monthly Gold/Silver/Bronze medal calendar.
 - **Coin Shop & Cosmetics:** Earn coins from matches, quests, medals, and level-ups to unlock 10 ball skins, 10 animated ball trails, 10 paddle styles, and 10 accent color themes.
 - **XP, Ranks & Mode Mastery:** Level up with celebratory rewards and earn Bronze, Silver, Gold, and Platinum mastery badges in every mode.
-- **Smooth Precision Aiming:** Real-time bounce trajectory preview with adaptive smoothing, jitter filtering, and finger lift-off drift protection helps you line up tight corner and bank shots.
-- **Warm Arcade Audio & Visuals:** 10 soft rotating ambient-arcade music tracks, warm click-free SFX, subtle drop shadows, shatter-explosion brick effects, and full-screen edge-to-edge visuals.
+- **Smooth Precision Aiming & Controls:** Responsive full-playfield paddle control and a real-time bounce trajectory preview with adaptive smoothing, jitter filtering, and lift-off drift protection.
+- **True AMOLED Black Mode & Warm Visuals:** Pure-black AMOLED mode with high-contrast HUDs and camera-cutout safe-area insets, 10 soft rotating arcade music tracks, warm click-free SFX, subtle drop shadows, and shatter-explosion brick effects.
 - **Auto-Pause, Auto-Save & Resume:** Automatically pauses and saves your Brick Breaker or Ball Breaker turn state so you can pick up right where you left off.
 - **100% Offline & Private:** No ads, no accounts, no analytics, and no internet connection required.
 
-## What's New (v1.9.0, max 500 chars)
+## What's New (v1.9.x, max 500 chars)
 ```text
-• Daily Hub: 3 live daily quests across all modes, streaks with freezes, seeded Daily Run & medal calendar
-• Coin Shop: 10 ball skins, 10 animated ball trails, 10 paddle styles & 10 accent themes
-• Smarter Modes: 4 Ricochet puzzle types, trick shots, life recovery & Twin Paddles +1♥ targets
-• Audio & Polish: 10 soft arcade music tracks, warm SFX, drop shadows & themed mode icons
-• Smoother Aim & Saves: Centered trajectory, 1.5x Ball Breaker speed-up & turn-start saves
+• Daily Hub: 3 live daily quests, streaks with freezes, seeded Daily Run & medal calendar
+• Coin Shop: 10 ball skins, 10 animated trails, 10 paddle styles & 10 accent themes
+• True AMOLED Mode: Pure black option, high-contrast HUDs & safe-area cutout insets
+• Smarter Controls: Responsive full-playfield paddle, accurate side hits & 1.5x speed-up
+• Audio & Polish: 10 music tracks, pause Music toggle, drop shadows & Godot 4.8 upgrade
 ```
 
 ## Store Metadata

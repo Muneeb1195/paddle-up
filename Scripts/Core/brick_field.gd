@@ -4,7 +4,6 @@ class_name BrickField
 
 signal brick_broken
 
-const _BREAK_SHADER : Shader = preload("res://Assets/Shaders/break.gdshader")
 const _VIGNETTE_SHADER : Shader = preload("res://Assets/Shaders/danger_vignette.gdshader")
 
 @onready var global : Globals = Global
@@ -342,24 +341,7 @@ func _start_vignette_pulse() -> void:
 	_danger_tween.tween_property(_danger_mat, "shader_parameter/intensity", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _play_break_effect(block : StaticBody2D, delay : float = 0.0) -> void:
-	block.collision_layer = 0
-	block.collision_mask = 0
-	var sprite : Sprite2D = block.get_child(0)
-	var shadow : Sprite2D = sprite.get_node_or_null("DropShadow") as Sprite2D
-	if shadow != null:
-		shadow.hide()
-	var label : Label = block.get_child(1)
-	label.hide()
-	var mat : ShaderMaterial = ShaderMaterial.new()
-	mat.shader = _BREAK_SHADER
-	mat.set_shader_parameter("progress", 0.0)
-	mat.set_shader_parameter("seed", randf_range(0.0, 100.0))
-	sprite.material = mat
-	var tween : Tween = create_tween()
-	if delay > 0.0:
-		tween.tween_interval(delay)
-	tween.tween_property(mat, "shader_parameter/progress", 1.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_callback(block.queue_free)
+	VfxHelper.shatter_node(block, delay)
 
 func _shake() -> void:
 	if _shake_tween and _shake_tween.is_valid():

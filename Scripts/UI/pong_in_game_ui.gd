@@ -30,21 +30,10 @@ func _start_game() -> void:
 	_set_paused(false)
 
 func show_countdown(text : String) -> void:
-	countdown_label.text = text
-	countdown_label.visible = true
-	countdown_label.pivot_offset = countdown_label.size * 0.5
-	countdown_label.scale = Vector2(2.0, 2.0)
-	countdown_label.modulate = Color(1, 0.09, 0.267)
-	countdown_label.modulate.a = 0.0
-	var tween : Tween = create_tween().set_parallel(true)
-	tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(countdown_label, "modulate:a", 1.0, 0.15)
-	tween.tween_interval(0.5)
-	tween.chain().tween_property(countdown_label, "modulate:a", 0.0, 0.15)
+	_animate_countdown(countdown_label, text)
 
 func hide_countdown() -> void:
-	countdown_label.text = ""
-	countdown_label.visible = false
+	_clear_countdown(countdown_label)
 
 func update_rally(count : int) -> void:
 	if count >= 3:
@@ -56,7 +45,7 @@ func update_rally(count : int) -> void:
 		elif count >= 5:
 			rally_label.modulate = Color(0.8, 0.4, 0.0)
 		else:
-			rally_label.modulate = Color(0.227451, 0.227451, 0.227451)
+			rally_label.modulate = Color.WHITE
 	else:
 		rally_label.visible = false
 
@@ -77,7 +66,7 @@ func update_speed_indicator(current_speed : int, base_speed : int) -> void:
 		speed_label.modulate = Color(0.8, 0.4, 0.0)
 	else:
 		speed_label.text = "Speeding Up..."
-		speed_label.modulate = Color(0.227451, 0.227451, 0.227451)
+		speed_label.modulate = Color.WHITE
 
 func flash_score(cpu_scored : bool) -> void:
 	if _score_flash_tween and _score_flash_tween.is_valid():

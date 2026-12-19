@@ -43,7 +43,7 @@ func _show_toast(text: String) -> void:
 	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	toast.position = pad + Vector2(300.0, 1800.0)
 	toast.size = Vector2(400.0, 60.0)
-	toast.modulate = Color(0.25, 0.25, 0.25)
+	toast.modulate = Color.WHITE
 	toast.modulate.a = 0.0
 	toast.add_theme_font_size_override("font_size", 36)
 	add_child(toast)
