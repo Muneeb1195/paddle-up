@@ -43,7 +43,7 @@ jobs:
       sha: ${{ steps.bump.outputs.sha }}
     steps:
       - name: Checkout main
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -84,7 +84,7 @@ jobs:
       version: ${{ steps.meta.outputs.VERSION }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.bump-version.outputs.sha || github.sha }}
 
@@ -108,7 +108,7 @@ jobs:
             libasound2t64 libfontconfig1 unzip scons
 
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -123,7 +123,7 @@ jobs:
           yes | sdkmanager --licenses > /dev/null
 
       - name: Cache Gradle
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
@@ -133,7 +133,7 @@ jobs:
 
       - name: Cache Godot editor binary
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.local/bin/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}_linux.x86_64
           key: godot-bin-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ env.GODOT_STATUS }}
@@ -150,7 +150,7 @@ jobs:
 
       - name: Cache custom 2D-only Android templates
         id: custom-tpl-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: builds/custom_templates
           key: custom-tpl-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('custom.py') }}
@@ -246,7 +246,7 @@ jobs:
         run: rm -f android/release.keystore
 
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: paddle-up-${{ steps.meta.outputs.VERSION }}-release
           path: |
@@ -259,7 +259,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download release artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: paddle-up-${{ needs.build.outputs.version }}-release
           path: builds
