@@ -5,6 +5,7 @@ class_name Ball
 signal collided(collider : Node2D)
 
 const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshader")
+const BALL_TRAIL_SHADER : Shader = preload("res://Assets/Shaders/ball_trail.gdshader")
 const TRAIL_MAX_POINTS : int = 26
 const PADDLE_HALF_WIDTH : float = 80.0
 const MAX_PADDLE_BOUNCE_DEG : float = 65.0
@@ -16,6 +17,7 @@ var _last_collider_id : int = 0
 var _last_normal : Vector2 = Vector2.ZERO
 var _trail : Line2D = null
 var _trail_id : int = 0
+var _trail_max_points : int = TRAIL_MAX_POINTS
 
 func _ready() -> void:
 	super._ready()
@@ -32,14 +34,49 @@ func _ready() -> void:
 	if _trail_id > 0:
 		_trail = Line2D.new()
 		_trail.top_level = true
-		_trail.width = 24.0 if _trail_id == 4 else (14.0 if _trail_id == 5 else 20.0)
+		_trail.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 		_trail.begin_cap_mode = Line2D.LINE_CAP_ROUND
 		_trail.end_cap_mode = Line2D.LINE_CAP_ROUND
+		match _trail_id:
+			1:
+				_trail.width = 20.0
+				_trail_max_points = 32
+			2:
+				_trail.width = 26.0
+				_trail_max_points = 30
+			3:
+				_trail.width = 18.0
+				_trail_max_points = 28
+			4:
+				_trail.width = 32.0
+				_trail_max_points = 24
+			5:
+				_trail.width = 16.0
+				_trail_max_points = 22
+			6:
+				_trail.width = 20.0
+				_trail_max_points = 24
+			7:
+				_trail.width = 24.0
+				_trail_max_points = 26
+			8:
+				_trail.width = 26.0
+				_trail_max_points = 26
+			9:
+				_trail.width = 22.0
+				_trail_max_points = 30
+			_:
+				_trail.width = 20.0
+				_trail_max_points = TRAIL_MAX_POINTS
 		var curve : Curve = Curve.new()
-		curve.add_point(Vector2(0.0, 0.05))
+		curve.add_point(Vector2(0.0, 0.15 if _trail_id == 8 or _trail_id == 3 else 0.05))
 		curve.add_point(Vector2(1.0, 1.0))
 		_trail.width_curve = curve
 		_trail.default_color = ShopCatalog.get_trail_color(_trail_id, global._choose_color())
+		var tmat : ShaderMaterial = ShaderMaterial.new()
+		tmat.shader = BALL_TRAIL_SHADER
+		tmat.set_shader_parameter("trail_id", _trail_id)
+		_trail.material = tmat
 		add_child(_trail)
 
 func _physics_process(delta: float) -> void:
@@ -49,10 +86,8 @@ func _physics_process(delta: float) -> void:
 			if last_pt.distance_to(global_position) > 120.0:
 				_trail.clear_points()
 		_trail.add_point(global_position)
-		while _trail.get_point_count() > TRAIL_MAX_POINTS:
+		while _trail.get_point_count() > _trail_max_points:
 			_trail.remove_point(0)
-		if _trail_id == 9:
-			_trail.default_color = ShopCatalog.get_trail_color(9, global._choose_color())
 	var remaining : Vector2 = velocity * delta
 	for _step : int in 2:
 		collision_info = move_and_collide(remaining)

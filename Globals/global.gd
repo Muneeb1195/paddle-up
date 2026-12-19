@@ -32,6 +32,7 @@ enum colors {color_a,color_b,color_c,color_d,color_e}
 @export var chosen_color : colors
 var daily_seed : int = 0
 var shadows_enabled : bool = true
+var _camera : Camera2D = null
 
 const SCENE_GROUPS : Dictionary = {
 	"MainMenuUi" : [GameConfig.GROUP_MAIN_MENU_UI],
@@ -65,13 +66,13 @@ func _ready() -> void:
 	chosen_color = clampi(SaveManager.color_index, 0, COLOR_NAMES.size() - 1) as colors
 	_apply_theme_accent(_choose_color())
 	_apply_amoled_mode(SaveManager.amoled_mode)
-	var camera : Camera2D = Camera2D.new()
-	camera.name = "PlayfieldCamera"
-	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
-	camera.position = BASE_VIEWPORT_SIZE * 0.5
-	add_child(camera)
-	camera.make_current()
-	camera.reset_physics_interpolation()
+	_camera = Camera2D.new()
+	_camera.name = "PlayfieldCamera"
+	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	add_child(_camera)
+	_camera.make_current()
+	_update_camera_position()
+	get_viewport().size_changed.connect(_update_camera_position)
 	call_deferred("_check_scene_groups")
 	_prewarm_shaders()
 	ProgressionManager.quest_completed.connect(_on_quest_completed)
@@ -98,7 +99,7 @@ func _show_next_toast() -> void:
 	var vp_w : float = vp.get_visible_rect().size.x if vp != null else BASE_VIEWPORT_SIZE.x
 	var toast_w : float = minf(680.0, vp_w - 64.0)
 	var start_x : float = (vp_w - toast_w) * 0.5
-	var target_y : float = get_safe_top_inset(vp) + 150.0
+	var target_y : float = maxf(get_safe_top_inset(vp), get_playfield_offset(vp).y) + 150.0
 
 	var panel : Panel = Panel.new()
 	panel.custom_minimum_size = Vector2(toast_w, 84)
@@ -135,6 +136,8 @@ func _prewarm_shaders() -> void:
 		preload("res://Assets/Shaders/break.gdshader"),
 		preload("res://Assets/Shaders/danger_vignette.gdshader"),
 		preload("res://Assets/Shaders/ball_skin.gdshader"),
+		preload("res://Assets/Shaders/ball_trail.gdshader"),
+		preload("res://Assets/Shaders/ball_trail_dot.gdshader"),
 		preload("res://Assets/Shaders/paddle_style.gdshader"),
 		preload("res://Assets/Shaders/portal.gdshader"),
 	]
@@ -171,6 +174,38 @@ static func get_safe_top_inset(viewport : Viewport) -> float:
 	var safe_rect : Rect2i = DisplayServer.get_display_safe_area()
 	var scale_y : float = viewport.get_visible_rect().size.y / float(win_size.y)
 	return maxf(float(safe_rect.position.y) * scale_y, 0.0)
+
+static func get_safe_bottom_inset(viewport : Viewport) -> float:
+	if viewport == null:
+		return 0.0
+	var win_size : Vector2i = DisplayServer.window_get_size()
+	if win_size.y <= 0:
+		return 0.0
+	var safe_rect : Rect2i = DisplayServer.get_display_safe_area()
+	var bottom_px : float = float(win_size.y - safe_rect.end.y)
+	var scale_y : float = viewport.get_visible_rect().size.y / float(win_size.y)
+	return maxf(bottom_px * scale_y, 0.0)
+
+static func get_playfield_offset(viewport : Viewport) -> Vector2:
+	if viewport == null:
+		return Vector2.ZERO
+	var pad : Vector2 = get_playfield_padding(viewport)
+	var extra_y : float = maxf(viewport.get_visible_rect().size.y - BASE_VIEWPORT_SIZE.y, 0.0)
+	var safe_top : float = get_safe_top_inset(viewport)
+	var safe_bottom : float = get_safe_bottom_inset(viewport)
+	var max_top : float = maxf(extra_y - safe_bottom, 0.0)
+	var top_y : float = clampf(maxf(pad.y, safe_top), 0.0, max_top)
+	return Vector2(pad.x, top_y)
+
+func _update_camera_position() -> void:
+	if _camera == null:
+		return
+	var vp : Viewport = get_viewport()
+	var pad : Vector2 = get_playfield_padding(vp)
+	var offset : Vector2 = get_playfield_offset(vp)
+	var shift_y : float = offset.y - pad.y
+	_camera.position = BASE_VIEWPORT_SIZE * 0.5 - Vector2(0.0, shift_y)
+	_camera.reset_physics_interpolation()
 
 func set_amoled_mode(enabled : bool) -> void:
 	SaveManager.amoled_mode = enabled

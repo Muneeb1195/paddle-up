@@ -36,12 +36,12 @@ func _on_retrieve_balls_pressed() -> void:
 	_show_toast("Balls retrieved!")
 
 func _show_toast(text: String) -> void:
-	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
+	var pf_offset : Vector2 = Globals.get_playfield_offset(get_viewport())
 	var toast : Label = Label.new()
 	toast.text = text
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	toast.position = pad + Vector2(300.0, 1800.0)
+	toast.position = pf_offset + Vector2(300.0, 1800.0)
 	toast.size = Vector2(400.0, 60.0)
 	toast.modulate = Color.WHITE
 	toast.modulate.a = 0.0

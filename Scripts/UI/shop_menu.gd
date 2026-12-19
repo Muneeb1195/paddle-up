@@ -4,6 +4,7 @@ class_name ShopMenu
 
 const PANEL_STYLE : StyleBoxFlat = preload("res://Themes/Panel.tres")
 const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshader")
+const BALL_TRAIL_DOT_SHADER : Shader = preload("res://Assets/Shaders/ball_trail_dot.gdshader")
 const PADDLE_STYLE_SHADER : Shader = preload("res://Assets/Shaders/paddle_style.gdshader")
 const BALL_TEX : Texture2D = preload("res://Assets/Ball/ball.png")
 const PADDLE_TEX : Texture2D = preload("res://Assets/Paddle/paddle.png")
@@ -142,7 +143,7 @@ func _process(delta : float) -> void:
 		var trail_id : int = int(entry["id"])
 		var dots : Array = entry["dots"] as Array
 		var base_col : Color = ShopCatalog.get_trail_color(trail_id, accent)
-		var spacing : float = 0.22 if trail_id == 3 else 0.14
+		var spacing : float = 0.26 if trail_id == 3 else (0.18 if trail_id == 5 else 0.14)
 		for step : int in dots.size():
 			var dot : TextureRect = dots[step] as TextureRect
 			var t : float = _anim_time - float(dots.size() - 1 - step) * spacing
@@ -150,7 +151,12 @@ func _process(delta : float) -> void:
 			var sz : float = dot.size.x
 			dot.position = Vector2(x_norm * (140.0 - sz), (44.0 - sz) * 0.5)
 			var a : float = 0.2 + float(step) * 0.2
-			dot.modulate = Color(base_col.r, base_col.g, base_col.b, a)
+			if trail_id == 9:
+				var hue : float = fposmod(float(step) * 0.18 - _anim_time * 0.35, 1.0)
+				var rcol : Color = Color.from_hsv(hue, 0.85, 1.0, a)
+				dot.modulate = rcol
+			else:
+				dot.modulate = Color(base_col.r, base_col.g, base_col.b, a)
 
 func refresh() -> void:
 	_trail_previews.clear()
@@ -264,6 +270,10 @@ func _build_preview(id : int, accent : Color) -> Control:
 					dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 					dot.size = Vector2(sz, sz)
 					dot.modulate = Color(trail_col.r, trail_col.g, trail_col.b, 0.2 + float(step) * 0.2)
+					var tmat : ShaderMaterial = ShaderMaterial.new()
+					tmat.shader = BALL_TRAIL_DOT_SHADER
+					tmat.set_shader_parameter("trail_id", id)
+					dot.material = tmat
 					dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 					track.add_child(dot)
 					dots.append(dot)

@@ -33,10 +33,23 @@ void fragment() {
 		float core = 1.0 - smoothstep(0.24 - aa, 0.24, r);
 		alpha = max(outer, max(mid, core));
 	} else if (skin_id == 6) {
-		float s = abs(p.x) * 0.55 + abs(p.y) * 0.55;
-		float star = (1.0 - smoothstep(0.55 - aa, 0.55, s)) * (1.0 - smoothstep(0.95 - aa, 0.95, max(abs(p.x), abs(p.y))));
-		float diag = 1.0 - smoothstep(0.35 - aa, 0.35, min(abs(p.x), abs(p.y)) * 1.4 + r * 0.3);
-		alpha = max(star, diag * (1.0 - smoothstep(0.95 - aa, 0.95, r)));
+		// Upright 5-pointed star SDF (completely distinct from Diamond)
+		float ang = atan(p.y, p.x) + 1.5707963;
+		float sector = 1.2566371; // 2*PI / 5
+		float a = mod(ang + sector * 0.5, sector) - sector * 0.5;
+		float ca = cos(a);
+		float sa = abs(sin(a));
+		vec2 q = vec2(ca, sa) * r;
+		float outer_r = 0.96;
+		float inner_r = 0.42;
+		vec2 v0 = vec2(outer_r, 0.0);
+		vec2 v1 = vec2(cos(sector * 0.5), sin(sector * 0.5)) * inner_r;
+		vec2 e = v1 - v0;
+		vec2 w = q - v0;
+		vec2 proj = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+		float sgn = (e.x * w.y - e.y * w.x < 0.0) ? -1.0 : 1.0;
+		float d = length(proj) * sgn;
+		alpha = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, d);
 	} else if (skin_id == 7) {
 		vec2 ap = abs(p);
 		float hex = max(ap.x * 0.866025 + ap.y * 0.5, ap.y);

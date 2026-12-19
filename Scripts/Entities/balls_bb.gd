@@ -20,6 +20,7 @@ const MAX_POOL : int = 10000
 const OFFSCREEN_TRANSFORM : Transform2D = Transform2D(0.0, Vector2(-10000.0, -10000.0))
 
 const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshader")
+const BALL_TRAIL_DOT_SHADER : Shader = preload("res://Assets/Shaders/ball_trail_dot.gdshader")
 const TRAIL_SEGMENTS : int = 4
 const TRAIL_SCALES : Array[float] = [0.86, 0.70, 0.54, 0.38]
 
@@ -117,7 +118,11 @@ func _setup_trail_multimesh() -> void:
 	_trail_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_trail_node.texture = preload("res://Assets/Ball/ball.png")
 	_trail_node.modulate = ShopCatalog.get_trail_color(_trail_id, global._choose_color())
-	_trail_node.modulate.a = 0.55
+	_trail_node.modulate.a = 0.72 if _trail_id == 4 or _trail_id == 5 else (0.50 if _trail_id == 2 else 0.65)
+	var tmat : ShaderMaterial = ShaderMaterial.new()
+	tmat.shader = BALL_TRAIL_DOT_SHADER
+	tmat.set_shader_parameter("trail_id", _trail_id)
+	_trail_node.material = tmat
 	var mm : MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.mesh = _multimesh.mesh
@@ -278,15 +283,13 @@ func _update_multimesh() -> void:
 			for i : int in range(old_t, _trail_multimesh.instance_count):
 				_trail_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
 		_trail_tick += 1
-		var shift_history : bool = (_trail_tick % 2) == 0
-		if _trail_id == 9 and _trail_node != null:
-			var col : Color = ShopCatalog.get_trail_color(9, global._choose_color())
-			col.a = 0.55
-			_trail_node.modulate = col
+		var shift_interval : int = 3 if _trail_id == 3 else 2
+		var shift_history : bool = (_trail_tick % shift_interval) == 0
+		var scale_mult : float = 1.2 if (_trail_id == 4 or _trail_id == 2) else (0.95 if _trail_id == 5 else 1.0)
 		for i : int in _active_count:
 			var hist : PackedVector2Array = _trail_history[i]
 			for s : int in active_segs:
-				var sc : float = TRAIL_SCALES[s]
+				var sc : float = TRAIL_SCALES[s] * scale_mult
 				_trail_multimesh.set_instance_transform_2d(i * active_segs + s, Transform2D(0.0, Vector2(sc, sc), 0.0, hist[s]))
 			if shift_history:
 				for s : int in range(TRAIL_SEGMENTS - 1, 0, -1):

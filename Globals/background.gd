@@ -19,8 +19,8 @@ func _apply_amoled(enabled : bool) -> void:
 	pattern_rect.modulate = Color(1.0, 1.0, 1.0, 0.08 if enabled else 0.5)
 
 func _align_pattern() -> void:
-	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
-	pattern_rect.offset_left = fposmod(pad.x, TILE_SIZE) - TILE_SIZE
-	pattern_rect.offset_top = fposmod(pad.y + BASE_GRID_OFFSET_Y, TILE_SIZE) - TILE_SIZE
+	var pf_offset : Vector2 = Globals.get_playfield_offset(get_viewport())
+	pattern_rect.offset_left = fposmod(pf_offset.x, TILE_SIZE) - TILE_SIZE
+	pattern_rect.offset_top = fposmod(pf_offset.y + BASE_GRID_OFFSET_Y, TILE_SIZE) - TILE_SIZE
 	pattern_rect.offset_right = TILE_SIZE
 	pattern_rect.offset_bottom = TILE_SIZE

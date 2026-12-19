@@ -30,16 +30,18 @@ func _ready() -> void:
 	pause.mouse_exited.connect(_on_pause_hover_changed.bind(false))
 
 func _update_playfield_frame() -> void:
-	var pad : Vector2 = Globals.get_playfield_padding(get_viewport())
-	var top_y : float = maxf(pad.y, Globals.get_safe_top_inset(get_viewport()))
-	panel.offset_left = pad.x + 10.0
-	panel.offset_right = -(pad.x + 10.0)
-	panel.offset_top = top_y
-	panel.offset_bottom = top_y + 140.0
-	margin_container.offset_left = pad.x
-	margin_container.offset_right = -pad.x
-	margin_container.offset_top = top_y
-	margin_container.offset_bottom = -pad.y
+	var vp : Viewport = get_viewport()
+	var pf_offset : Vector2 = Globals.get_playfield_offset(vp)
+	var extra_y : float = maxf(vp.get_visible_rect().size.y - Globals.BASE_VIEWPORT_SIZE.y, 0.0) if vp != null else 0.0
+	var bottom_inset : float = maxf(extra_y - pf_offset.y, 0.0)
+	panel.offset_left = pf_offset.x + 10.0
+	panel.offset_right = -(pf_offset.x + 10.0)
+	panel.offset_top = pf_offset.y
+	panel.offset_bottom = pf_offset.y + 140.0
+	margin_container.offset_left = pf_offset.x
+	margin_container.offset_right = -pf_offset.x
+	margin_container.offset_top = pf_offset.y
+	margin_container.offset_bottom = -bottom_inset
 
 func _animate_countdown(lbl : Label, text : String) -> void:
 	lbl.text = text
