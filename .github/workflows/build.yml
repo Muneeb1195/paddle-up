@@ -5,7 +5,7 @@ name: Build & Release
 #   project.godot + export_presets.cfg, commits [skip ci], and tags vX.Y.Z.
 # - Validates the project headless (import + boot gate, zero ERROR lines).
 # - Builds & caches custom slim 2D-only Android templates (custom.py:
-#   disable_3d, vulkan=no, text_server_fb, optimize=size, use_lto).
+#   disable_3d, rendering_device=no, vulkan=no, text_server_fb, optimize=size, lto=auto).
 # - Exports arm64-v8a & armeabi-v7a APKs + Play Store AAB, signed with secrets.
 # - Creates a GitHub Release with the APKs and AAB attached.
 
