@@ -28,6 +28,7 @@ Fade="*res://Globals/fade.tscn"
 Global="*res://Globals/Global.tscn"
 ProgressionManager="*res://Globals/progression_manager.gd"
 AudioManager="*res://Globals/AudioManager.tscn"
+AdManager="*res://Globals/ad_manager.gd"
 
 [debug]
 

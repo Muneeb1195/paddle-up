@@ -13,6 +13,7 @@ class_name EndScreen
 @onready var fade : Fader = Fade
 @onready var audio_manager : Audio = AudioManager
 @onready var global : Globals = Global
+@onready var ad_manager : AdManagerApi = AdManager
 
 var is_win : bool = false
 var allow_name_entry : bool = false
@@ -20,8 +21,11 @@ var game_kind : int = SaveManager.GameKind.PONG
 var score : int = 0
 var name_suffix : String = ""
 var score_label_text : String = ""
+var _coins_earned : int = 0
+var _double_coins_btn : Button = null
 
 func _ready() -> void:
+	ad_manager.record_match_completed()
 	game_over_label.text = "You Won!" if is_win else "Game Over"
 	var show_entry : bool = allow_name_entry or is_win
 	score_input_box.visible = show_entry
@@ -45,9 +49,10 @@ func _append_progression_summary() -> void:
 	if summary.is_empty():
 		return
 	ProgressionManager.last_match_summary = {}
+	_coins_earned = int(summary.get("coins_earned", 0))
 	var parts : Array[String] = [
 		"+%d XP" % int(summary.get("xp_earned", 0)),
-		"+%d Coins" % int(summary.get("coins_earned", 0)),
+		"+%d Coins" % _coins_earned,
 	]
 	var leveled_up : bool = bool(summary.get("leveled_up", false))
 	if leveled_up:
@@ -67,6 +72,36 @@ func _append_progression_summary() -> void:
 	else:
 		lose_text.text = line
 		lose_text.visible = true
+	if _coins_earned > 0 and ad_manager.is_rewarded_ready():
+		_add_double_coins_button()
+
+func _add_double_coins_button() -> void:
+	_double_coins_btn = Button.new()
+	_double_coins_btn.text = "2x Coins (+%d)" % _coins_earned
+	_double_coins_btn.custom_minimum_size = Vector2(0, 88)
+	_double_coins_btn.add_theme_font_size_override("font_size", 34)
+	_double_coins_btn.pressed.connect(_on_double_coins_pressed)
+	var main_vbox : VBoxContainer = $Panel/MarginContainer/MainVBox
+	var hbox : HBoxContainer = $Panel/MarginContainer/MainVBox/HBoxContainer
+	main_vbox.add_child(_double_coins_btn)
+	main_vbox.move_child(_double_coins_btn, hbox.get_index())
+
+func _on_double_coins_pressed() -> void:
+	if _double_coins_btn == null or _coins_earned <= 0:
+		return
+	_double_coins_btn.disabled = true
+	var bonus : int = _coins_earned
+	var shown : bool = ad_manager.show_rewarded(
+		AdConfig.RewardPlacement.DOUBLE_MATCH_COINS,
+		func() -> void:
+			ProgressionManager.add_coins(bonus)
+			audio_manager.play_bonus()
+			if is_instance_valid(_double_coins_btn):
+				_double_coins_btn.text = "Claimed! (+%d)" % bonus
+				_double_coins_btn.disabled = true
+	)
+	if not shown and is_instance_valid(_double_coins_btn):
+		_double_coins_btn.disabled = false
 
 func _show_level_up_banner() -> void:
 	var banner : Label = Label.new()
@@ -87,15 +122,19 @@ func _on_home_pressed() -> void:
 	restart_button.disabled = true
 	if line_edit.is_inside_tree() and line_edit.has_focus():
 		line_edit.release_focus()
-	fade._change_scene(fade.main_menu)
+	ad_manager.try_show_interstitial(func() -> void:
+		fade._change_scene(fade.main_menu)
+	)
 
 func _on_restart_pressed() -> void:
 	home_button.disabled = true
 	restart_button.disabled = true
 	if line_edit.is_inside_tree() and line_edit.has_focus():
 		line_edit.release_focus()
-	fade._unpause_game()
-	get_tree().reload_current_scene()
+	ad_manager.try_show_interstitial(func() -> void:
+		fade._unpause_game()
+		get_tree().reload_current_scene()
+	)
 
 func _on_save_button_pressed() -> void:
 	_on_line_edit_text_submitted(line_edit.text)

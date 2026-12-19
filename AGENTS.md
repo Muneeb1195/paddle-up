@@ -4,11 +4,11 @@ Godot 4.8 project (GL Compatibility). Mobile-first, viewport 1000x2100.
 
 ## Structure
 
-- `Scripts/Core/` — shared base classes & helpers (`entity.gd`, `button_tween_helper.gd`, `game_config.gd`, `brick_field.gd`, `daily_quests.gd`, `drop_shadow_helper.gd`, `shop_catalog.gd`, `vfx_helper.gd`)
+- `Scripts/Core/` — shared base classes & helpers (`entity.gd`, `button_tween_helper.gd`, `game_config.gd`, `brick_field.gd`, `daily_quests.gd`, `drop_shadow_helper.gd`, `shop_catalog.gd`, `vfx_helper.gd`, `ad_config.gd`, `ad_provider.gd`, `admob_provider.gd`, `mock_ad_provider.gd`)
 - `Scripts/Entities/` — one script per game entity (`ball.gd`, `ball_pong.gd`, `ball_bb_classic.gd`, `balls_bb.gd`, `bb_mod_player.gd`, `cpu.gd`, `player.gd`, `table.gd`, `trajectory.gd`)
 - `Scripts/Levels/` — level logic (`level_bb.gd` base, `level_bb_classic.gd`, `level_bb_modern.gd`, `level_pong.gd`, `level_ricochet.gd`, `level_twin_paddles.gd`)
 - `Scripts/UI/` — UI scripts (`in_game_ui.gd` base + per-mode UIs, `end_screen.gd`, `high_score.gd`, `daily_hub.gd`, `shop_menu.gd`, `settings_menu.gd`, `pause_menu.gd`, menus)
-- `Scenes/` mirrors that split; `Globals/` holds autoloads (`Global`, `Fade`, `AudioManager`, `SaveManager`, `Background`, `ProgressionManager`) and `notification_helper.gd`
+- `Scenes/` mirrors that split; `Globals/` holds autoloads (`Global`, `Fade`, `AudioManager`, `SaveManager`, `Background`, `ProgressionManager`, `AdManager`) and `notification_helper.gd`
 
 ## Naming rules
 

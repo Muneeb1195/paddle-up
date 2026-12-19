@@ -47,6 +47,7 @@ var _music_time : float = 0.0
 var _track_idx : int = 0
 var _sfx_enabled : bool = true
 var _music_enabled : bool = true
+var _ad_muted : bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -102,6 +103,14 @@ func set_music_enabled(enabled : bool) -> void:
 	else:
 		_music_player.stop()
 		_music_pb = null
+
+func set_ad_muted(muted : bool) -> void:
+	if _ad_muted == muted:
+		return
+	_ad_muted = muted
+	AudioServer.set_bus_mute(0, muted)
+	if _music_player != null:
+		_music_player.stream_paused = muted
 
 func _exit_tree() -> void:
 	_music_pb = null

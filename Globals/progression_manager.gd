@@ -60,6 +60,7 @@ func _load_or_init() -> void:
 		"reminder_enabled": bool(loaded.get("reminder_enabled", false)),
 		"reminder_hour": int(loaded.get("reminder_hour", 19)),
 		"reminder_prompted": bool(loaded.get("reminder_prompted", false)),
+		"ads_removed": bool(loaded.get("ads_removed", false)),
 	}
 
 static func get_today_str() -> String:
@@ -458,6 +459,30 @@ func _check_cosmetic_unlocks() -> Array[int]:
 			newly_unlocked.append(theme_idx)
 			cosmetic_unlocked.emit("theme", theme_idx)
 	return newly_unlocked
+
+func is_ads_removed() -> bool:
+	return bool(data.get("ads_removed", false))
+
+func set_ads_removed(removed : bool) -> void:
+	data["ads_removed"] = removed
+	SaveManager.save_progression(data)
+
+func add_coins(amount : int) -> void:
+	if amount <= 0:
+		return
+	data["coins"] = get_coins() + amount
+	SaveManager.save_progression(data)
+	coins_changed.emit(get_coins())
+
+func add_streak_freeze(amount : int = 1) -> bool:
+	if amount <= 0:
+		return false
+	var cur : int = int(data.get("streak_freezes", 0))
+	if cur >= MAX_STREAK_FREEZES:
+		return false
+	data["streak_freezes"] = mini(MAX_STREAK_FREEZES, cur + amount)
+	SaveManager.save_progression(data)
+	return true
 
 func _add_xp(amount : int) -> bool:
 	var xp : int = int(data["xp"]) + amount
