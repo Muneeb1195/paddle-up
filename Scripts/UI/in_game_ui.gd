@@ -19,7 +19,10 @@ signal gameplay_input_locked(locked : bool)
 
 var overlay_state : OverlayState = OverlayState.PLAYING
 var _active_pause_menu : PauseMenu = null
-var _cutout_spacer : Control = null
+var _hud_items : Array[Control] = []
+var _left_zone : HBoxContainer = null
+var _right_zone : HBoxContainer = null
+var _cutout_gap : Control = null
 
 func _ready() -> void:
 	_update_playfield_frame()
@@ -32,9 +35,16 @@ func _ready() -> void:
 	pause.mouse_exited.connect(_on_pause_hover_changed.bind(false))
 
 func _update_playfield_frame() -> void:
+	if _hud_items.is_empty():
+		for child : Node in hud_hbox.get_children():
+			var ctrl : Control = child as Control
+			if ctrl != null:
+				_hud_items.append(ctrl)
 	var vp : Viewport = get_viewport()
 	var pad : Vector2 = Globals.get_playfield_padding(vp)
-	var vp_w : float = vp.get_visible_rect().size.x if vp != null else Globals.BASE_VIEWPORT_SIZE.x
+	var vp_size : Vector2 = vp.get_visible_rect().size if vp != null else Globals.BASE_VIEWPORT_SIZE
+	var vp_w : float = vp_size.x
+	var extra_y : float = maxf(vp_size.y - Globals.BASE_VIEWPORT_SIZE.y, 0.0)
 	var safe_top : float = Globals.get_safe_top_inset(vp)
 	var cutout : Rect2 = Globals.get_top_cutout_rect(vp)
 
@@ -43,8 +53,8 @@ func _update_playfield_frame() -> void:
 	panel.offset_top = 10.0
 	panel.offset_bottom = 150.0
 
-	var top_radius : int = clampi(int(safe_top * 0.85), 50, 92) if safe_top > 0.0 else 50
-	var bot_radius : int = 44 if safe_top > 0.0 else 50
+	var top_radius : int = clampi(int(safe_top * 1.12), 56, 114) if safe_top > 0.0 else 50
+	var bot_radius : int = mini(30, 140 - top_radius) if safe_top > 0.0 else 50
 	var sb : StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if sb != null:
 		sb.corner_radius_top_left = top_radius
@@ -55,13 +65,12 @@ func _update_playfield_frame() -> void:
 	margin_container.offset_left = pad.x
 	margin_container.offset_right = -pad.x
 	margin_container.offset_top = 10.0
-	margin_container.offset_bottom = -pad.y
+	margin_container.offset_bottom = -extra_y
 
-	var base_side : int = maxi(20, int(float(top_radius) * 0.42))
+	var base_side : int = maxi(26, int(float(top_radius) * 0.48))
 	var left_m : int = base_side
 	var right_m : int = base_side
-	var need_center_spacer : bool = false
-	var spacer_w : float = 0.0
+	var need_center_split : bool = false
 	if cutout.size.x > 0.0 and cutout.end.y > 10.0:
 		var cx : float = cutout.position.x + cutout.size.x * 0.5
 		if cx < vp_w * 0.35:
@@ -69,24 +78,58 @@ func _update_playfield_frame() -> void:
 		elif cx > vp_w * 0.65:
 			right_m = maxi(right_m, int((vp_w - cutout.position.x) - pad.x + 16.0))
 		else:
-			need_center_spacer = true
-			spacer_w = cutout.size.x + 28.0
+			need_center_split = true
 	margin_container.add_theme_constant_override("margin_left", left_m)
 	margin_container.add_theme_constant_override("margin_right", right_m)
 
-	if need_center_spacer:
-		if _cutout_spacer == null:
-			_cutout_spacer = Control.new()
-			_cutout_spacer.name = "CutoutSpacer"
-			_cutout_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			hud_hbox.add_child(_cutout_spacer)
-		_cutout_spacer.visible = true
-		_cutout_spacer.custom_minimum_size = Vector2(spacer_w, 0.0)
-		var real_count : int = hud_hbox.get_child_count() - 1
-		hud_hbox.move_child(_cutout_spacer, mini(2, real_count))
-	elif _cutout_spacer != null:
-		_cutout_spacer.visible = false
-		_cutout_spacer.custom_minimum_size = Vector2.ZERO
+	if need_center_split:
+		var hud_left_x : float = pad.x + float(left_m)
+		var hud_right_x : float = vp_w - pad.x - float(right_m)
+		var gap_left : float = cutout.position.x - 20.0
+		var gap_right : float = cutout.end.x + 20.0
+		var left_w : float = maxf(gap_left - hud_left_x, 0.0)
+		var right_w : float = maxf(hud_right_x - gap_right, 0.0)
+		var gap_w : float = maxf(gap_right - gap_left, 0.0)
+
+		if _left_zone == null:
+			_left_zone = HBoxContainer.new()
+			_left_zone.name = "LeftZone"
+			_left_zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_left_zone.add_theme_constant_override("separation", 16)
+			_cutout_gap = Control.new()
+			_cutout_gap.name = "CutoutGap"
+			_cutout_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_right_zone = HBoxContainer.new()
+			_right_zone.name = "RightZone"
+			_right_zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_right_zone.add_theme_constant_override("separation", 16)
+			hud_hbox.add_child(_left_zone)
+			hud_hbox.add_child(_cutout_gap)
+			hud_hbox.add_child(_right_zone)
+
+		hud_hbox.add_theme_constant_override("separation", 0)
+		_left_zone.visible = true
+		_cutout_gap.visible = true
+		_right_zone.visible = true
+		_left_zone.custom_minimum_size = Vector2(left_w, 0.0)
+		_cutout_gap.custom_minimum_size = Vector2(gap_w, 0.0)
+		_right_zone.custom_minimum_size = Vector2(right_w, 0.0)
+
+		var split_idx : int = 3 if _hud_items.size() >= 5 else mini(2, _hud_items.size())
+		for i : int in _hud_items.size():
+			var item : Control = _hud_items[i]
+			var target_parent : HBoxContainer = _left_zone if i < split_idx else _right_zone
+			if item.get_parent() != target_parent:
+				item.reparent(target_parent, false)
+	else:
+		hud_hbox.add_theme_constant_override("separation", 20)
+		for item : Control in _hud_items:
+			if item.get_parent() != hud_hbox:
+				item.reparent(hud_hbox, false)
+		if _left_zone != null:
+			_left_zone.visible = false
+			_cutout_gap.visible = false
+			_right_zone.visible = false
 
 func _animate_countdown(lbl : Label, text : String) -> void:
 	lbl.text = text

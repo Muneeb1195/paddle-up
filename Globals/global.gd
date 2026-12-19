@@ -187,7 +187,7 @@ static func get_safe_bottom_inset(viewport : Viewport) -> float:
 	return maxf(bottom_px * scale_y, 0.0)
 
 static func get_playfield_offset(viewport : Viewport) -> Vector2:
-	return get_playfield_padding(viewport)
+	return Vector2(get_playfield_padding(viewport).x, 0.0)
 
 static func get_top_cutout_rect(viewport : Viewport) -> Rect2:
 	if viewport == null:
@@ -215,7 +215,8 @@ static func get_top_cutout_rect(viewport : Viewport) -> Rect2:
 func _update_camera_position() -> void:
 	if _camera == null:
 		return
-	_camera.position = BASE_VIEWPORT_SIZE * 0.5
+	var pad : Vector2 = get_playfield_padding(get_viewport())
+	_camera.position = BASE_VIEWPORT_SIZE * 0.5 + Vector2(0.0, pad.y)
 	_camera.reset_physics_interpolation()
 
 func set_amoled_mode(enabled : bool) -> void:

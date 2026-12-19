@@ -15,6 +15,8 @@ var _score_flash_tween : Tween
 
 func _ready() -> void:
 	super._ready()
+	rally_label.add_theme_font_size_override("font_size", 30)
+	speed_label.add_theme_font_size_override("font_size", 30)
 	gameplay_input_locked.connect(_on_gameplay_input_locked)
 	_set_paused(true)
 	difficulty_menu.easy.pressed.connect(_start_game)
@@ -37,7 +39,7 @@ func hide_countdown() -> void:
 
 func update_rally(count : int) -> void:
 	if count >= 3:
-		rally_label.text = "Rally: %d" % count
+		rally_label.text = "Rally %d" % count
 		rally_label.visible = true
 		rally_label.modulate.a = 1.0
 		if count >= 10:
@@ -56,16 +58,16 @@ func update_speed_indicator(current_speed : int, base_speed : int) -> void:
 		return
 	speed_label.visible = true
 	if ratio >= 2.5:
-		speed_label.text = ">>> MAX SPEED <<<"
+		speed_label.text = "MAX!"
 		speed_label.modulate = Color(1, 0.09, 0.267)
 	elif ratio >= 2.0:
-		speed_label.text = ">> FAST >>"
+		speed_label.text = "FAST"
 		speed_label.modulate = Color(0.8, 0.2, 0.0)
 	elif ratio >= 1.5:
-		speed_label.text = "> QUICK >"
+		speed_label.text = "QUICK"
 		speed_label.modulate = Color(0.8, 0.4, 0.0)
 	else:
-		speed_label.text = "Speeding Up..."
+		speed_label.text = "FAST+"
 		speed_label.modulate = Color.WHITE
 
 func flash_score(cpu_scored : bool) -> void:

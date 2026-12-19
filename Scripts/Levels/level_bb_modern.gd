@@ -83,7 +83,7 @@ func _time(delta : float) -> void:
 		var hours : int = int(float(total_sec) / 3600.0)
 		var minutes : int = int(float(total_sec) / 60.0) % 60
 		if hours > 0:
-			bb_modern_in_game_ui.time.text = "%02d : %02d : %02d" % [hours, minutes, current_second]
+			bb_modern_in_game_ui.time.text = "%dh %02dm" % [hours, minutes]
 		else:
 			bb_modern_in_game_ui.time.text = "%02d : %02d" % [minutes, current_second]
 
