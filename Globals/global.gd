@@ -99,7 +99,7 @@ func _show_next_toast() -> void:
 	var vp_w : float = vp.get_visible_rect().size.x if vp != null else BASE_VIEWPORT_SIZE.x
 	var toast_w : float = minf(680.0, vp_w - 64.0)
 	var start_x : float = (vp_w - toast_w) * 0.5
-	var target_y : float = maxf(get_safe_top_inset(vp), get_playfield_offset(vp).y) + 150.0
+	var target_y : float = 166.0
 
 	var panel : Panel = Panel.new()
 	panel.custom_minimum_size = Vector2(toast_w, 84)
@@ -187,24 +187,35 @@ static func get_safe_bottom_inset(viewport : Viewport) -> float:
 	return maxf(bottom_px * scale_y, 0.0)
 
 static func get_playfield_offset(viewport : Viewport) -> Vector2:
+	return get_playfield_padding(viewport)
+
+static func get_top_cutout_rect(viewport : Viewport) -> Rect2:
 	if viewport == null:
-		return Vector2.ZERO
-	var pad : Vector2 = get_playfield_padding(viewport)
-	var extra_y : float = maxf(viewport.get_visible_rect().size.y - BASE_VIEWPORT_SIZE.y, 0.0)
+		return Rect2()
+	var win_size : Vector2i = DisplayServer.window_get_size()
+	if win_size.x <= 0 or win_size.y <= 0:
+		return Rect2()
+	var vp_size : Vector2 = viewport.get_visible_rect().size
+	var scale_x : float = vp_size.x / float(win_size.x)
+	var scale_y : float = vp_size.y / float(win_size.y)
+	for raw : Rect2 in DisplayServer.get_display_cutouts():
+		var r : Rect2 = Rect2(
+			raw.position.x * scale_x,
+			raw.position.y * scale_y,
+			raw.size.x * scale_x,
+			raw.size.y * scale_y
+		)
+		if r.size.x > 0.0 and r.size.y > 0.0 and r.position.y < vp_size.y * 0.25:
+			return r
 	var safe_top : float = get_safe_top_inset(viewport)
-	var safe_bottom : float = get_safe_bottom_inset(viewport)
-	var max_top : float = maxf(extra_y - safe_bottom, 0.0)
-	var top_y : float = clampf(maxf(pad.y, safe_top), 0.0, max_top)
-	return Vector2(pad.x, top_y)
+	if safe_top > 0.0:
+		return Rect2(vp_size.x * 0.5 - 55.0, 0.0, 110.0, safe_top)
+	return Rect2()
 
 func _update_camera_position() -> void:
 	if _camera == null:
 		return
-	var vp : Viewport = get_viewport()
-	var pad : Vector2 = get_playfield_padding(vp)
-	var offset : Vector2 = get_playfield_offset(vp)
-	var shift_y : float = offset.y - pad.y
-	_camera.position = BASE_VIEWPORT_SIZE * 0.5 - Vector2(0.0, shift_y)
+	_camera.position = BASE_VIEWPORT_SIZE * 0.5
 	_camera.reset_physics_interpolation()
 
 func set_amoled_mode(enabled : bool) -> void:

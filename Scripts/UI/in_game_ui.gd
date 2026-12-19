@@ -15,9 +15,11 @@ signal gameplay_input_locked(locked : bool)
 @onready var save_manager : SaveManagerApi = SaveManager
 @onready var fade : Fader = Fade
 @onready var pause: Button = $MarginContainer/VBox/Pause
+@onready var hud_hbox : HBoxContainer = $MarginContainer/VBox
 
 var overlay_state : OverlayState = OverlayState.PLAYING
 var _active_pause_menu : PauseMenu = null
+var _cutout_spacer : Control = null
 
 func _ready() -> void:
 	_update_playfield_frame()
@@ -31,17 +33,60 @@ func _ready() -> void:
 
 func _update_playfield_frame() -> void:
 	var vp : Viewport = get_viewport()
-	var pf_offset : Vector2 = Globals.get_playfield_offset(vp)
-	var extra_y : float = maxf(vp.get_visible_rect().size.y - Globals.BASE_VIEWPORT_SIZE.y, 0.0) if vp != null else 0.0
-	var bottom_inset : float = maxf(extra_y - pf_offset.y, 0.0)
-	panel.offset_left = pf_offset.x + 10.0
-	panel.offset_right = -(pf_offset.x + 10.0)
-	panel.offset_top = pf_offset.y
-	panel.offset_bottom = pf_offset.y + 140.0
-	margin_container.offset_left = pf_offset.x
-	margin_container.offset_right = -pf_offset.x
-	margin_container.offset_top = pf_offset.y
-	margin_container.offset_bottom = -bottom_inset
+	var pad : Vector2 = Globals.get_playfield_padding(vp)
+	var vp_w : float = vp.get_visible_rect().size.x if vp != null else Globals.BASE_VIEWPORT_SIZE.x
+	var safe_top : float = Globals.get_safe_top_inset(vp)
+	var cutout : Rect2 = Globals.get_top_cutout_rect(vp)
+
+	panel.offset_left = pad.x + 10.0
+	panel.offset_right = -(pad.x + 10.0)
+	panel.offset_top = 10.0
+	panel.offset_bottom = 150.0
+
+	var top_radius : int = clampi(int(safe_top * 0.85), 50, 92) if safe_top > 0.0 else 50
+	var bot_radius : int = 44 if safe_top > 0.0 else 50
+	var sb : StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if sb != null:
+		sb.corner_radius_top_left = top_radius
+		sb.corner_radius_top_right = top_radius
+		sb.corner_radius_bottom_left = bot_radius
+		sb.corner_radius_bottom_right = bot_radius
+
+	margin_container.offset_left = pad.x
+	margin_container.offset_right = -pad.x
+	margin_container.offset_top = 10.0
+	margin_container.offset_bottom = -pad.y
+
+	var base_side : int = maxi(20, int(float(top_radius) * 0.42))
+	var left_m : int = base_side
+	var right_m : int = base_side
+	var need_center_spacer : bool = false
+	var spacer_w : float = 0.0
+	if cutout.size.x > 0.0 and cutout.end.y > 10.0:
+		var cx : float = cutout.position.x + cutout.size.x * 0.5
+		if cx < vp_w * 0.35:
+			left_m = maxi(left_m, int(cutout.end.x - pad.x + 16.0))
+		elif cx > vp_w * 0.65:
+			right_m = maxi(right_m, int((vp_w - cutout.position.x) - pad.x + 16.0))
+		else:
+			need_center_spacer = true
+			spacer_w = cutout.size.x + 28.0
+	margin_container.add_theme_constant_override("margin_left", left_m)
+	margin_container.add_theme_constant_override("margin_right", right_m)
+
+	if need_center_spacer:
+		if _cutout_spacer == null:
+			_cutout_spacer = Control.new()
+			_cutout_spacer.name = "CutoutSpacer"
+			_cutout_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			hud_hbox.add_child(_cutout_spacer)
+		_cutout_spacer.visible = true
+		_cutout_spacer.custom_minimum_size = Vector2(spacer_w, 0.0)
+		var real_count : int = hud_hbox.get_child_count() - 1
+		hud_hbox.move_child(_cutout_spacer, mini(2, real_count))
+	elif _cutout_spacer != null:
+		_cutout_spacer.visible = false
+		_cutout_spacer.custom_minimum_size = Vector2.ZERO
 
 func _animate_countdown(lbl : Label, text : String) -> void:
 	lbl.text = text

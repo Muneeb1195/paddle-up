@@ -23,6 +23,7 @@ const BALL_SKIN_SHADER : Shader = preload("res://Assets/Shaders/ball_skin.gdshad
 const BALL_TRAIL_DOT_SHADER : Shader = preload("res://Assets/Shaders/ball_trail_dot.gdshader")
 const TRAIL_SEGMENTS : int = 4
 const TRAIL_SCALES : Array[float] = [0.86, 0.70, 0.54, 0.38]
+const BASE_SPAWN_INTERVAL : float = 0.05
 
 var _base_speed : int = 900
 var speed_multiplier : float = 1.0
@@ -46,6 +47,7 @@ var _balls_to_spawn : int = 0
 var _spawn_pos : Vector2 = Vector2.ZERO
 var _spawn_dir : Vector2 = Vector2.ZERO
 var _spawn_index : int = 0
+var _spawn_accum : float = 0.0
 
 var new_pad_x_pos : int
 var get_pad_pos : bool = false
@@ -67,7 +69,9 @@ func _ready() -> void:
 		_ball_multi_mesh_node.material = mat
 	_setup_multimesh()
 	_setup_trail_multimesh()
-	timer.timeout.connect(_on_spawn_timer_timeout)
+
+func _spawn_interval() -> float:
+	return BASE_SPAWN_INTERVAL * 2.0 if _trail_id > 0 else BASE_SPAWN_INTERVAL
 
 func set_speed_multiplier(value: float) -> void:
 	speed_multiplier = maxf(value, 0.1)
@@ -142,9 +146,8 @@ func _process(_delta: float) -> void:
 		_update_multimesh()
 
 func _physics_process(delta: float) -> void:
-	if _active_count == 0:
-		if _spawn_index >= _balls_to_spawn:
-			bb_mod_player.set_portal_state(0)
+	if _active_count == 0 and _spawn_index >= _balls_to_spawn:
+		bb_mod_player.set_portal_state(0)
 		return
 	_hit_this_tick = false
 	for k : int in _active_count:
@@ -159,6 +162,12 @@ func _physics_process(delta: float) -> void:
 			elif ball_states[i] == BB_STATES.Stop:
 				_step_returning_ball(i, sub_delta)
 			i -= 1
+	if _spawn_index < _balls_to_spawn:
+		_spawn_accum += delta
+		var interval : float = _spawn_interval()
+		while _spawn_accum >= interval and _spawn_index < _balls_to_spawn:
+			_spawn_accum -= interval
+			_spawn_next_ball(_spawn_accum)
 	if _hit_this_tick:
 		global.vibrate(5, 0.1)
 	if move_paddle and got_pad_pos:
@@ -302,27 +311,26 @@ func _make_balls(num_of_balls: int, pos : Vector2, dir : Vector2) -> void:
 	audio_manager.ball_spawn.play()
 	_balls_to_spawn = num_of_balls
 	_spawn_pos = pos
-	_spawn_dir = dir
+	_spawn_dir = dir.normalized()
 	_spawn_index = 0
+	_spawn_accum = 0.0
 	get_pad_pos = true
-	_spawn_next_ball()
+	_spawn_next_ball(0.0)
 
-func _on_spawn_timer_timeout() -> void:
-	_spawn_next_ball()
-
-func _spawn_next_ball() -> void:
+func _spawn_next_ball(overshoot_sec : float = 0.0) -> void:
 	if _spawn_index >= _balls_to_spawn:
 		return
 	var idx : int = _get_pooled_ball()
 	if idx == -1:
 		return
-	ball_positions[idx] = _spawn_pos
-	ball_prev_positions[idx] = _spawn_pos
+	var start_pos : Vector2 = _spawn_pos + _spawn_dir * (float(_base_speed) * overshoot_sec)
+	ball_positions[idx] = start_pos
+	ball_prev_positions[idx] = start_pos - _spawn_dir * (float(_base_speed) / 60.0)
 	var init_hist : PackedVector2Array = PackedVector2Array()
 	init_hist.resize(TRAIL_SEGMENTS)
-	init_hist.fill(_spawn_pos)
+	init_hist.fill(start_pos)
 	_trail_history[idx] = init_hist
-	ball_velocities[idx] = _spawn_dir.normalized() * _base_speed
+	ball_velocities[idx] = _spawn_dir * _base_speed
 	ball_states[idx] = BB_STATES.Move
 	ball_wall_bounces[idx] = 0
 	_active_count += 1
@@ -330,8 +338,6 @@ func _spawn_next_ball() -> void:
 	if _spawn_index == _balls_to_spawn:
 		move_paddle = true
 		all_balls_spawned.emit()
-	if _spawn_index < _balls_to_spawn:
-		timer.start()
 
 func _get_pooled_ball() -> int:
 	if _active_count >= MAX_POOL:
@@ -382,6 +388,7 @@ func is_empty() -> bool:
 func cancel_spawning() -> void:
 	_balls_to_spawn = 0
 	_spawn_index = 0
+	_spawn_accum = 0.0
 	timer.stop()
 
 func clean_up() -> void:

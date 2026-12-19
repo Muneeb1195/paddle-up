@@ -7,10 +7,10 @@ static func shatter_node(body : CollisionObject2D, delay : float = 0.0) -> void:
 	body.collision_layer = 0
 	body.collision_mask = 0
 	var sprite : Sprite2D = body.get_child(0) as Sprite2D
-	if body.get_child_count() > 1:
-		var label : CanvasItem = body.get_child(1) as CanvasItem
-		if label != null:
-			label.hide()
+	for i : int in range(1, body.get_child_count()):
+		var ci : CanvasItem = body.get_child(i) as CanvasItem
+		if ci != null:
+			ci.hide()
 	var shadow : CanvasItem = sprite.get_node_or_null("DropShadow") as CanvasItem
 	if shadow != null:
 		shadow.hide()

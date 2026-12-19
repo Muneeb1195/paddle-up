@@ -4,6 +4,7 @@ class_name LevelTwinPaddles
 
 const BALL_SCENE : PackedScene = preload("res://Scenes/Entities/Ball/ball.tscn")
 const TARGET_SCENE : PackedScene = preload("res://Scenes/Brick/circle_brick.tscn")
+const HEART_TEX : Texture2D = preload("res://Assets/Block/heart.svg")
 
 const PADDLE_MIN_X : float = 100.0
 const PADDLE_MAX_X : float = 900.0
@@ -178,7 +179,17 @@ func _spawn_target() -> void:
 	var sprite : Sprite2D = target.get_child(0) as Sprite2D
 	var label : Label = target.get_child(1) as Label
 	sprite.modulate = Color("#10B981") if is_life else global._choose_color()
-	label.text = "+1♥" if is_life else "+5"
+	if is_life:
+		label.text = "+1"
+		label.offset_left -= 14.0
+		label.offset_right -= 14.0
+		var heart : Sprite2D = Sprite2D.new()
+		heart.texture = HEART_TEX
+		heart.scale = Vector2(0.42, 0.42)
+		heart.position = Vector2(18.0, 0.0)
+		target.add_child(heart)
+	else:
+		label.text = "+5"
 	_targets.append(target)
 
 func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
