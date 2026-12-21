@@ -394,7 +394,7 @@ func _finish_round_clear() -> void:
 	}, true)
 	ui.show_feedback(clear_msg, global._choose_color())
 	await get_tree().create_timer(0.55).timeout
-	if _ended:
+	if not is_inside_tree() or _ended:
 		return
 	round_num += 1
 	_setup_round()

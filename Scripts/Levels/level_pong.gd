@@ -118,10 +118,16 @@ func _start_countdown() -> void:
 
 	pong_in_game_ui.show_countdown("3")
 	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree():
+		return
 	pong_in_game_ui.show_countdown("2")
 	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree():
+		return
 	pong_in_game_ui.show_countdown("1")
 	await get_tree().create_timer(GameConfig.COUNTDOWN_SEC, false).timeout
+	if not is_inside_tree():
+		return
 	pong_in_game_ui.hide_countdown()
 	_countdown_active = false
 
@@ -129,6 +135,8 @@ func _start_countdown() -> void:
 	ball.set_physics_process(true)
 	ball.speed = ball_starting_speed
 	await get_tree().create_timer(GameConfig.SERVE_DELAY, false).timeout
+	if not is_inside_tree():
+		return
 	ball._pong_start(randf() < 0.5)
 
 func _on_rally_hit() -> void:

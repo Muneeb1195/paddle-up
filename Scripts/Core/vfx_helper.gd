@@ -29,6 +29,9 @@ class _ShockwaveRing extends Node2D:
 		var col : Color = Color(color.r, color.g, color.b, (1.0 - _t) * 0.85)
 		draw_arc(Vector2.ZERO, rad, 0.0, TAU, 32, col, line_width * (1.0 - _t * 0.5), true)
 
+	func _enter_tree() -> void:
+		VfxHelper._active_rings += 1
+
 	func _exit_tree() -> void:
 		VfxHelper._active_rings = maxi(0, VfxHelper._active_rings - 1)
 
@@ -70,6 +73,8 @@ class _SparkBurst extends Node2D:
 		for i : int in _count:
 			var p : Vector2 = _positions[i]
 			var s : float = _sizes[i] * a
+			if s < 0.5:
+				continue
 			var pts : PackedVector2Array = PackedVector2Array([
 				p + Vector2(0.0, -s),
 				p + Vector2(s, 0.0),
@@ -77,6 +82,9 @@ class _SparkBurst extends Node2D:
 				p + Vector2(-s, 0.0),
 			])
 			draw_colored_polygon(pts, col)
+
+	func _enter_tree() -> void:
+		VfxHelper._active_sparks += _count
 
 	func _exit_tree() -> void:
 		VfxHelper._active_sparks = maxi(0, VfxHelper._active_sparks - _count)
@@ -114,28 +122,26 @@ static func style_paddle(sprite : Sprite2D, style_id : int) -> void:
 		sprite.material = mat
 
 static func spawn_ring(parent : Node, pos : Vector2, color : Color, max_radius : float = 64.0, duration : float = 0.22, width : float = 4.0) -> void:
-	if parent == null or _active_rings >= MAX_RINGS:
+	if parent == null or not parent.is_inside_tree() or _active_rings >= MAX_RINGS:
 		return
 	var ring : _ShockwaveRing = _ShockwaveRing.new()
-	ring.global_position = pos
+	ring.position = pos
 	ring.color = color
 	ring.max_radius = max_radius
 	ring.duration = duration
 	ring.line_width = width
-	_active_rings += 1
-	parent.add_child(ring)
+	parent.add_child.call_deferred(ring)
 
 static func spawn_sparks(parent : Node, pos : Vector2, color : Color, count : int = 7, speed : float = 280.0) -> void:
-	if parent == null or count <= 0:
+	if parent == null or not parent.is_inside_tree() or count <= 0:
 		return
 	var allowed : int = mini(count, MAX_SPARKS - _active_sparks)
 	if allowed <= 0:
 		return
 	var burst : _SparkBurst = _SparkBurst.new()
-	burst.global_position = pos
+	burst.position = pos
 	burst.setup(allowed, speed, color)
-	_active_sparks += allowed
-	parent.add_child(burst)
+	parent.add_child.call_deferred(burst)
 
 static func squash_paddle(paddle_node : Node2D) -> void:
 	if paddle_node == null:
@@ -158,7 +164,7 @@ static func squash_paddle(paddle_node : Node2D) -> void:
 	sprite.set_meta(&"vfx_squash_tween", tw)
 
 static func spawn_popup(parent : Node, pos : Vector2, text : String, color : Color, font_size : int = 34) -> void:
-	if parent == null:
+	if parent == null or not parent.is_inside_tree():
 		return
 	var lbl : Label = Label.new()
 	lbl.text = text
@@ -171,12 +177,15 @@ static func spawn_popup(parent : Node, pos : Vector2, text : String, color : Col
 	lbl.pivot_offset = Vector2(180.0, 30.0)
 	lbl.scale = Vector2(0.7, 0.7)
 	lbl.z_index = 20
-	parent.add_child(lbl)
-	var tw : Tween = lbl.create_tween().set_parallel(true)
+	parent.add_child.call_deferred(lbl)
+	var tw : Tween = parent.create_tween().set_parallel(true)
 	tw.tween_property(lbl, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "position:y", lbl.position.y - 75.0, 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lbl, "modulate:a", 0.0, 0.45).set_delay(0.22)
-	tw.chain().tween_callback(lbl.queue_free)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(lbl):
+			lbl.queue_free()
+	)
 
 static func celebrate_clear(parent : Node, center : Vector2, color : Color, text : String = "ALL CLEAR!") -> void:
 	spawn_ring(parent, center, color, 260.0, 0.45, 7.0)
@@ -234,6 +243,11 @@ static func set_edge_pulse(host : Node, intensity : float, color : Color) -> voi
 		panel = host.get_meta(&"vfx_edge_pulse") as Panel
 	if intensity <= 0.0:
 		if panel != null and is_instance_valid(panel):
+			if panel.has_meta(&"vfx_pulse_tween"):
+				var old_tw : Tween = panel.get_meta(&"vfx_pulse_tween") as Tween
+				if old_tw != null and old_tw.is_valid():
+					old_tw.kill()
+				panel.remove_meta(&"vfx_pulse_tween")
 			panel.visible = false
 		return
 	if panel == null or not is_instance_valid(panel):

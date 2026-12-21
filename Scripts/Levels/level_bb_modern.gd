@@ -128,10 +128,14 @@ func _next_level() -> void:
 	trajectory_line.hide()
 	var tween : Tween = brick_field.advance_row()
 	await tween.finished
+	if not is_inside_tree():
+		return
 	if brick_field.has_reached_lose_row():
 		if global.daily_seed == 0:
 			save_manager.delete_save(SaveManager.GameKind.BB_MODERN)
 		await brick_field.explode_all_bricks()
+		if not is_inside_tree():
+			return
 		ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_MODERN, {
 			"bricks_for_xp": brick_field.bricks_broken_this_run,
 			"bb_modern_level": level,

@@ -238,6 +238,19 @@ func camera_kick(strength : float = 6.0, dir : Vector2 = Vector2.ZERO) -> void:
 	_kick_tween = create_tween()
 	_kick_tween.tween_property(_camera, "offset", Vector2.ZERO, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+func reset_camera_effects() -> void:
+	if _kick_tween != null and _kick_tween.is_valid():
+		_kick_tween.kill()
+		_kick_tween = null
+	if _camera != null:
+		_camera.offset = Vector2.ZERO
+	Engine.time_scale = 1.0
+	_hit_stop_active = false
+
+func _notification(what : int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		reset_camera_effects()
+
 func hit_stop(duration_sec : float = 0.025) -> void:
 	if _hit_stop_active or get_tree().paused:
 		return

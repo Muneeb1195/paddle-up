@@ -117,7 +117,7 @@ func _limit_shooting_angle() -> void:
 func _reset() -> void:
 	if lives > 0:
 		await get_tree().create_timer(1.0).timeout
-		if not is_instance_valid(ball):
+		if not is_inside_tree() or not is_instance_valid(ball):
 			return
 		ball.set_physics_process(true)
 		ball_launched = false
@@ -161,6 +161,8 @@ func _on_ball_bb_classic_next_level() -> void:
 	var next_level : int = level + GameConfig.SCORE_INCREMENT
 	var tween : Tween = brick_field.advance_row(_hp_for_level(next_level))
 	await tween.finished
+	if not is_inside_tree():
+		return
 	if brick_field.has_reached_lose_row():
 		_advancing_row = false
 		await _trigger_lose()
@@ -191,6 +193,8 @@ func _trigger_lose() -> void:
 	if global.daily_seed == 0:
 		save_manager.delete_save(SaveManager.GameKind.BB_CLASSIC)
 	await brick_field.explode_all_bricks()
+	if not is_inside_tree():
+		return
 	ProgressionManager.record_match_end(SaveManagerApi.GameKind.BB_CLASSIC, {
 		"bricks_for_xp": brick_field.bricks_broken_this_run,
 		"bb_classic_level": level,

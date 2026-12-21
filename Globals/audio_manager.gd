@@ -154,8 +154,8 @@ func _bake_music_loop(track : Dictionary) -> AudioStreamWAV:
 	wav.stereo = false
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
-	wav.loop_end = total_samples
 	wav.data = data
+	wav.loop_end = maxi(1, total_samples - 2)
 	return wav
 
 func set_sfx_enabled(enabled : bool) -> void:

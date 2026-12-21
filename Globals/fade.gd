@@ -30,7 +30,13 @@ func _fade_to_normal() -> void:
 	var tween : Tween = create_tween().set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(color_rect,"modulate:a",0.0,0.5).from_current()
 
+func _reset_effects() -> void:
+	var g : Globals = get_node_or_null("/root/Global") as Globals
+	if g != null:
+		g.reset_camera_effects()
+
 func _unpause_game() -> void:
+	_reset_effects()
 	get_tree().paused = false
 	_fade_to_normal()
 
@@ -38,6 +44,7 @@ func _change_scene(scene : PackedScene) -> void:
 	if _changing_scene or scene == null:
 		return
 	_changing_scene = true
+	_reset_effects()
 	if get_tree().paused:
 		get_tree().paused = false
 	_fade_to_black()
