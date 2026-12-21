@@ -70,8 +70,17 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
 	ProgressionManager.save_if_dirty()
 
+var _volley_combo : int = 0
+
 func _on_brick_broken() -> void:
+	_volley_combo += 1
 	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_CLASSIC, {"bb_classic_bricks": 1}, false)
+	if _volley_combo >= 3:
+		VfxHelper.show_combo(self, _volley_combo, global._choose_color())
+	if brick_field.is_empty():
+		VfxHelper.celebrate_clear(self, Vector2(500.0, 900.0), global._choose_color(), "ALL CLEAR!")
+		global.camera_kick(6.0)
+		global.hit_stop(0.03)
 
 func _physics_process(_delta: float) -> void:
 	if not ball_launched and is_instance_valid(ball):

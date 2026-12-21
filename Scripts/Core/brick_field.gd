@@ -62,7 +62,11 @@ func _process(delta : float) -> void:
 				continue
 			var s : float = maxf(0.24, float(_pop_sprites[sp]) - 0.30 * delta)
 			sp.scale = Vector2(s, s)
+			var frac : float = (s - 0.24) / 0.03
+			var glow : float = 1.0 + frac * 0.85
+			sp.self_modulate = Color(glow, glow, glow, 1.0)
 			if s <= 0.24:
+				sp.self_modulate = Color.WHITE
 				to_erase.append(sp)
 			else:
 				_pop_sprites[sp] = s
@@ -146,6 +150,8 @@ func damage_brick(block : StaticBody2D) -> void:
 		audio_manager.play_brick_break()
 		_dirty_bricks.erase(id)
 		var sprite : Sprite2D = block.get_child(0) as Sprite2D
+		var brick_col : Color = sprite.modulate
+		var brick_pos : Vector2 = block.global_position
 		_pop_sprites.erase(sprite)
 		_bricks.remove_at(idx)
 		_hps.remove_at(idx)
@@ -154,6 +160,9 @@ func damage_brick(block : StaticBody2D) -> void:
 			_index_map[_bricks[i].get_instance_id()] = i
 		rebuild_occupancy()
 		_shake()
+		VfxHelper.spawn_ring(get_parent(), brick_pos, brick_col, 56.0, 0.22, 3.5)
+		VfxHelper.spawn_sparks(get_parent(), brick_pos, brick_col, 6, 260.0)
+		global.camera_kick(3.5)
 		if _danger_vignette != null and _danger_vignette.visible and get_lowest_y() < lose_row_y - GameConfig.GRID_SIZE:
 			_update_danger_warning()
 		_play_break_effect.call_deferred(block)
@@ -162,7 +171,11 @@ func damage_brick(block : StaticBody2D) -> void:
 		_dirty_bricks[id] = true
 		var sprite : Sprite2D = block.get_child(0) as Sprite2D
 		sprite.scale = Vector2(0.27, 0.27)
+		sprite.self_modulate = Color(1.85, 1.85, 1.85, 1.0)
 		_pop_sprites[sprite] = 0.27
+
+func is_empty() -> bool:
+	return _bricks.is_empty()
 
 func get_lowest_y() -> float:
 	var max_y : float = -INF

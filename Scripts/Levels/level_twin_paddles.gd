@@ -167,13 +167,30 @@ func _spawn_ball() -> void:
 	_balls.append(ball)
 	_update_balls_label()
 
+func _pick_grid_target_pos() -> Vector2:
+	var pos : Vector2 = GameConfig.BLOCK_START_POS + Vector2(float(GameConfig.GRID_SIZE) * 4.0, float(GameConfig.GRID_SIZE) * 8.0)
+	for _attempt : int in 16:
+		var col : int = _rng.randi_range(1, 8) if _rng != null else randi_range(1, 8)
+		var row : int = _rng.randi_range(4, 13) if _rng != null else randi_range(4, 13)
+		pos = Vector2(
+			GameConfig.BLOCK_START_POS.x + float(col) * float(GameConfig.GRID_SIZE),
+			GameConfig.BLOCK_START_POS.y + float(row) * float(GameConfig.GRID_SIZE)
+		)
+		var occupied : bool = false
+		for existing : StaticBody2D in _targets:
+			if is_instance_valid(existing) and existing.position.distance_squared_to(pos) < 100.0:
+				occupied = true
+				break
+		if not occupied:
+			return pos
+	return pos
+
 func _spawn_target() -> void:
 	_targets_spawned += 1
 	var target : StaticBody2D = TARGET_SCENE.instantiate() as StaticBody2D
 	var is_life : bool = _lives < 3 and (_targets_spawned % 4 == 0)
 	target.add_to_group(&"TwinLifeTarget" if is_life else &"TwinTarget")
-	var pos : Vector2 = Vector2(_rng.randf_range(180.0, 820.0), _rng.randf_range(550.0, 1550.0)) if _rng != null else Vector2(randf_range(180.0, 820.0), randf_range(550.0, 1550.0))
-	target.position = pos
+	target.position = _pick_grid_target_pos()
 	targets_container.add_child(target)
 	target.reset_physics_interpolation()
 	var sprite : Sprite2D = target.get_child(0) as Sprite2D
@@ -197,6 +214,8 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		return
 	if collider == bottom_paddle:
 		audio_manager.play_paddle_hit()
+		VfxHelper.squash_paddle(collider)
+		VfxHelper.spawn_ring(self, ball.global_position, global._choose_color(), 42.0, 0.18, 3.0)
 		if ball.direction.y > -0.35:
 			ball.direction.y = -0.35
 			ball.direction.x = signf(ball.direction.x if ball.direction.x != 0.0 else 1.0) * sqrt(maxf(0.0, 1.0 - ball.direction.y * ball.direction.y))
@@ -206,6 +225,8 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		score += 1
 	elif collider == top_paddle:
 		audio_manager.play_paddle_hit()
+		VfxHelper.squash_paddle(collider)
+		VfxHelper.spawn_ring(self, ball.global_position, global._choose_color(), 42.0, 0.18, 3.0)
 		if ball.direction.y < 0.35:
 			ball.direction.y = 0.35
 			ball.direction.x = signf(ball.direction.x if ball.direction.x != 0.0 else 1.0) * sqrt(maxf(0.0, 1.0 - ball.direction.y * ball.direction.y))
@@ -220,12 +241,21 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		_bonuses_collected += 1
 		ProgressionManager.record_progress(SaveManagerApi.GameKind.TWIN_PADDLES, {"twin_bonuses": 1}, false)
 		score += 5
+		VfxHelper.spawn_ring(self, target.global_position, global._choose_color(), 76.0, 0.26, 4.0)
+		VfxHelper.spawn_sparks(self, target.global_position, global._choose_color(), 9, 300.0)
+		VfxHelper.spawn_popup(self, target.global_position, "+5", global._choose_color(), 38)
+		global.camera_kick(4.0)
 		_shatter_target(target)
 	elif collider.is_in_group(&"TwinLifeTarget"):
 		audio_manager.play_level_up()
 		var target : StaticBody2D = collider as StaticBody2D
 		_targets.erase(target)
 		lives = mini(3, _lives + 1)
+		VfxHelper.spawn_ring(self, target.global_position, Color("#10B981"), 96.0, 0.30, 5.0)
+		VfxHelper.spawn_sparks(self, target.global_position, Color("#10B981"), 12, 340.0)
+		VfxHelper.spawn_popup(self, target.global_position, "+1 LIFE", Color("#10B981"), 40)
+		global.camera_kick(6.0)
+		global.hit_stop(0.025)
 		_shatter_target(target)
 
 func _shatter_target(target : StaticBody2D) -> void:
@@ -234,3 +264,4 @@ func _shatter_target(target : StaticBody2D) -> void:
 func _update_balls_label() -> void:
 	if is_instance_valid(ui):
 		ui.balls_label.text = "Balls: %d" % _balls.size()
+	VfxHelper.set_edge_pulse(self, clampf(float(_balls.size() - 2) * 0.35, 0.0, 1.0), global._choose_color())

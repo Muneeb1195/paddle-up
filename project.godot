@@ -16,8 +16,9 @@ run/main_scene="res://Scenes/Main_Menu_UI/main_menu_ui.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60
-boot_splash/bg_color=Color(0.9, 0.9, 0.9, 1)
-boot_splash/image="res://Assets/g1.png"
+config/project_settings_override="user://override.cfg"
+boot_splash/bg_color=Color(0.96, 0.96, 0.96, 1)
+boot_splash/image="res://Assets/splash_light.png"
 config/icon="res://icon.svg"
 
 [autoload]

@@ -57,8 +57,17 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
 	ProgressionManager.save_if_dirty()
 
+var _volley_combo : int = 0
+
 func _on_brick_broken() -> void:
+	_volley_combo += 1
 	ProgressionManager.record_progress(SaveManagerApi.GameKind.BB_MODERN, {"bb_modern_bricks": 1}, false)
+	if _volley_combo >= 3:
+		VfxHelper.show_combo(self, _volley_combo, global._choose_color())
+	if brick_field.is_empty():
+		VfxHelper.celebrate_clear(self, Vector2(500.0, 900.0), global._choose_color(), "ALL CLEAR!")
+		global.camera_kick(6.0)
+		global.hit_stop(0.03)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -88,6 +97,7 @@ func _time(delta : float) -> void:
 			bb_modern_in_game_ui.time.text = "%02d : %02d" % [minutes, current_second]
 
 func _shoot() -> void:
+	_volley_combo = 0
 	trajectory_line.hide()
 	balls._make_balls(num_of_balls,trajectory_line.global_position,trajectory_line.get_forward_direction())
 

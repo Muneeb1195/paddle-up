@@ -7,6 +7,7 @@ const MUSIC_SAMPLE_RATE : float = 11025.0
 const POOL_SIZE : int = 5
 const TRACK_DURATION_SEC : float = 120.0
 const TRACK_GAP_SEC : float = 10.0
+const MUSIC_VOLUME_DB : float = -17.0
 
 const TRACKS : Array[Dictionary] = [
 	{"step": 0.65, "timbre": 0, "bass": [130.81, 146.83, 164.81, 130.81], "melody": [261.63, 196.00, 220.00, 196.00, 293.66, 220.00, 261.63, 196.00]},
@@ -39,11 +40,9 @@ var _wav_buy : AudioStreamWAV
 var _wav_deny : AudioStreamWAV
 
 var _music_player : AudioStreamPlayer = null
-var _music_pb : AudioStreamGeneratorPlayback = null
-var _music_buf : PackedVector2Array = PackedVector2Array()
-var _music_phase : float = 0.0
-var _bass_phase : float = 0.0
-var _music_time : float = 0.0
+var _music_timer : Timer = null
+var _music_tween : Tween = null
+var _music_in_gap : bool = false
 var _track_idx : int = 0
 var _sfx_enabled : bool = true
 var _music_enabled : bool = true
@@ -77,15 +76,87 @@ func _ready() -> void:
 
 func _setup_music() -> void:
 	_music_player = AudioStreamPlayer.new()
-	var gen : AudioStreamGenerator = AudioStreamGenerator.new()
-	gen.mix_rate = MUSIC_SAMPLE_RATE
-	gen.buffer_length = 0.25
-	_music_player.stream = gen
-	_music_player.volume_db = -17.0
+	_music_player.volume_db = MUSIC_VOLUME_DB
 	add_child(_music_player)
+	_music_timer = Timer.new()
+	_music_timer.one_shot = true
+	_music_timer.timeout.connect(_on_music_timer_timeout)
+	add_child(_music_timer)
 	if _music_enabled:
-		_music_player.play()
-		_music_pb = _music_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		_start_current_track()
+
+func _start_current_track() -> void:
+	if _music_player == null or _music_timer == null:
+		return
+	_music_in_gap = false
+	_music_player.stream = _bake_music_loop(TRACKS[_track_idx])
+	_music_player.volume_db = -55.0
+	_music_player.play()
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = create_tween()
+	_music_tween.tween_property(_music_player, "volume_db", MUSIC_VOLUME_DB, 2.0)
+	_music_timer.start(maxf(1.0, TRACK_DURATION_SEC - 2.0))
+
+func _on_music_timer_timeout() -> void:
+	if not _music_enabled or _music_player == null:
+		return
+	if not _music_in_gap:
+		_music_in_gap = true
+		if _music_tween != null and _music_tween.is_valid():
+			_music_tween.kill()
+		_music_tween = create_tween()
+		_music_tween.tween_property(_music_player, "volume_db", -55.0, 2.0)
+		_music_tween.tween_callback(func() -> void:
+			if _music_player != null:
+				_music_player.stop()
+			if _music_enabled and _music_timer != null:
+				_music_timer.start(TRACK_GAP_SEC)
+		)
+	else:
+		_track_idx = (_track_idx + 1) % TRACKS.size()
+		_start_current_track()
+
+func _bake_music_loop(track : Dictionary) -> AudioStreamWAV:
+	var step_dur : float = float(track["step"])
+	var timbre : int = int(track["timbre"])
+	var bass_notes : Array = track["bass"] as Array
+	var mel_notes : Array = track["melody"] as Array
+	var steps_count : int = 16
+	var total_samples : int = int(round(float(steps_count) * step_dur * MUSIC_SAMPLE_RATE))
+	var data : PackedByteArray = PackedByteArray()
+	data.resize(total_samples * 2)
+	var dt : float = 1.0 / MUSIC_SAMPLE_RATE
+	var mel_phase : float = 0.0
+	var bass_phase : float = 0.0
+	var fade_samples : float = MUSIC_SAMPLE_RATE * 0.02
+	for idx : int in total_samples:
+		var t : float = float(idx) * dt
+		var step_time : float = fposmod(t, step_dur)
+		var note_idx : int = int(t / step_dur)
+		var mel_freq : float = float(mel_notes[note_idx % mel_notes.size()])
+		var bass_freq : float = float(bass_notes[int(float(note_idx) / 4.0) % bass_notes.size()])
+		mel_phase = fposmod(mel_phase + mel_freq * dt, 1.0)
+		bass_phase = fposmod(bass_phase + bass_freq * dt, 1.0)
+		var mel_wave : float = sin(TAU * mel_phase)
+		if timbre == 1:
+			mel_wave = mel_wave * 0.75 + sin(TAU * mel_phase * 2.0) * 0.25
+		elif timbre == 2:
+			mel_wave = 1.0 - 4.0 * absf(mel_phase - 0.5)
+		var mel_env : float = minf(1.0, step_time / 0.03) * exp(-3.2 * step_time)
+		var bass_wave : float = sin(TAU * bass_phase) * 0.45
+		var loop_env : float = minf(1.0, float(idx) / fade_samples) * minf(1.0, float(total_samples - 1 - idx) / fade_samples)
+		var sample : float = (mel_wave * mel_env * 0.18 + bass_wave * 0.14) * loop_env
+		data.encode_s16(idx * 2, clampi(int(sample * 32767.0), -32767, 32767))
+	var wav : AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = int(MUSIC_SAMPLE_RATE)
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = total_samples
+	wav.data = data
+	return wav
 
 func set_sfx_enabled(enabled : bool) -> void:
 	_sfx_enabled = enabled
@@ -97,12 +168,15 @@ func set_music_enabled(enabled : bool) -> void:
 	if _music_player == null:
 		return
 	if enabled:
-		if not _music_player.playing:
-			_music_player.play()
-		_music_pb = _music_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		if not _music_player.playing and not _music_in_gap:
+			_start_current_track()
 	else:
+		if _music_tween != null and _music_tween.is_valid():
+			_music_tween.kill()
+		if _music_timer != null:
+			_music_timer.stop()
+		_music_in_gap = false
 		_music_player.stop()
-		_music_pb = null
 
 func set_ad_muted(muted : bool) -> void:
 	if _ad_muted == muted:
@@ -113,57 +187,13 @@ func set_ad_muted(muted : bool) -> void:
 		_music_player.stream_paused = muted
 
 func _exit_tree() -> void:
-	_music_pb = null
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	if _music_timer != null:
+		_music_timer.stop()
 	if _music_player != null:
 		_music_player.stop()
 		_music_player.stream = null
-
-func _process(_delta : float) -> void:
-	if not _music_enabled or _music_pb == null:
-		return
-	var frames : int = _music_pb.get_frames_available()
-	if frames <= 0:
-		return
-	if _music_buf.size() != frames:
-		_music_buf.resize(frames)
-	var track : Dictionary = TRACKS[_track_idx]
-	var step_dur : float = float(track["step"])
-	var timbre : int = int(track["timbre"])
-	var bass_notes : Array = track["bass"] as Array
-	var mel_notes : Array = track["melody"] as Array
-	var dt : float = 1.0 / MUSIC_SAMPLE_RATE
-	for idx : int in frames:
-		_music_time += dt
-		if _music_time >= TRACK_DURATION_SEC + TRACK_GAP_SEC:
-			_music_time = 0.0
-			_track_idx = (_track_idx + 1) % TRACKS.size()
-			track = TRACKS[_track_idx]
-			step_dur = float(track["step"])
-			timbre = int(track["timbre"])
-			bass_notes = track["bass"] as Array
-			mel_notes = track["melody"] as Array
-		if _music_time >= TRACK_DURATION_SEC:
-			_music_buf[idx] = Vector2.ZERO
-			continue
-		var step_time : float = fposmod(_music_time, step_dur)
-		var note_idx : int = int(_music_time / step_dur)
-		var mel_freq : float = float(mel_notes[note_idx % mel_notes.size()])
-		var bass_freq : float = float(bass_notes[int(float(note_idx) / 4.0) % bass_notes.size()])
-		_music_phase = fposmod(_music_phase + mel_freq * dt, 1.0)
-		_bass_phase = fposmod(_bass_phase + bass_freq * dt, 1.0)
-
-		var mel_wave : float = sin(TAU * _music_phase)
-		if timbre == 1:
-			mel_wave = mel_wave * 0.75 + sin(TAU * _music_phase * 2.0) * 0.25
-		elif timbre == 2:
-			mel_wave = 1.0 - 4.0 * absf(_music_phase - 0.5)
-
-		var mel_env : float = minf(1.0, step_time / 0.03) * exp(-3.2 * step_time)
-		var bass_wave : float = sin(TAU * _bass_phase) * 0.45
-		var fade_io : float = minf(1.0, _music_time / 2.0) * minf(1.0, (TRACK_DURATION_SEC - _music_time) / 2.0)
-		var sample : float = (mel_wave * mel_env * 0.18 + bass_wave * 0.14) * fade_io
-		_music_buf[idx] = Vector2(sample, sample)
-	_music_pb.push_buffer(_music_buf)
 
 func _bake_wav(freqs : Array[float], note_dur : float, amp : float = 0.30) -> AudioStreamWAV:
 	var samples_per_note : int = int(SAMPLE_RATE * note_dur)

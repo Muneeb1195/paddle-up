@@ -40,7 +40,9 @@ var _ball_multi_mesh_node : MultiMeshInstance2D
 var _trail_multimesh : MultiMesh = null
 var _trail_node : MultiMeshInstance2D = null
 var _trail_id : int = 0
-var _trail_history : Array[PackedVector2Array] = []
+var _trail_history : PackedVector2Array = PackedVector2Array()
+var _ball_buf : PackedFloat32Array = PackedFloat32Array()
+var _trail_buf : PackedFloat32Array = PackedFloat32Array()
 var _trail_tick : int = 0
 
 var _balls_to_spawn : int = 0
@@ -98,8 +100,9 @@ func _setup_multimesh() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mm.mesh = mesh
 	mm.instance_count = INITIAL_POOL
-	for i : int in INITIAL_POOL:
-		mm.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+	mm.custom_aabb = AABB(Vector3(-100.0, -100.0, -10.0), Vector3(1200.0, 2300.0, 20.0))
+	_ball_buf = _resize_mm_buffer(PackedFloat32Array(), INITIAL_POOL)
+	mm.buffer = _ball_buf
 	mm.visible_instance_count = 0
 	_ball_multi_mesh_node.multimesh = mm
 	_ball_multi_mesh_node.texture = preload("res://Assets/Ball/ball.png")
@@ -131,13 +134,18 @@ func _setup_trail_multimesh() -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.mesh = _multimesh.mesh
 	mm.instance_count = INITIAL_POOL * TRAIL_SEGMENTS
-	for i : int in mm.instance_count:
-		mm.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+	mm.custom_aabb = AABB(Vector3(-100.0, -100.0, -10.0), Vector3(1200.0, 2300.0, 20.0))
+	_trail_buf = _resize_mm_buffer(PackedFloat32Array(), INITIAL_POOL * TRAIL_SEGMENTS)
+	mm.buffer = _trail_buf
 	mm.visible_instance_count = 0
 	_trail_node.multimesh = mm
 	_trail_multimesh = mm
 	add_child(_trail_node)
 	move_child(_trail_node, 0)
+
+func _resize_mm_buffer(buf : PackedFloat32Array, new_instances : int) -> PackedFloat32Array:
+	buf.resize(new_instances * 8)
+	return buf
 
 var _hit_this_tick : bool = false
 
@@ -168,6 +176,15 @@ func _physics_process(delta: float) -> void:
 		while _spawn_accum >= interval and _spawn_index < _balls_to_spawn:
 			_spawn_accum -= interval
 			_spawn_next_ball(_spawn_accum)
+	if _trail_multimesh != null:
+		_trail_tick += 1
+		var shift_interval : int = 3 if _trail_id == 3 else 2
+		if (_trail_tick % shift_interval) == 0:
+			for i : int in _active_count:
+				var h_base : int = i * TRAIL_SEGMENTS
+				for s : int in range(TRAIL_SEGMENTS - 1, 0, -1):
+					_trail_history[h_base + s] = _trail_history[h_base + s - 1]
+				_trail_history[h_base] = ball_positions[i]
 	if _hit_this_tick:
 		global.vibrate(5, 0.1)
 	if move_paddle and got_pad_pos:
@@ -275,37 +292,47 @@ func _clamp_bounds(idx: int) -> void:
 
 func _update_multimesh() -> void:
 	if _active_count > _multimesh.instance_count:
-		var old_count : int = _multimesh.instance_count
-		_multimesh.instance_count = mini(MAX_POOL, maxi(_active_count, old_count * 2))
-		for i : int in range(old_count, _multimesh.instance_count):
-			_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
+		var new_count : int = mini(MAX_POOL, maxi(_active_count, _multimesh.instance_count * 2))
+		_multimesh.instance_count = new_count
+		_ball_buf = _resize_mm_buffer(_ball_buf, new_count)
 	var frac : float = Engine.get_physics_interpolation_fraction()
 	for i : int in _active_count:
-		_multimesh.set_instance_transform_2d(i, Transform2D(0.0, ball_prev_positions[i].lerp(ball_positions[i], frac)))
+		var p : Vector2 = ball_prev_positions[i].lerp(ball_positions[i], frac)
+		var b : int = i * 8
+		_ball_buf[b] = 1.0
+		_ball_buf[b + 1] = 0.0
+		_ball_buf[b + 2] = 0.0
+		_ball_buf[b + 3] = p.x
+		_ball_buf[b + 4] = 0.0
+		_ball_buf[b + 5] = 1.0
+		_ball_buf[b + 6] = 0.0
+		_ball_buf[b + 7] = p.y
 	_multimesh.visible_instance_count = _active_count
+	_multimesh.buffer = _ball_buf
 	if _trail_multimesh != null:
 		var active_segs : int = 4 if _active_count < 100 else (2 if _active_count <= 250 else 1)
 		var needed : int = _active_count * active_segs
 		if needed > _trail_multimesh.instance_count:
-			var old_t : int = _trail_multimesh.instance_count
-			_trail_multimesh.instance_count = mini(MAX_POOL * TRAIL_SEGMENTS, maxi(needed, old_t * 2))
-			for i : int in range(old_t, _trail_multimesh.instance_count):
-				_trail_multimesh.set_instance_transform_2d(i, OFFSCREEN_TRANSFORM)
-		_trail_tick += 1
-		var shift_interval : int = 3 if _trail_id == 3 else 2
-		var shift_history : bool = (_trail_tick % shift_interval) == 0
+			var new_t : int = mini(MAX_POOL * TRAIL_SEGMENTS, maxi(needed, _trail_multimesh.instance_count * 2))
+			_trail_multimesh.instance_count = new_t
+			_trail_buf = _resize_mm_buffer(_trail_buf, new_t)
 		var scale_mult : float = 1.2 if (_trail_id == 4 or _trail_id == 2) else (0.95 if _trail_id == 5 else 1.0)
 		for i : int in _active_count:
-			var hist : PackedVector2Array = _trail_history[i]
+			var h_base : int = i * TRAIL_SEGMENTS
 			for s : int in active_segs:
 				var sc : float = TRAIL_SCALES[s] * scale_mult
-				_trail_multimesh.set_instance_transform_2d(i * active_segs + s, Transform2D(0.0, Vector2(sc, sc), 0.0, hist[s]))
-			if shift_history:
-				for s : int in range(TRAIL_SEGMENTS - 1, 0, -1):
-					hist[s] = hist[s - 1]
-				hist[0] = ball_positions[i]
-				_trail_history[i] = hist
+				var hp : Vector2 = _trail_history[h_base + s]
+				var tb : int = (i * active_segs + s) * 8
+				_trail_buf[tb] = sc
+				_trail_buf[tb + 1] = 0.0
+				_trail_buf[tb + 2] = 0.0
+				_trail_buf[tb + 3] = hp.x
+				_trail_buf[tb + 4] = 0.0
+				_trail_buf[tb + 5] = sc
+				_trail_buf[tb + 6] = 0.0
+				_trail_buf[tb + 7] = hp.y
 		_trail_multimesh.visible_instance_count = needed
+		_trail_multimesh.buffer = _trail_buf
 
 func _make_balls(num_of_balls: int, pos : Vector2, dir : Vector2) -> void:
 	audio_manager.ball_spawn.play()
@@ -326,10 +353,9 @@ func _spawn_next_ball(overshoot_sec : float = 0.0) -> void:
 	var start_pos : Vector2 = _spawn_pos + _spawn_dir * (float(_base_speed) * overshoot_sec)
 	ball_positions[idx] = start_pos
 	ball_prev_positions[idx] = start_pos - _spawn_dir * (float(_base_speed) / 60.0)
-	var init_hist : PackedVector2Array = PackedVector2Array()
-	init_hist.resize(TRAIL_SEGMENTS)
-	init_hist.fill(start_pos)
-	_trail_history[idx] = init_hist
+	var h_base : int = idx * TRAIL_SEGMENTS
+	for s : int in TRAIL_SEGMENTS:
+		_trail_history[h_base + s] = start_pos
 	ball_velocities[idx] = _spawn_dir * _base_speed
 	ball_states[idx] = BB_STATES.Move
 	ball_wall_bounces[idx] = 0
@@ -348,10 +374,10 @@ func _get_pooled_ball() -> int:
 		ball_velocities.append(Vector2.ZERO)
 		ball_states.append(BB_STATES.Move)
 		ball_wall_bounces.append(0)
-		var empty_hist : PackedVector2Array = PackedVector2Array()
-		empty_hist.resize(TRAIL_SEGMENTS)
-		empty_hist.fill(Vector2.ZERO)
-		_trail_history.append(empty_hist)
+		var old_len : int = _trail_history.size()
+		_trail_history.resize(old_len + TRAIL_SEGMENTS)
+		for s : int in TRAIL_SEGMENTS:
+			_trail_history[old_len + s] = Vector2.ZERO
 	return _active_count
 
 func retrieve_all_balls() -> void:
@@ -369,14 +395,10 @@ func _return_to_pool(idx: int) -> void:
 		ball_velocities[idx] = ball_velocities[_active_count]
 		ball_states[idx] = ball_states[_active_count]
 		ball_wall_bounces[idx] = ball_wall_bounces[_active_count]
-		_trail_history[idx] = _trail_history[_active_count]
-	if _active_count < _multimesh.instance_count:
-		_multimesh.set_instance_transform_2d(_active_count, OFFSCREEN_TRANSFORM)
-	if _trail_multimesh != null:
-		var base_t : int = _active_count * TRAIL_SEGMENTS
+		var dst : int = idx * TRAIL_SEGMENTS
+		var src : int = _active_count * TRAIL_SEGMENTS
 		for s : int in TRAIL_SEGMENTS:
-			if base_t + s < _trail_multimesh.instance_count:
-				_trail_multimesh.set_instance_transform_2d(base_t + s, OFFSCREEN_TRANSFORM)
+			_trail_history[dst + s] = _trail_history[src + s]
 	if _active_count == 0:
 		_multimesh.visible_instance_count = 0
 		if _trail_multimesh != null:

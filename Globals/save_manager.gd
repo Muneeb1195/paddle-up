@@ -38,6 +38,7 @@ var sfx_enabled : bool = true
 var music_enabled : bool = true
 var haptics_enabled : bool = true
 var amoled_mode : bool = false
+var high_refresh_rate : bool = false
 var color_index : int = 0
 
 func _ready() -> void:
@@ -71,6 +72,7 @@ func load_settings() -> void:
 		music_enabled = bool(cfg.get_value("settings", "music_enabled", true))
 		haptics_enabled = bool(cfg.get_value("settings", "haptics_enabled", true))
 		amoled_mode = bool(cfg.get_value("settings", "amoled_mode", false))
+		high_refresh_rate = bool(cfg.get_value("settings", "high_refresh_rate", false))
 		color_index = clampi(int(cfg.get_value("settings", "color_index", 0)), 0, MAX_COLOR_INDEX)
 		return
 	if err != ERR_FILE_NOT_FOUND:
@@ -93,6 +95,7 @@ func save_settings() -> void:
 	cfg.set_value("settings", "music_enabled", music_enabled)
 	cfg.set_value("settings", "haptics_enabled", haptics_enabled)
 	cfg.set_value("settings", "amoled_mode", amoled_mode)
+	cfg.set_value("settings", "high_refresh_rate", high_refresh_rate)
 	cfg.set_value("settings", "color_index", color_index)
 	var cfg_path : String = _root_dir + SETTINGS_CFG_PATH
 	var dir_err : Error = DirAccess.make_dir_recursive_absolute(cfg_path.get_base_dir())
@@ -102,6 +105,13 @@ func save_settings() -> void:
 	var err : Error = cfg.save(cfg_path)
 	if err != OK:
 		push_error("Failed to save settings.cfg (%s): %s" % [cfg_path, error_string(err)])
+	save_boot_splash_override(amoled_mode)
+
+func save_boot_splash_override(is_amoled : bool) -> void:
+	var ov : ConfigFile = ConfigFile.new()
+	ov.set_value("application", "boot_splash/bg_color", Color.BLACK if is_amoled else Color(0.96, 0.96, 0.96, 1.0))
+	ov.set_value("application", "boot_splash/image", "res://Assets/splash_amoled.png" if is_amoled else "res://Assets/splash_light.png")
+	ov.save("user://override.cfg")
 
 func load_game_dict(kind : GameKind) -> Dictionary:
 	if not SAVE_PATHS.has(kind):

@@ -141,11 +141,20 @@ func _on_rally_hit() -> void:
 	enemy.configure(int(difficulty), _rally_count)
 	pong_in_game_ui.update_rally(_rally_count)
 	pong_in_game_ui.update_speed_indicator(int(ball.speed), ball_starting_speed)
+	var ratio : float = float(ball.speed) / float(ball_starting_speed)
+	var pulse : float = clampf((ratio - 1.6) / 1.0, 0.0, 1.0)
+	VfxHelper.set_edge_pulse(self, pulse, global._choose_color())
 
-func _on_goal_scored(_is_cpu : bool) -> void:
+func _on_goal_scored(is_cpu : bool) -> void:
 	_rally_count = 0
 	pong_in_game_ui.update_rally(0)
 	pong_in_game_ui.update_speed_indicator(ball_starting_speed, ball_starting_speed)
+	VfxHelper.set_edge_pulse(self, 0.0, global._choose_color())
+	var goal_col : Color = Color(1.0, 0.2, 0.3) if is_cpu else global._choose_color()
+	VfxHelper.spawn_ring(self, ball.global_position, goal_col, 140.0, 0.35, 6.0)
+	VfxHelper.spawn_sparks(self, ball.global_position, goal_col, 14, 380.0)
+	global.camera_kick(7.0)
+	global.hit_stop(0.028)
 
 func _move_ball_back() -> void:
 	ball.hide()

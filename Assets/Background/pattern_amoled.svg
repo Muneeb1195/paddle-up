@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <g fill="none" stroke="#FFFFFF">
+    <!-- Subtle hairline grid lines matching the 100x100 brick field -->
+    <g stroke-width="1" stroke-opacity="0.09">
+      <line x1="0" y1="0" x2="0" y2="400"/>
+      <line x1="100" y1="0" x2="100" y2="400"/>
+      <line x1="200" y1="0" x2="200" y2="400"/>
+      <line x1="300" y1="0" x2="300" y2="400"/>
+      <line x1="0" y1="0" x2="400" y2="0"/>
+      <line x1="0" y1="100" x2="400" y2="100"/>
+      <line x1="0" y1="200" x2="400" y2="200"/>
+      <line x1="0" y1="300" x2="400" y2="300"/>
+    </g>
+    <!-- Crisp intersection crosshair ticks -->
+    <g stroke-width="1.5" stroke-opacity="0.24">
+      <path d="M95 100h10M100 95v10"/>
+      <path d="M195 100h10M200 95v10"/>
+      <path d="M295 100h10M300 95v10"/>
+      <path d="M95 200h10M100 195v10"/>
+      <path d="M195 200h10M200 195v10"/>
+      <path d="M295 200h10M300 195v10"/>
+      <path d="M95 300h10M100 295v10"/>
+      <path d="M195 300h10M200 295v10"/>
+      <path d="M295 300h10M300 295v10"/>
+      <path d="M0 100h5M0 95v10M395 100h5"/>
+      <path d="M0 200h5M0 195v10M395 200h5"/>
+      <path d="M0 300h5M0 295v10M395 300h5"/>
+      <path d="M100 0v5M95 0h10M100 395v5"/>
+      <path d="M200 0v5M195 0h10M200 395v5"/>
+      <path d="M300 0v5M295 0h10M300 395v5"/>
+      <path d="M0 0h5M0 0v5M395 0h5M0 395v5"/>
+    </g>
+  </g>
+</svg>

@@ -33,6 +33,9 @@ enum colors {color_a,color_b,color_c,color_d,color_e}
 var daily_seed : int = 0
 var shadows_enabled : bool = true
 var _camera : Camera2D = null
+var _kick_tween : Tween = null
+var _last_kick_ms : int = 0
+var _hit_stop_active : bool = false
 
 const SCENE_GROUPS : Dictionary = {
 	"MainMenuUi" : [GameConfig.GROUP_MAIN_MENU_UI],
@@ -66,6 +69,8 @@ func _ready() -> void:
 	chosen_color = clampi(SaveManager.color_index, 0, COLOR_NAMES.size() - 1) as colors
 	_apply_theme_accent(_choose_color())
 	_apply_amoled_mode(SaveManager.amoled_mode)
+	SaveManager.save_boot_splash_override(SaveManager.amoled_mode)
+	Engine.max_fps = 0 if SaveManager.high_refresh_rate else 60
 	_camera = Camera2D.new()
 	_camera.name = "PlayfieldCamera"
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -219,11 +224,39 @@ func _update_camera_position() -> void:
 	_camera.position = BASE_VIEWPORT_SIZE * 0.5 + Vector2(0.0, pad.y)
 	_camera.reset_physics_interpolation()
 
+func camera_kick(strength : float = 6.0, dir : Vector2 = Vector2.ZERO) -> void:
+	if _camera == null:
+		return
+	var now : int = Time.get_ticks_msec()
+	if now - _last_kick_ms < 45:
+		return
+	_last_kick_ms = now
+	var kick_dir : Vector2 = dir.normalized() if dir != Vector2.ZERO else Vector2.from_angle(randf() * TAU)
+	if _kick_tween != null and _kick_tween.is_valid():
+		_kick_tween.kill()
+	_camera.offset = kick_dir * strength
+	_kick_tween = create_tween()
+	_kick_tween.tween_property(_camera, "offset", Vector2.ZERO, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func hit_stop(duration_sec : float = 0.025) -> void:
+	if _hit_stop_active or get_tree().paused:
+		return
+	_hit_stop_active = true
+	Engine.time_scale = 0.08
+	await get_tree().create_timer(duration_sec, true, false, true).timeout
+	Engine.time_scale = 1.0
+	_hit_stop_active = false
+
 func set_amoled_mode(enabled : bool) -> void:
 	SaveManager.amoled_mode = enabled
 	SaveManager.save_settings()
 	_apply_amoled_mode(enabled)
 	amoled_mode_changed.emit(enabled)
+
+func set_high_refresh_rate(enabled : bool) -> void:
+	SaveManager.high_refresh_rate = enabled
+	SaveManager.save_settings()
+	Engine.max_fps = 0 if enabled else 60
 
 func _apply_amoled_mode(enabled : bool) -> void:
 	RenderingServer.set_default_clear_color(Color.BLACK if enabled else Color(0.996078, 0.996078, 0.996078, 1.0))

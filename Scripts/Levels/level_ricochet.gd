@@ -343,6 +343,14 @@ func _on_ball_collided(collider : Node2D, ball : Ball) -> void:
 		var pts : int = 10 * mult
 		score += pts
 		_targets_left -= 1
+		var tpos : Vector2 = target.global_position
+		var accent : Color = global._choose_color()
+		VfxHelper.spawn_ring(self, tpos, accent, 80.0, 0.28, 4.5)
+		VfxHelper.spawn_sparks(self, tpos, accent, 10, 320.0)
+		VfxHelper.spawn_popup(self, tpos, "TRICK SHOT!" if _bank_count >= 3 else ("+%d" % pts), accent, 42 if _bank_count >= 3 else 36)
+		if _bank_count >= 3:
+			global.camera_kick(5.5)
+			global.hit_stop(0.025)
 		_shatter_target(target)
 		ProgressionManager.record_progress(SaveManagerApi.GameKind.RICOCHET, {
 			"ricochet_score": _score,
@@ -371,6 +379,9 @@ func _finish_round_clear() -> void:
 	if _shots_this_round == 1 and round_num >= 4:
 		score += 25
 		clear_msg = "CLEAN SWEEP! +25"
+		VfxHelper.celebrate_clear(self, Vector2(500.0, 900.0), global._choose_color(), "CLEAN SWEEP!")
+		global.camera_kick(6.5)
+		global.hit_stop(0.028)
 	_no_miss_streak += 1
 	if _no_miss_streak >= 3 and _lives < 3:
 		_no_miss_streak = 0

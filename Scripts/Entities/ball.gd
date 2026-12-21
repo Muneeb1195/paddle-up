@@ -147,6 +147,8 @@ func _bounce_off_paddle(paddle : Player) -> void:
 	var bounce_angle : float = hit_offset * deg_to_rad(MAX_PADDLE_BOUNCE_DEG)
 	direction = Vector2(sin(bounce_angle), -cos(bounce_angle)).normalized()
 	velocity = direction * speed
+	VfxHelper.squash_paddle(paddle)
+	VfxHelper.spawn_ring(get_parent(), global_position, global._choose_color(), 42.0, 0.18, 3.0)
 
 func _separate_from_paddle(paddle : Player) -> void:
 	var min_top_y : float = paddle.global_position.y - 22.0
